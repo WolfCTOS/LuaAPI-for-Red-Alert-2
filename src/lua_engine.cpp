@@ -10,6 +10,9 @@
 #include "hook_profiler.h"
 #include "weapon_override.h"
 #include "barrel_pitch.h"
+#include "veterancy_bar.h"
+#include "veterancy_xp.h"
+#include "cell_labels.h"
 #include "dynamic_fow_poc.h"
 #include "fog_gap_probe.h"
 
@@ -628,6 +631,12 @@ lua_State* CreateEngine() {
 
     BarrelPitch::RegisterBindings(L);
 
+    VeterancyBar::RegisterBindings(L);
+
+    CellLabels::RegisterBindings(L);
+
+    VeterancyXp::RegisterBindings(L);
+
     // TEMPORARY diagnostic PoC bridge: lets a Lua mod steer the existing
     // pixel-source override via DynamicFow.SetCell(x, y, true). Never writes
     // engine shroud state. Remove with dynamic_fow_poc.cpp.
@@ -990,6 +999,15 @@ void InitPaths(HMODULE hModule) {
 }
 
 void InstallGameHook() {
+    {
+        wchar_t cwd[1024]{};
+        GetCurrentDirectoryW(1024, cwd);
+        std::string cwdA, modA;
+        for (const wchar_t* p = cwd; p && *p; ++p) cwdA.push_back(static_cast<char>(*p));
+        for (wchar_t c : g_moduleDir) modA.push_back(static_cast<char>(c));
+        LUA_LOG_INFO("[Startup] cwd={} moduleDir={}", cwdA, modA);
+    }
+
     if (MH_Initialize() != MH_OK) {
         LUA_LOG_ERROR("MH_Initialize failed");
         return;
@@ -1119,6 +1137,15 @@ void InstallGameHook() {
     // UnitClass::DrawAsVXL (M16 path B: barrel pitch probe, draw-only)
     LuaAPI::BarrelPitch::Install();
 
+    // TechnoClass::DrawHealthBar (per-unit veterancy progress bar, draw-only)
+    LuaAPI::VeterancyBar::Install();
+
+    // CellClass::DrawOverlay (per-cell labels, e.g. crate countdown, draw-only)
+    LuaAPI::CellLabels::Install();
+
+    // Participation XP: BuildingClass/FootClass::ReceiveDamage wrappers
+    LuaAPI::VeterancyXp::Install();
+
     // TEMPORARY diagnostic PoC: DrawFog cell capture + frame-index substitution
     // at the shape-frame resolver. Opt-in since 2026-09-29 (crash bisection):
     // Install() attaches hooks only with LUAAPI_DFOW_HOOKS=1, otherwise it
@@ -1164,6 +1191,7 @@ void OnGameFrame() {
     if (s_hvaScanDoneFrame == 0 || Unsorted::CurrentFrame < s_hvaScanDoneFrame) {
         if (Unsorted::CurrentFrame > 0) {
             LuaAPI::LogTurretHvaFrameCounts();
+            LuaAPI::LogGarrisonProbe();
             s_hvaScanDoneFrame = Unsorted::CurrentFrame;
         }
     }
@@ -1428,6 +1456,13 @@ void ResetSession() {
 
     // Clear per-unit barrel pitch overrides (M16 path B).
     LuaAPI::BarrelPitch::ClearAll();
+
+    // Clear per-session veterancy XP tracking/popups.
+    LuaAPI::VeterancyBar::ClearAll();
+    LuaAPI::VeterancyXp::ClearAll();
+
+    // Drop cell labels: their keys are CellClass* from the previous map.
+    LuaAPI::CellLabels::ClearAll();
 
     // TEMPORARY diagnostic PoC: a new match starts with vanilla frames and no
     // captured cell, so nothing carries over from the previous session.
