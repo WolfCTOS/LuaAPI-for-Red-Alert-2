@@ -199,7 +199,7 @@ const wchar_t* __fastcall Hooked_LoadString(
 
         g_versionBuffer =
             std::wstring(original ? original : L"") +
-            L" | LuaAPI v0.2.0";
+            L" | LuaAPI v0.3.0";
 
         return g_versionBuffer.c_str();
     }
@@ -586,7 +586,7 @@ lua_State* CreateEngine() {
 
     lua_newtable(L);
 
-    lua_pushliteral(L, "0.2.0");
+    lua_pushliteral(L, "0.3.0");
     lua_setfield(L, -2, "version");
 
     lua_pushcfunction(L, Engine_PrintMessage);
