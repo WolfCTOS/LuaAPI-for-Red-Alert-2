@@ -56,12 +56,15 @@ constexpr COLORREF Error = RGB(218, 54, 51);
 
 constexpr COLORREF Chip        = RGB(48, 54, 64);
 constexpr COLORREF Border      = RGB(58, 68, 80);
-// Neutral action buttons (Inject / Re-inject / Diagnostics / row icons).
+// Neutral action buttons (Inject / Re-inject / Diagnostics / refresh).
 constexpr COLORREF Btn         = RGB(43, 52, 65);
 constexpr COLORREF BtnHover    = RGB(56, 66, 82);
-// Status pill for enabled mods: green text/outline on a very dark green tint.
-constexpr COLORREF PillOnBg    = RGB(20, 38, 27);
-constexpr COLORREF PillOffBg   = RGB(28, 34, 43);
+// Rows of enabled mods carry a faint green cast so the active ones are visible
+// at a glance; disabled mods keep the neutral surface colour.
+constexpr COLORREF RowOn       = RGB(24, 35, 28);
+constexpr COLORREF RowOnHover  = RGB(31, 45, 36);
+constexpr COLORREF RowOnSel    = RGB(33, 48, 38);
+constexpr COLORREF BorderOn    = RGB(42, 66, 49);
 constexpr COLORREF Divider     = RGB(38, 45, 55);
 constexpr COLORREF Disabled    = RGB(52, 60, 72);
 constexpr COLORREF ScrollTrack = RGB(36, 43, 53);
@@ -298,7 +301,7 @@ struct Geo {
     RECT langSeg;
     RECT diagBtn1, diagBtn2, diagBtn3;
     RECT aboutCard;
-    int langY, gameY, gamePathY, gameStatusY, diagY;
+    int langY, gameY, gamePathY, gameStatusY, extStatusY, diagY;
     int problemsY;
 };
 Geo g_geo;
@@ -318,6 +321,10 @@ bool g_launching = false;
 // game process cannot leave the buttons disabled forever.
 ULONGLONG g_launchStartedAt = 0;
 bool g_injecting = false;
+// PID of a running game the user already agreed to inject LuaAPI into while
+// Ares/Phobos were absent. Suppresses the "extensions not loaded" prompt for
+// the rest of that process lifetime.
+DWORD g_warnedNoExtensionsPid = 0;
 
 View g_view = View::Dashboard;
 bool g_dirty = false;
@@ -377,8 +384,8 @@ int g_hoverBtn = 0;  // inspector button index
 DragState g_dragState;
 
 constexpr int kSidebarW = 224;
-constexpr int kRowH = 62;
-constexpr int kRowGap = 4;
+constexpr int kRowH = 84;
+constexpr int kRowGap = 6;
 constexpr int kScrollW = 6;
 constexpr int kInspectorW = 340;
 
@@ -386,6 +393,7 @@ int SidebarW() { return SS(kSidebarW); }
 inline int RowStep() { return SS(kRowH) + SS(kRowGap); }
 
 void RecalcLayout();
+void MeasureRowButtons(HDC dc);
 void ClampScroll();
 void RebuildVisible();
 
@@ -643,6 +651,31 @@ bool DirExists(const std::wstring& path) {
     return attrs != INVALID_FILE_ATTRIBUTES && (attrs & FILE_ATTRIBUTE_DIRECTORY);
 }
 
+// Engine extensions Syringe loads before the game's entry point. As with the
+// CnCNet spawner, the plugin order is Ares first, then Phobos: Phobos builds
+// on Ares and expects its hooks to be in place already.
+std::vector<std::wstring> FindSyringePlugins(const std::wstring& exeDir) {
+    std::vector<std::wstring> plugins;
+    static const wchar_t* kPluginNames[] = { L"Ares.dll", L"Phobos.dll" };
+    for (const wchar_t* name : kPluginNames) {
+        if (FileExists(exeDir + L"\\" + name)) plugins.emplace_back(name);
+    }
+    return plugins;
+}
+
+std::wstring JoinDllNames(const std::vector<std::wstring>& dlls) {
+    std::wstring out;
+    for (size_t i = 0; i < dlls.size(); ++i) {
+        if (i) out += L", ";
+        out += dlls[i];
+    }
+    return out;
+}
+
+bool HasSyringeLoader(const std::wstring& exeDir) {
+    return FileExists(exeDir + L"/Syringe.exe");
+}
+
 // Mod layout: <game>\mods\<id>\main.lua is the current one, while
 // <game>\scripts\mods\<id>\ is the legacy layout. Both are scanned (a new
 // folder shadows a legacy one with the same name) so a half-migrated install
@@ -868,6 +901,14 @@ std::vector<std::wstring> GetProcessModules(DWORD pid) {
     return mods;
 }
 
+bool IsModuleLoadedInProcess(DWORD pid, const wchar_t* moduleName) {
+    if (!pid || !moduleName || !*moduleName) return false;
+    for (const auto& m : GetProcessModules(pid)) {
+        if (_wcsicmp(m.c_str(), moduleName) == 0) return true;
+    }
+    return false;
+}
+
 bool ReadLiveBytes(DWORD pid, uintptr_t addr, uint8_t* buf, size_t n) {
     HANDLE proc = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, pid);
     if (!proc) return false;
@@ -943,6 +984,7 @@ void RefreshGameProcessState() {
         g_gameName.clear();
         g_injected = false;
         g_injecting = false;
+        g_warnedNoExtensionsPid = 0;
         changed = true;
     } else {
         std::wstring foundName;
@@ -962,6 +1004,7 @@ void RefreshGameProcessState() {
 // ---------------------------------------------------------------------------
 void DoLaunchGameAsync(HWND hwnd);
 void DoInjectAttachAsync(HWND hwnd, DWORD pid, const std::wstring& dllPath);
+void WaitForModules(DWORD pid, const std::vector<std::wstring>& dlls, DWORD timeoutMs);
 
 void DoInjectAttach() {
     if (g_injecting) return;
@@ -979,7 +1022,50 @@ void DoInjectAttach() {
         return;
     }
     LogLine(L"Inject: found " + foundName + L" (PID " + std::to_wstring(pid) + L")");
-    std::wstring dllPath = GetExeDirectory() + L"\\LuaAPI.dll";
+
+    // Ares/Phobos are Syringe plugins: they patch the executable before the
+    // game's entry point runs. Loading them into a live process is not
+    // supported (rules are already parsed, startup hooks land too late), so a
+    // manual Inject can never add them. Detect that mismatch and let the user
+    // decide whether a LuaAPI-only injection is still wanted instead of
+    // silently producing a game without Ares.
+    std::wstring exeDir = GetExeDirectory();
+    std::vector<std::wstring> plugins = FindSyringePlugins(exeDir);
+    std::vector<std::wstring> missingPlugins;
+    for (const auto& dll : plugins) {
+        if (!IsModuleLoadedInProcess(pid, dll.c_str())) missingPlugins.push_back(dll);
+    }
+    if (!missingPlugins.empty() && g_warnedNoExtensionsPid != pid) {
+        std::wstring names = JoinDllNames(missingPlugins);
+        LogLine(L"Inject: " + names + L" not loaded in PID " + std::to_wstring(pid) +
+                L"; Ares/Phobos require Syringe at process start");
+        std::wstring msg = g_isRussian
+            ? L"\u0412 \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043D\u043E\u0439 \u0438\u0433\u0440\u0435 \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u044B: " + names + L".\n\n"
+              L"Ares \u0438 Phobos \u043F\u043E\u0434\u043A\u043B\u044E\u0447\u0430\u044E\u0442\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0440\u0438 \u0441\u0442\u0430\u0440\u0442\u0435 \u043F\u0440\u043E\u0446\u0435\u0441\u0441\u0430 \u0447\u0435\u0440\u0435\u0437 Syringe \u2014 "
+              L"\u0432\u043D\u0435\u0434\u0440\u0438\u0442\u044C \u0438\u0445 \u0432 \u0443\u0436\u0435 \u0437\u0430\u043F\u0443\u0449\u0435\u043D\u043D\u044B\u0439 gamemd.exe \u043D\u0435\u043B\u044C\u0437\u044F (\u043F\u0440\u0430\u0432\u0438\u043B\u0430 \u0438\u0433\u0440\u044B \u0443\u0436\u0435 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043D\u044B).\n\n"
+              L"\u0427\u0442\u043E\u0431\u044B \u0438\u0433\u0440\u0430\u0442\u044C \u0441 Ares/Phobos:\n"
+              L"1. \u0417\u0430\u043A\u0440\u043E\u0439\u0442\u0435 \u0438\u0433\u0440\u0443.\n"
+              L"2. \u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u00AB\u0417\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C\u00BB \u0432 LMM \u2014 \u043E\u043D\u0430 \u0441\u0442\u0430\u0440\u0442\u0443\u0435\u0442 gamemd.exe \u0447\u0435\u0440\u0435\u0437 Syringe \u0441 Ares/Phobos.\n\n"
+              L"\u00AB\u0414\u0430\u00BB \u2014 \u0432\u0441\u0451 \u0440\u0430\u0432\u043D\u043E \u0432\u043D\u0435\u0434\u0440\u0438\u0442\u044C \u0442\u043E\u043B\u044C\u043A\u043E LuaAPI \u0432 \u0442\u0435\u043A\u0443\u0449\u0443\u044E \u0438\u0433\u0440\u0443.\n"
+              L"\u00AB\u041D\u0435\u0442\u00BB \u2014 \u043E\u0442\u043C\u0435\u043D\u0430."
+            : L"Not loaded in the running game: " + names + L".\n\n"
+              L"Ares and Phobos can only be attached at process start through Syringe \u2014 "
+              L"they cannot be injected into an already running gamemd.exe (the game rules are already parsed).\n\n"
+              L"To play with Ares/Phobos:\n"
+              L"1. Close the game.\n"
+              L"2. Press \u00ABLaunch Game\u00BB in LMM \u2014 it starts gamemd.exe through Syringe with Ares/Phobos.\n\n"
+              L"Yes \u2014 inject LuaAPI only into the current game.\n"
+              L"No \u2014 cancel.";
+        if (MessageBoxW(g_hwnd, msg.c_str(),
+                        L10N(L"Ares/Phobos \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u044B", L"Ares/Phobos Not Loaded"),
+                        MB_ICONWARNING | MB_YESNO | MB_DEFBUTTON2) != IDYES) {
+            LogLine(L"Inject: cancelled \u2014 user chose to relaunch with Ares/Phobos");
+            return;
+        }
+        g_warnedNoExtensionsPid = pid;
+    }
+
+    std::wstring dllPath = exeDir + L"\\LuaAPI.dll";
     if (!FileExists(dllPath)) {
         LogLine(L"Inject: LuaAPI.dll missing at " + dllPath);
         SetStatusKey(StatusKey::DllMissing);
@@ -1024,6 +1110,28 @@ void DoLaunchGame() {
         DoInjectAttach();
         return;
     }
+    // Ares/Phobos are loaded by Syringe before the game's entry point. Without
+    // the loader they cannot be attached at all, so warn instead of silently
+    // starting a vanilla game when the user expects Ares.
+    std::vector<std::wstring> plugins = FindSyringePlugins(exeDir);
+    if (!plugins.empty() && !FileExists(exeDir + L"\\Syringe.exe")) {
+        std::wstring names = JoinDllNames(plugins);
+        LogLine(L"Launch: " + names + L" present, but Syringe.exe is missing");
+        std::wstring msg = g_isRussian
+            ? L"В папке игры есть " + names + L", но нет Syringe.exe.\n\n"
+              L"Ares и Phobos загружаются только через Syringe, поэтому игра запустится без них.\n\n"
+              L"Установите Syringe (или SyringeEx) в папку игры и нажмите «Запустить» снова.\n\n"
+              L"Запустить сейчас без Ares/Phobos?"
+            : L"The game folder contains " + names + L", but Syringe.exe is missing.\n\n"
+              L"Ares and Phobos only load through Syringe, so the game will start without them.\n\n"
+              L"Install Syringe (or SyringeEx) into the game folder and press Launch Game again.\n\n"
+              L"Launch now without Ares/Phobos?";
+        if (MessageBoxW(g_hwnd, msg.c_str(),
+                        L10N(L"Syringe.exe не найден", L"Syringe.exe Not Found"),
+                        MB_ICONWARNING | MB_YESNO | MB_DEFBUTTON2) != IDYES) {
+            return;
+        }
+    }
     g_launching = true;
     g_launchStartedAt = GetTickCount64();
     g_statusKey = StatusKey::Ready;
@@ -1037,7 +1145,49 @@ void DoLaunchGameAsync(HWND hwnd) {
     std::wstring exeDir = GetExeDirectory();
     std::wstring dllPath = exeDir + L"\\LuaAPI.dll";
     std::wstring stubPath = exeDir + L"\\RA2MD.EXE";
-    if (FileExists(stubPath)) {
+    std::wstring syringePath = exeDir + L"\\Syringe.exe";
+    std::wstring gamePath = exeDir + L"\\gamemd.exe";
+
+    // Preferred chain: Syringe -> gamemd.exe with Ares/Phobos injected.
+    //
+    // RA2MD.EXE is only a stub launcher (84 KB, no usable imports), and
+    // Syringe refuses it:
+    //   "RetrieveInfo: ERROR: Either a LoadLibraryA or a GetProcAddress
+    //    import could not be found!"
+    // so Ares/Phobos can never be injected through it. Launching gamemd.exe
+    // through Syringe is exactly what the CnCNet spawner does:
+    //   Syringe.exe -i=Ares.dll -i=Phobos.dll gamemd.exe --args=-CD
+    // Game flags must live after --args= (Syringe's own flags are -i=/-SPAWN).
+    bool viaSyringe = false;
+    std::vector<std::wstring> syringedDlls;
+    if (FileExists(syringePath) && FileExists(gamePath)) {
+        if (FileExists(exeDir + L"\\Ares.dll")) syringedDlls.push_back(L"Ares.dll");
+        if (FileExists(exeDir + L"\\Phobos.dll")) syringedDlls.push_back(L"Phobos.dll");
+        if (!syringedDlls.empty()) {
+            LogLine(L"Launch: Syringe plugins = " + JoinDllNames(syringedDlls));
+            std::wstring cmd = L"\"" + syringePath + L"\"";
+            for (const auto& dll : syringedDlls) cmd += L" -i=" + dll;
+            // Bare exe name: Syringe resolves it against the working directory.
+            // The install path contains spaces, so avoid quoting a full path here.
+            cmd += L" gamemd.exe --args=-CD";
+            LogLine(L"Launch: " + cmd);
+            STARTUPINFOW si{}; si.cb = sizeof(si);
+            PROCESS_INFORMATION pi{};
+            std::vector<wchar_t> cmdBuf(cmd.begin(), cmd.end());
+            cmdBuf.push_back(L'\0');
+            if (CreateProcessW(syringePath.c_str(), cmdBuf.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                               exeDir.c_str(), &si, &pi)) {
+                CloseHandle(pi.hThread);
+                CloseHandle(pi.hProcess);
+                viaSyringe = true;
+            } else {
+                LogLine(L"Launch: Syringe CreateProcess failed (error " + std::to_wstring(GetLastError()) + L")");
+            }
+        }
+    }
+
+    // Fallback: plain stub launch (no Ares/Phobos), same as before.
+    if (!viaSyringe && FileExists(stubPath)) {
         STARTUPINFOW si{}; si.cb = sizeof(si);
         PROCESS_INFORMATION pi{};
         if (CreateProcessW(stubPath.c_str(), nullptr, nullptr, nullptr, FALSE, 0, nullptr, exeDir.c_str(), &si, &pi)) {
@@ -1053,6 +1203,16 @@ void DoLaunchGameAsync(HWND hwnd) {
         std::wstring nm;
         DWORD pid = FindTargetProcess(&nm);
         if (!pid) continue;
+        // Never race Ares/Phobos prologue patching: wait until the plugins
+        // are inside the process before LuaAPI installs its MinHook detours.
+        if (viaSyringe) {
+            WaitForModules(pid, syringedDlls, 15000);
+            for (const auto& dll : syringedDlls) {
+                bool loaded = IsModuleLoadedInProcess(pid, dll.c_str());
+                LogLine(L"Launch: " + dll + (loaded ? L" loaded in PID " : L" NOT loaded in PID ") +
+                        std::to_wstring(pid));
+            }
+        }
         HANDLE process = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ, FALSE, pid);
         if (!process) continue;
         bool ok = InjectDllIntoProcess(pid, dllPath, &err);
@@ -1198,24 +1358,34 @@ int RunHeadlessCnCNet() {
     return 0;
 }
 
-// Bounded wait for Syringe/Ares/Phobos/spawner modules inside the target.
-// Never blocks forever: on timeout the caller proceeds anyway (same policy
-// as headless RunAttachWait).
-void WaitForHookHostModules(DWORD pid) {
-    static const wchar_t* kWaitDlls[] = { L"Ares.dll", L"Phobos.dll", L"CnCNet-Spawner.dll" };
+// Bounded wait for the given modules to appear inside the target process.
+// Used both by the CnCNet path and by the Syringe launch path so LuaAPI's
+// MinHook detours never race Ares/Phobos prologue patching.
+void WaitForModules(DWORD pid, const std::vector<std::wstring>& dlls, DWORD timeoutMs) {
+    if (dlls.empty()) return;
     ULONGLONG modStart = GetTickCount64();
-    while (GetTickCount64() - modStart < 15000) {
+    while (GetTickCount64() - modStart < timeoutMs) {
         auto mods = GetProcessModules(pid);
         bool allPresent = true;
-        for (const wchar_t* dll : kWaitDlls) {
+        for (const auto& dll : dlls) {
             bool found = false;
-            for (const auto& m : mods) { if (_wcsicmp(m.c_str(), dll) == 0) { found = true; break; } }
+            for (const auto& m : mods) { if (_wcsicmp(m.c_str(), dll.c_str()) == 0) { found = true; break; } }
             if (!found) { allPresent = false; break; }
         }
         if (allPresent) break;
         Sleep(500);
     }
     Sleep(1000);
+}
+
+// Bounded wait for Syringe/Ares/Phobos/spawner modules inside the target.
+// Never blocks forever: on timeout the caller proceeds anyway (same policy
+// as headless RunAttachWait).
+void WaitForHookHostModules(DWORD pid) {
+    static const wchar_t* kWaitDlls[] = { L"Ares.dll", L"Phobos.dll", L"CnCNet-Spawner.dll" };
+    std::vector<std::wstring> dlls;
+    for (const wchar_t* dll : kWaitDlls) dlls.emplace_back(dll);
+    WaitForModules(pid, dlls, 15000);
 }
 
 void DoLaunchCnCNet() {
@@ -1633,16 +1803,21 @@ void RecalcLayout() {
         g_geo.problemsY = qy + qbh + SS(40);
         g_geo.cncBtn = g_geo.launchBtn = g_geo.injectBtn = g_geo.reInjectBtn = RECT{};   // set by PaintDashboard
     } else if (g_view == View::Mods) {
-        // Search sits on its own line directly under the "Mods" title, then
-        // the list starts below it.
-        int searchTop = SS(54);
-        g_geo.search = RECT{ cx, searchTop, cx + cw, searchTop + SS(32) };
-        int listTop = g_geo.search.bottom + SS(16);
+        // Search sits on its own line under the "Mods" title, then the list
+        // starts below it.
+        int searchW = SS(280);
+        int searchTop = SS(52);
+        g_geo.search = RECT{ cx, searchTop, cx + searchW, searchTop + SS(34) };
+        int listTop = g_geo.search.bottom + SS(14);
         int bottomY = h - pad - SS(52);
-        // The compact design has no detail panel: the list always uses the
-        // full content width.
-        g_geo.list = RECT{ cx, listTop, cx + cw, bottomY };
-        g_geo.inspector = RECT{};
+        // The detail card only exists while a mod is selected: with nothing
+        // selected the list uses the full width.
+        bool hasSelection = (g_selected >= 0 && g_selected < static_cast<int>(g_visible.size()));
+        int inspectorW = hasSelection ? SS(kInspectorW) : 0;
+        int midGap = hasSelection ? SS(12) : 0;
+        int listRight = cx + cw - inspectorW - midGap;
+        g_geo.list = RECT{ cx, listTop, listRight, bottomY };
+        g_geo.inspector = hasSelection ? RECT{ listRight + midGap, listTop, cx + cw, bottomY } : RECT{};
         int barTop = h - pad - SS(40);
         // Bottom bar: actions on the left, the active counter on the right.
         int refreshW = SS(140);
@@ -1659,7 +1834,8 @@ void RecalcLayout() {
         g_geo.gameY = sy;
         g_geo.gamePathY = sy + labelH + SS(8);
         g_geo.gameStatusY = g_geo.gamePathY + SS(30) + SS(10);
-        sy = g_geo.gameStatusY + labelH + sectGap;
+        g_geo.extStatusY = g_geo.gameStatusY + SS(24);
+        sy = g_geo.extStatusY + labelH + sectGap;
         g_geo.diagY = sy;
         int dy = sy + labelH + SS(12);
         int bh = SS(38);
@@ -1673,6 +1849,11 @@ void RecalcLayout() {
         // pinned to the bottom edge.
     }
 
+    if (g_hwnd) {
+        HDC measureDc = GetDC(g_hwnd);
+        MeasureRowButtons(measureDc);
+        if (measureDc) ReleaseDC(g_hwnd, measureDc);
+    }
     ClampScroll();
 }
 
@@ -1725,7 +1906,7 @@ int RowIndexAt(POINT pt) {
     if (pt.y < l.top || pt.y > l.bottom || pt.x < l.left || pt.x > l.right) return -1;
     int rowStep = RowStep();
     int rowH = SS(kRowH);
-    int yPos = l.top - g_scroll;
+    int yPos = l.top + SS(4) - g_scroll;
     for (size_t i = 0; i < g_visible.size(); ++i) {
         RECT rc = { l.left, yPos, l.right - SS(kScrollW + 4), yPos + rowH };
         if (pt.y >= rc.top && pt.y <= rc.bottom) return static_cast<int>(i);
@@ -1738,51 +1919,41 @@ int RowCheckAt(POINT pt, int* outIdx) {
     int idx = RowIndexAt(pt);
     if (idx < 0) return 0;
     RECT l = g_geo.list;
-    int yPos = l.top - g_scroll + idx * RowStep();
-    int sz = SS(16);
-    int cy = yPos + SS(kRowH) / 2;
-    RECT box{ l.left + SS(14), cy - sz/2, l.left + SS(14) + sz, cy + sz/2 };
+    int yPos = l.top + SS(4) - g_scroll + idx * RowStep();
+    int sz = SS(18);
+    int cy = yPos + SS(27);   // same centre PaintRow uses
+    RECT box{ l.left + SS(16), cy - sz/2, l.left + SS(16) + sz, cy + sz/2 };
     if (pt.x >= box.left && pt.x <= box.right) { if (outIdx) *outIdx = idx; return 1; }
     return 0;
 }
 
 // Left edge of a row's text block: checkbox, avatar, then the name.
-int RowTextX(const RECT& row) { return row.left + SS(90); }
+int RowTextX(const RECT& row) {
+    int boxL = row.left + SS(16);
+    int avL = boxL + SS(18) + SS(12);
+    return avL + SS(32) + SS(12);
+}
 
-// Right-aligned controls on the upper text line: version, ON/OFF pill,
-// folder icon and external-link icon. All are 30px square (the pill is 20px
-// tall) so they stay easy to hit without making the compact row taller.
+// Folder / main.lua buttons form a third line inside the row, under the
+// description, aligned with the text block so they sit next to the mod they
+// act on instead of at the far edge of the list. Each carries an icon and a
+// caption, and is sized from its label so the click target is comfortable.
+int g_rowBtnW[2] = { 0, 0 };
+
+void MeasureRowButtons(HDC dc) {
+    if (!dc || !g_fontBody) return;
+    // left inset + icon + gap + right inset
+    int extra = SS(10) + SS(14) + SS(7) + SS(10);
+    g_rowBtnW[0] = TextWidth(dc, Str_RowFolder(), g_fontBody) + extra;
+    g_rowBtnW[1] = TextWidth(dc, Str_RowLua(), g_fontBody) + extra;
+}
+
 void RowActionRects(const RECT& row, RECT& folder, RECT& lua) {
-    int icon = SS(30);
-    int y = row.top + (SS(kRowH) - icon) / 2;
-    int right = row.right - SS(8);
-    lua    = RECT{ right - icon, y, right, y + icon };
-    folder = RECT{ lua.left - SS(6) - icon, y, lua.left - SS(6), y + icon };
-}
-
-RECT RowPillRect(const RECT& row) {
-    int w = SS(38), h = SS(20);
-    RECT folder, lua;
-    RowActionRects(row, folder, lua);
-    int right = folder.left - SS(8);
-    int y = row.top + (SS(kRowH) - h) / 2;
-    return RECT{ right - w, y, right, y + h };
-}
-
-RECT RowVersionRect(const RECT& row) {
-    RECT pill = RowPillRect(row);
-    int y = row.top + (SS(kRowH) - SS(20)) / 2;
-    return RECT{ pill.left - SS(70), y, pill.left - SS(8), y + SS(20) };
-}
-
-int RowStatusAt(POINT pt, int* outIdx) {
-    int idx = RowIndexAt(pt);
-    if (idx < 0) return 0;
-    RECT l = g_geo.list;
-    int yPos = l.top - g_scroll + idx * RowStep();
-    RECT row{ l.left, yPos, l.right - SS(kScrollW + 4), yPos + SS(kRowH) };
-    if (PointIn(RowPillRect(row), pt)) { if (outIdx) *outIdx = idx; return 1; }
-    return 0;
+    int h = SS(26);
+    int left = RowTextX(row);
+    int top = row.top + SS(52);
+    folder = RECT{ left, top, left + g_rowBtnW[0], top + h };
+    lua = RECT{ folder.right + SS(8), top, folder.right + SS(8) + g_rowBtnW[1], top + h };
 }
 
 int RowQuickAt(POINT pt, int* outIdx) {
@@ -1790,7 +1961,7 @@ int RowQuickAt(POINT pt, int* outIdx) {
     if (idx < 0) return 0;
     RECT l = g_geo.list;
     int rowH = SS(kRowH);
-    int yPos = l.top - g_scroll + idx * RowStep();
+    int yPos = l.top + SS(4) - g_scroll + idx * RowStep();
     RECT rc{ l.left, yPos, l.right - SS(kScrollW + 4), yPos + rowH };
     RECT folder, lua;
     RowActionRects(rc, folder, lua);
@@ -1822,7 +1993,7 @@ int GlobalIndexFor(int visIdx) {
 
 void EnsureVisible(int visIdx) {
     if (visIdx < 0 || visIdx >= static_cast<int>(g_visible.size())) return;
-    int rowTop = g_geo.list.top + visIdx * RowStep() - g_scroll;
+    int rowTop = g_geo.list.top + SS(4) + visIdx * RowStep() - g_scroll;
     int rowBot = rowTop + SS(kRowH);
     if (rowTop < g_geo.list.top) g_scroll -= (g_geo.list.top - rowTop);
     else if (rowBot > g_geo.list.bottom) g_scroll += (rowBot - g_geo.list.bottom);
@@ -2061,57 +2232,56 @@ void PaintDashboard(HDC dc) {
     }
 }
 
-// Compact square action button used on the right side of a mod row.
-void DrawIconAction(HDC dc, const RECT& r, int kind, bool hovered) {
-    FillRoundRect(dc, r, hovered ? Tok::SurfaceHov : Tok::Surface2, SS(5), Tok::Border, true);
-    int inset = SS(8);
-    RECT ic{ r.left + inset, r.top + inset, r.right - inset, r.bottom - inset };
-    COLORREF icCol = hovered ? kText : RGB(178, 186, 196);
+// Row action button: icon plus caption, so the action is readable without
+// hovering or clicking, and the target is large enough to hit reliably.
+void DrawRowAction(HDC dc, const RECT& r, const wchar_t* label, int kind, bool hovered) {
+    FillRoundRect(dc, r, hovered ? Tok::SurfaceHov : Tok::Surface2, Tok::RadiusBtn, Tok::Border, true);
+    int isz = SS(14);
+    int iy = (r.top + r.bottom) / 2 - isz / 2;
+    RECT ic{ r.left + SS(10), iy, r.left + SS(10) + isz, iy + isz };
+    COLORREF icCol = hovered ? kText : kDim;
     if (kind == 1) DrawFolderIcon(dc, ic, icCol);
-    else DrawExternalIcon(dc, ic, icCol);
-}
-
-// ON / OFF pill. State is carried by the pill as well as the checkbox, so a
-// row reads correctly even when the checkbox is outside the eye's focus.
-void DrawModStatus(HDC dc, const RECT& r, bool on) {
-    COLORREF fg = on ? kGreen : kDim;
-    FillRoundRect(dc, r, on ? Tok::PillOnBg : Tok::PillOffBg,
-                  (r.bottom - r.top) / 2, on ? Tok::Accent : Tok::Border, true);
-    DrawTextR(dc, on ? L"ON" : L"OFF", r, g_fontCap, fg,
-              DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    else DrawPencilIcon(dc, ic, icCol);
+    DrawTextR(dc, label, RECT{ ic.right + SS(7), r.top, r.right - SS(8), r.bottom },
+              g_fontBody, kText, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 }
 
 void PaintRow(HDC dc, const RECT& row, const ModEntry& m, int rowIdx, bool selected, bool hovered, int problems) {
-    // Neutral row surfaces: the green checkbox + ON pill carry the state, so
-    // enabled rows stay visually identical to disabled ones.
-    COLORREF fill = selected ? Tok::Surface2 : (hovered ? Tok::CardHover : Tok::Surface);
-    FillRoundRect(dc, row, fill, SS(6), Tok::Border, true);
+    // Colour tells enabled mods apart from disabled ones; the selection keeps
+    // its accent frame so both signals stay readable together.
+    COLORREF fill, edge;
+    if (selected) { fill = m.enabled ? Tok::RowOnSel : Tok::Surface2; edge = Tok::Accent; }
+    else if (m.enabled) { fill = hovered ? Tok::RowOnHover : Tok::RowOn; edge = Tok::BorderOn; }
+    else { fill = hovered ? kHover : Tok::Surface; edge = Tok::Border; }
+    FillRoundRect(dc, row, fill, SS(6), edge, true);
 
-    int cy = row.top + SS(kRowH) / 2;
-    int sz = SS(16);
-    RECT box{ row.left + SS(14), cy - sz/2, row.left + SS(14) + sz, cy + sz/2 };
+    // Checkbox and avatar are centred on the two text lines, above the action
+    // strip, rather than on the whole taller row.
+    int cy = row.top + SS(27);
+    int sz = SS(18);
+    RECT box{ row.left + SS(16), cy - sz/2, row.left + SS(16) + sz, cy + sz/2 };
     DrawCheckbox(dc, box, m.enabled);
 
     int av = SS(32);
-    RECT avr{ row.left + SS(48), cy - av / 2, row.left + SS(48) + av, cy + av / 2 };
+    RECT avr{ box.right + SS(12), cy - av / 2, box.right + SS(12) + av, cy + av / 2 };
     DrawAvatar(dc, avr, m.name, AvatarColor(m.id));
 
-    int nx = RowTextX(row);
-    RECT verR = RowVersionRect(row);
-    int right = verR.left - SS(8);
-    DrawTextR(dc, L"v" + m.version, verR, g_fontCap, kDim,
-              DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-    DrawModStatus(dc, RowPillRect(row), m.enabled);
+    int nx = avr.right + SS(12);
+    int right = row.right - SS(kScrollW + 4) - SS(10);
+    // No on/off pill: the row tint and the checkbox carry the state.
+    RECT verR{ right - SS(160), row.top + SS(6), right, row.top + SS(30) };
+    DrawTextR(dc, L"v" + m.version, verR, g_fontCap, kDim, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+    int nameEnd = verR.left - SS(10);
 
     RECT folder, lua;
     RowActionRects(row, folder, lua);
-    DrawIconAction(dc, folder, 1, g_hoverQuickRow == rowIdx && g_hoverQuickBtn == 1);
-    DrawIconAction(dc, lua, 2, g_hoverQuickRow == rowIdx && g_hoverQuickBtn == 2);
+    DrawRowAction(dc, folder, Str_RowFolder(), 1, g_hoverQuickRow == rowIdx && g_hoverQuickBtn == 1);
+    DrawRowAction(dc, lua, Str_RowLua(), 2, g_hoverQuickRow == rowIdx && g_hoverQuickBtn == 2);
 
-    DrawTextR(dc, m.name, RECT{ nx, row.top + SS(8), right, row.top + SS(29) },
-              g_fontRow, kText, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    DrawTextR(dc, m.name, RECT{ nx, row.top + SS(6), nameEnd, row.top + SS(30) },
+              g_fontBody, kText, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     std::wstring desc = m.description.empty() ? m.id : m.description;
-    DrawTextR(dc, desc, RECT{ nx, row.top + SS(29), right, row.top + SS(48) },
+    DrawTextR(dc, desc, RECT{ nx, row.top + SS(30), right, row.top + SS(48) },
               g_fontCap, kDim, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
     // Conflict badge: amber dot on the avatar corner.
@@ -2212,7 +2382,14 @@ void PaintInspector(HDC dc, int modIdx) {
 }
 
 void PaintMods(HDC dc) {
-    PaintContentTitle(dc, Str_NavMods(), L"");
+    // Label widths follow the current language, so refresh them on every paint.
+    MeasureRowButtons(dc);
+    int countAll = static_cast<int>(g_mods.size());
+    int countVis = static_cast<int>(g_visible.size());
+    std::wstring rightHint = std::to_wstring(countAll) + L" " + L10N(L"\u043C\u043E\u0434\u043E\u0432", L"mods");
+    if (!g_searchQuery.empty())
+        rightHint += L"  \u00B7  " + std::to_wstring(countVis) + L" " + L10N(L"\u043F\u043E\u043A\u0430\u0437\u0430\u043D\u043E", L"shown");
+    PaintContentTitle(dc, Str_NavMods(), rightHint);
 
     RECT s = g_geo.search;
     FillRoundRect(dc, s, g_hoverSearch ? kHover : Tok::Surface, Tok::RadiusBtn,
@@ -2252,7 +2429,7 @@ void PaintMods(HDC dc) {
     } else {
         int rowStep = RowStep();
         int rowH = SS(kRowH);
-        int yPos = l.top - g_scroll;
+        int yPos = l.top + SS(4) - g_scroll;
         auto conflicts = DetectConflicts();
         for (size_t i = 0; i < g_visible.size(); ++i) {
             const ModEntry& m = g_mods[g_visible[i]];
@@ -2279,12 +2456,16 @@ void PaintMods(HDC dc) {
         int maxScroll = totalH - listH;
         int trackH = listH - SS(8);
         int trackX = l.right - kScrollW;
-        int trackY = l.top;
+        int trackY = l.top + SS(4);
         FillRoundRect(dc, RECT{trackX, trackY, trackX + kScrollW, trackY + trackH}, Tok::ScrollTrack, 3);
         int thumbH = std::max(SS(20), trackH * listH / totalH);
         int thumbY = trackY + (maxScroll ? (g_scroll * (trackH - thumbH) / maxScroll) : 0);
         FillRoundRect(dc, RECT{trackX, thumbY, trackX + kScrollW, thumbY + thumbH}, Tok::ScrollThumb, 3);
     }
+
+    // Detail card appears only for a selected mod.
+    int selIdx = GlobalIndexFor(g_selected);
+    if (selIdx >= 0) PaintInspector(dc, selIdx);
 
     // Bottom bar: the rule sits a little above the action row so it reads as
     // the end of the list instead of hugging the buttons.
@@ -2297,7 +2478,7 @@ void PaintMods(HDC dc) {
     DrawTextR(dc, Str_ActiveCount(EnabledModCount(), static_cast<int>(g_mods.size())),
               RECT{ bar.right - SS(300), bar.top, bar.right, bar.bottom }, g_fontBody, kDim,
               DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-    DrawButton(dc, g_geo.refreshBtn, Str_Refresh(), Tok::Btn, Tok::BtnHover,
+    DrawButton(dc, g_geo.refreshBtn, Str_Refresh(), Tok::Surface2, Tok::SurfaceHov,
                g_hoverRefresh, g_down && g_hoverRefresh, true, g_fontBody);
     DrawButton(dc, g_geo.applyBtn, Str_ApplyBtn(), Tok::Accent, Tok::AccentHover,
                g_hoverApply, g_down && g_hoverApply, g_dirty, g_fontBody);
@@ -2335,6 +2516,50 @@ void PaintSettings(HDC dc) {
               g_fontCap, kFaint, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     DrawTextR(dc, gi.headline, RECT{ cx + SS(82), g_geo.gameStatusY, cx + cw, g_geo.gameStatusY + SS(24) },
               g_fontBody, gi.color, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+
+    // Ares/Phobos line: plugins present on disk, Syringe available, and -
+    // when the game is running - whether they actually reached the process.
+    // A manual attach cannot add them, so this is the quick way to see why a
+    // game has no Ares without digging through the log.
+    {
+        std::wstring exeDir = GetExeDirectory();
+        std::vector<std::wstring> plugins = FindSyringePlugins(exeDir);
+        bool haveSyringe = HasSyringeLoader(exeDir);
+        std::vector<std::wstring> mods = g_gamePid ? GetProcessModules(g_gamePid) : std::vector<std::wstring>{};
+        auto loadedInGame = [&](const std::wstring& dll) {
+            for (const auto& m : mods) if (_wcsicmp(m.c_str(), dll.c_str()) == 0) return true;
+            return false;
+        };
+        std::wstring extText;
+        COLORREF extColor = kDim;
+        if (plugins.empty()) {
+            extText = L10N(L"\u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u044B \u0432 \u043F\u0430\u043F\u043A\u0435 \u0438\u0433\u0440\u044B", L"not found in the game folder");
+        } else if (!haveSyringe) {
+            extText = JoinDllNames(plugins) + L10N(L" \u2014 \u043D\u0435\u0442 Syringe.exe", L" \u2014 Syringe.exe missing");
+            extColor = kOrange;
+        } else if (!g_gamePid) {
+            extText = JoinDllNames(plugins) + L10N(L" \u2014 \u0437\u0430\u0433\u0440\u0443\u0437\u044F\u0442\u0441\u044F \u0447\u0435\u0440\u0435\u0437 Syringe \u043F\u0440\u0438 \u0437\u0430\u043F\u0443\u0441\u043A\u0435", L" \u2014 will load through Syringe on launch");
+            extColor = kOk;
+        } else {
+            std::vector<std::wstring> loaded, missing;
+            for (const auto& dll : plugins) {
+                if (loadedInGame(dll)) loaded.push_back(dll);
+                else missing.push_back(dll);
+            }
+            if (missing.empty()) {
+                extText = JoinDllNames(loaded) + L10N(L" \u2014 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u044B", L" \u2014 loaded");
+                extColor = kOk;
+            } else {
+                extText = JoinDllNames(missing) +
+                          L10N(L" \u2014 \u043D\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043D\u044B (\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435 \u0438\u0433\u0440\u0443 \u0438\u0437 LMM)",
+                               L" \u2014 not loaded (launch the game from LMM)");
+                extColor = kOrange;
+            }
+        }
+        DrawTextR(dc, std::wstring(L"Ares/Phobos: ") + extText,
+                  RECT{ cx, g_geo.extStatusY, cx + cw, g_geo.extStatusY + SS(24) },
+                  g_fontBody, extColor, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    }
 
     // Diagnostics
     DrawTextR(dc, St_SettingsDiag(), RECT{ cx, g_geo.diagY, cx + cw, g_geo.diagY + SS(26) }, g_fontH2, kFaint,
@@ -2419,10 +2644,9 @@ void OnLeftDown(POINT pt) {
         int actIdx = -1;
         int act = RowQuickAt(pt, &actIdx);
         if (act != 0) { if (act == 1) OpenModFolder(actIdx); else OpenModLua(actIdx); return; }
-        // Row checkbox / ON-OFF pill toggle
+        // Row checkbox toggle
         int chkIdx = -1;
         if (RowCheckAt(pt, &chkIdx)) { ToggleModEnable(chkIdx); return; }
-        if (RowStatusAt(pt, &chkIdx)) { ToggleModEnable(chkIdx); return; }
         // Apply
         if (PointIn(g_geo.applyBtn, pt)) { SaveMods(); return; }
         // Row select / drag
@@ -2824,7 +3048,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             int idx = RowIndexAt(pt);
             // Double-click opens the folder; it must not toggle the card that the
             // first click of the pair already toggled.
-            if (idx >= 0 && RowCheckAt(pt, nullptr) == 0 && RowStatusAt(pt, nullptr) == 0) { OpenModFolder(idx); return 0; }
+            if (idx >= 0 && RowCheckAt(pt, nullptr) == 0) { OpenModFolder(idx); return 0; }
         }
         g_down = true;
         return 0;
