@@ -1061,6 +1061,55 @@ int House_SpawnUnit(lua_State* L) {
     return 1;
 }
 
+// house:SpawnInfantry(typeId, count?, x, y) -> int
+// Creates InfantryClass objects at/near the requested map cell. Used by
+// survivor logic (e.g. Battle Fortress passengers) where House.SpawnUnit
+// cannot help because it only resolves UnitTypeClass.
+int House_SpawnInfantry(lua_State* L) {
+    HouseClass* pHouse = CheckHouse(L, 1);
+    const char* typeId = luaL_checkstring(L, 2);
+    int count = static_cast<int>(luaL_optinteger(L, 3, 1));
+    int x = static_cast<int>(luaL_checkinteger(L, 4));
+    int y = static_cast<int>(luaL_checkinteger(L, 5));
+
+    if (count < 1) count = 1;
+    if (count > 32) count = 32;
+
+    if (!IsInsideMap(x, y)) {
+        lua_pushinteger(L, 0);
+        return 1;
+    }
+
+    InfantryTypeClass* pType = InfantryTypeClass::Find(typeId);
+    if (!pType) {
+        LUA_LOG_WARN("[House] SpawnInfantry: unknown typeId '{}'", typeId);
+        lua_pushinteger(L, 0);
+        return 1;
+    }
+
+    int created = 0;
+    __try {
+        for (int i = 0; i < count; ++i) {
+            int ox = i % 3;
+            int oy = i / 3;
+            if (!IsInsideMap(x + ox, y + oy)) continue;
+            CellStruct cell{};
+            cell.X = static_cast<short>(x + ox);
+            cell.Y = static_cast<short>(y + oy);
+            if (pType->SpawnAtMapCoords(&cell, pHouse)) {
+                ++created;
+            }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        // Partial result is fine; survivor spawning is best-effort.
+    }
+
+    LUA_LOG_INFO("[House] SpawnInfantry: created {} '{}' near ({},{})",
+                 created, typeId, x, y);
+    lua_pushinteger(L, created);
+    return 1;
+}
+
 const luaL_Reg kHouseMethods[] = {
     { "GetCredits",     House_GetCredits     },
     { "SetCredits",     House_SetCredits     },
@@ -1072,6 +1121,7 @@ const luaL_Reg kHouseMethods[] = {
     { "IsHuman",        House_IsHuman        },
     { "IsAlliedWith",   House_IsAlliedWith   },
     { "SpawnUnit",      House_SpawnUnit      },
+    { "SpawnInfantry",  House_SpawnInfantry  },
     { nullptr, nullptr }
 };
 
