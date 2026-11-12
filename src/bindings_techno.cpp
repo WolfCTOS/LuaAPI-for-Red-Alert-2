@@ -309,6 +309,146 @@ int Techno_GetKind(lua_State* L) {
     return 1;
 }
 
+// obj:GetPassengerCount() -> number
+// Number of passengers currently inside a transport. Works on the transport
+// itself; 0 for objects without a passenger list.
+int Techno_GetPassengerCount(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_pushinteger(L, 0);
+        return 1;
+    }
+
+    int count = 0;
+    __try {
+        count = pTechno->Passengers.NumPassengers;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        count = 0;
+    }
+    lua_pushinteger(L, count);
+    return 1;
+}
+
+// obj:GetPassengers() -> table of Techno userdata
+// Entries are limboed passengers (IsAlive() is false by design while they are
+// inside a transport); GetHealth/GetMaxHealth/GetTypeName and similar reads
+// still work. The list is capped defensively.
+int Techno_GetPassengers(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_createtable(L, 0, 0);
+        return 1;
+    }
+
+    lua_createtable(L, 5, 0);
+    int n = 0;
+    __try {
+        int wanted = pTechno->Passengers.NumPassengers;
+        if (wanted < 0) wanted = 0;
+        if (wanted > 64) wanted = 64;
+        FootClass* p = pTechno->Passengers.FirstPassenger;
+        for (int i = 0; p != nullptr && i < wanted; ++i) {
+            PushTechno(L, p);
+            lua_seti(L, -2, ++n);
+            p = static_cast<FootClass*>(p->NextObject);
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        // Keep whatever was collected before the fault.
+    }
+    return 1;
+}
+
+// obj:HealPassengers(amount) -> number
+// Heals every passenger inside a transport by up to `amount` HP (capped at
+// each passenger's max health). Works while passengers are limboed, unlike
+// SetHealthRatio which intentionally refuses limboed objects.
+int Techno_HealPassengers(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_pushinteger(L, 0);
+        return 1;
+    }
+
+    int amount = static_cast<int>(luaL_checkinteger(L, 2));
+    if (amount <= 0) {
+        lua_pushinteger(L, 0);
+        return 1;
+    }
+    if (amount > 10000) {
+        amount = 10000;
+    }
+
+    int healed = 0;
+    __try {
+        int wanted = pTechno->Passengers.NumPassengers;
+        if (wanted < 0) wanted = 0;
+        FootClass* p = pTechno->Passengers.FirstPassenger;
+        for (int i = 0; p != nullptr && i < wanted; ++i) {
+            auto* pType = p->GetType();
+            if (pType) {
+                int maxHp = pType->Strength;
+                if (maxHp > 0 && p->Health < maxHp) {
+                    int next = p->Health + amount;
+                    if (next > maxHp) {
+                        next = maxHp;
+                    }
+                    p->Health = next;
+                    ++healed;
+                }
+            }
+            p = static_cast<FootClass*>(p->NextObject);
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        // Keep the partial result; one bad passenger must not abort the rest.
+    }
+    lua_pushinteger(L, healed);
+    return 1;
+}
+
+// obj:HasBomb() -> bool
+// True while an Ivan/C4 bomb is attached to this object (including a
+// passenger inside a transport).
+int Techno_HasBomb(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    bool hasBomb = false;
+    __try {
+        hasBomb = pTechno->AttachedBomb != nullptr;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        hasBomb = false;
+    }
+    lua_pushboolean(L, hasBomb ? 1 : 0);
+    return 1;
+}
+
+// obj:DisarmBomb() -> bool
+// Removes and disarms an attached Ivan/C4 bomb through BombClass::Disarm().
+// Used by Battle Fortress logic to stop a passenger bomb from detonating
+// inside the transport.
+int Techno_DisarmBomb(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    bool disarmed = false;
+    __try {
+        if (pTechno->AttachedBomb != nullptr) {
+            pTechno->AttachedBomb->Disarm();
+            disarmed = true;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        disarmed = false;
+    }
+    lua_pushboolean(L, disarmed ? 1 : 0);
+    return 1;
+}
+
 // obj:GetDistanceTo(other_obj) -> number (in map cells)
 int Techno_GetDistanceTo(lua_State* L) {
     auto* pSelf = CheckTechno(L, 1);
@@ -586,6 +726,48 @@ int Techno_MoveTo(lua_State* L) {
 
     LUA_LOG_DEBUG("[Nav] {} moving to ({},{})", pTechno->GetType()->get_ID(), cellX, cellY);
     lua_pushboolean(L, 1);
+    return 1;
+}
+
+// obj:ChronoWarpTo(cellX, cellY) -> bool
+// Native chrono jump through FootClass::ChronoWarpTo - the same virtual the
+// engine uses for chrono units. Only FootClass-derived objects with a
+// teleporting type (Chrono Miner, Chrono Commando, ...) can jump; everything
+// else (buildings, off-map cells) returns false.
+int Techno_ChronoWarpTo(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    FootClass* pFoot = AsFoot(pTechno);
+    if (!pFoot) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    int cellX = static_cast<int>(luaL_checkinteger(L, 2));
+    int cellY = static_cast<int>(luaL_checkinteger(L, 3));
+    CellStruct cell{ static_cast<short>(cellX), static_cast<short>(cellY) };
+
+    CellClass* pCell = MapClass::Instance.TryGetCellAt(cell);
+    if (!pCell) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    bool ok = false;
+    __try {
+        CoordStruct dest = CellClass::Cell2Coord(cell, pCell->Level);
+        ok = pFoot->ChronoWarpTo(dest);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        ok = false;
+    }
+
+    LUA_LOG_INFO("[Nav] {} chrono warp to ({},{}) -> {}",
+                 pTechno->GetType()->get_ID(), cellX, cellY, ok);
+    lua_pushboolean(L, ok ? 1 : 0);
     return 1;
 }
 
@@ -1402,8 +1584,14 @@ const luaL_Reg kTechnoMethods[] = {
     { "GetDistanceTo", Techno_GetDistanceTo },
     { "GetId",         Techno_GetId         },
     { "GetKind",       Techno_GetKind       },
+    { "GetPassengerCount", Techno_GetPassengerCount },
+    { "GetPassengers", Techno_GetPassengers },
+    { "HealPassengers", Techno_HealPassengers },
+    { "HasBomb",       Techno_HasBomb       },
+    { "DisarmBomb",    Techno_DisarmBomb    },
     { "Scatter",       Techno_Scatter       },
     { "MoveTo",        Techno_MoveTo        },
+    { "ChronoWarpTo",  Techno_ChronoWarpTo  },
     { "GetHarvestLocation", Techno_GetHarvestLocation },
     { "HarvestAt",     Techno_HarvestAt     },
     { "Hunt",          Techno_Hunt          },
@@ -1754,6 +1942,73 @@ int World_GetSelectedUnits(lua_State* L) {
     return 1;
 }
 
+// World.GetCrates() -> table of {x=number, y=number, typeName=string}
+// Iterates every map cell and reports those whose overlay type has Crate=yes.
+// Used by mods that want to track powerup crates (e.g. apply a lifetime timer).
+int World_GetCrates(lua_State* L) {
+    __try {
+        lua_createtable(L, 0, 0);
+        int n = 0;
+        MapClass::Instance.CellIteratorReset();
+        while (CellClass* cell = MapClass::Instance.CellIteratorNext()) {
+            int idx = cell->OverlayTypeIndex;
+            if (idx < 0 || idx >= OverlayTypeClass::Array.Count)
+                continue;
+            OverlayTypeClass* pType = OverlayTypeClass::Array.GetItem(idx);
+            if (!pType || !pType->Crate)
+                continue;
+            lua_createtable(L, 0, 3);
+            lua_pushinteger(L, cell->MapCoords.X);
+            lua_setfield(L, -2, "x");
+            lua_pushinteger(L, cell->MapCoords.Y);
+            lua_setfield(L, -2, "y");
+            lua_pushstring(L, pType->get_ID() ? pType->get_ID() : "?");
+            lua_setfield(L, -2, "typeName");
+            lua_seti(L, -2, ++n);
+        }
+        return 1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        lua_pushnil(L);
+        return 1;
+    }
+}
+
+// World.RemoveCrate(x, y) -> boolean
+// Clears the overlay at the given map cell so the crate disappears.
+// Returns true on success, false if the cell is invalid, holds a non-crate
+// overlay (ore, wall, tiberium, ...), or on error. Only a crate is ever
+// removed, so a mistaken call can never wipe a resource or a wall.
+int World_RemoveCrate(lua_State* L) {
+    int x = static_cast<int>(luaL_checkinteger(L, 1));
+    int y = static_cast<int>(luaL_checkinteger(L, 2));
+    __try {
+        CellStruct cs{ static_cast<short>(x), static_cast<short>(y) };
+        CellClass* cell = MapClass::Instance.TryGetCellAt(cs);
+        if (!cell) {
+            lua_pushboolean(L, 0);
+            return 1;
+        }
+        const int idx = cell->OverlayTypeIndex;
+        if (idx < 0 || idx >= OverlayTypeClass::Array.Count) {
+            lua_pushboolean(L, 0);
+            return 1;
+        }
+        OverlayTypeClass* pType = OverlayTypeClass::Array.GetItem(idx);
+        if (!pType || !pType->Crate) {
+            lua_pushboolean(L, 0);
+            return 1;
+        }
+        cell->OverlayTypeIndex = -1;
+        cell->OverlayData = 0;
+        cell->MarkForRedraw();
+        lua_pushboolean(L, 1);
+        return 1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+}
+
 // World.GetSelectedTechnos() -> table of TechnoClass (Unit + Infantry).
 // Читает текущее выделение движка (ObjectClass::CurrentObjects). В отличие от
 // World.GetSelectedUnits (который отсеивал пехоту) возвращает ВСЕ мобильные
@@ -1921,6 +2176,48 @@ void LogTurretHvaFrameCounts() {
     LUA_LOG_INFO("[M16] HVA scan end: {} voxel-turret unit types, {} multi-frame",
                  voxel, multi);
     LUA_LOG_INFO("[M16] (unit types without a voxel turret are not listed)");
+}
+
+static void LogGarrisonCwd() {
+    wchar_t cwd[1024]{};
+    if (GetCurrentDirectoryW(1024, cwd) <= 0) {
+        return;
+    }
+    char utf8[4096]{};
+    int n = WideCharToMultiByte(CP_UTF8, 0, cwd, -1, utf8, sizeof(utf8) - 1, nullptr, nullptr);
+    if (n > 0) {
+        LUA_LOG_INFO("[GarrisonProbe] cwd={}", utf8);
+    }
+}
+
+void LogGarrisonProbe() {
+    LogGarrisonCwd();
+    static const char* ids[] = { "E1", "GGI", "GHOST", "CLEG", "CCOMAND", "TANYA", "TANY", "INIT" };
+    for (const char* id : ids) {
+        InfantryTypeClass* pType = nullptr;
+        bool occupier = false;
+        int occupyPip = -1;
+        const char* occupyWeapon = "none";
+        __try {
+            pType = InfantryTypeClass::Find(id);
+            if (pType) {
+                occupier = pType->Occupier;
+                occupyPip = static_cast<int>(pType->OccupyPip);
+                if (pType->OccupyWeapon.WeaponType) {
+                    occupyWeapon = pType->OccupyWeapon.WeaponType->ID;
+                }
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            LUA_LOG_WARN("[GarrisonProbe] SEH reading {}", id);
+            continue;
+        }
+        if (!pType) {
+            LUA_LOG_WARN("[GarrisonProbe] {} not found", id);
+            continue;
+        }
+        LUA_LOG_INFO("[GarrisonProbe] {} Occupier={} OccupyPip={} OccupyWeapon={}",
+                     id, occupier ? 1 : 0, occupyPip, occupyWeapon ? occupyWeapon : "none");
+    }
 }
 
 
@@ -3448,6 +3745,10 @@ void RegisterTechnoBindings(lua_State* L) {
     lua_setfield(L, -2, "GetSelectedUnits");
     lua_pushcfunction(L, World_GetSelectedTechnos);
     lua_setfield(L, -2, "GetSelectedTechnos");
+    lua_pushcfunction(L, World_GetCrates);
+    lua_setfield(L, -2, "GetCrates");
+    lua_pushcfunction(L, World_RemoveCrate);
+    lua_setfield(L, -2, "RemoveCrate");
     lua_pushcfunction(L, World_GetAITeams);
     lua_setfield(L, -2, "GetAITeams");
     // Fog-of-war / shroud, READ-ONLY (FOW track 2026-09-26).

@@ -63,7 +63,8 @@ void SetBountyDrawMode(int mode);
 // Drawn inside the existing DrawAsVXL detour AFTER the original draw call;
 // touches no simulation state (no health/mission/money/target writes).
 // Marks die by expiry frame, explicit clear, or ClearAll() on session reset.
-void MarkBounty(unsigned int unitId, unsigned int color, unsigned int durationFrames);
+void MarkBounty(unsigned int unitId, unsigned int color, unsigned int durationFrames,
+                const char* labelOrNull = nullptr);
 void ClearBountyMark(unsigned int unitId);
 void ClearBountyMarks();
 

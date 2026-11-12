@@ -29,4 +29,9 @@ void ClearKeyPrevState();
 // guarded so it runs on the first logic frame after rules are loaded.
 void LogTurretHvaFrameCounts();
 
+// Temporary diagnostic: log the loaded Occupier/OccupyPip values for the
+// infantry involved in the garrison rules. Used to verify which rules file the
+// running game actually parsed.
+void LogGarrisonProbe();
+
 } // namespace LuaAPI
