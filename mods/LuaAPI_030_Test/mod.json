@@ -1,0 +1,9 @@
+{
+  "id": "LuaAPI_030_Test",
+  "name": "LuaAPI 0.3.0 Test Mod",
+  "version": "0.1.0",
+  "author": "OpenCode",
+  "description": "Isolated in-game test harness for LuaAPI 0.3.0 APIs: House/Techno/Visual (T01-T10). Logs results; does not modify other mods or LuaAPI.",
+  "dependencies": [],
+  "conflicts": []
+}
