@@ -1,9 +1,9 @@
 # LuaAPI for Red Alert 2 — API Reference
 
-> **Version:** `0.2.0` (Beta)
+> **Version:** `0.3.0` (Beta)
 > **Milestone:** `11`  
 > **Target:** `gamemd.exe` — Yuri's Revenge 1.001  
-> **Last Updated:** `2026-11-01` (added `Engine.SetCellLabel` / `ClearCellLabel(s)` / `GetCellLabelCount` and `World.GetCrates()` / `World.RemoveCrate(x, y)`; API version still `0.2.0`)
+> **Last Updated:** `2026-11-01` (added `Engine.SetCellLabel` / `ClearCellLabel(s)` / `GetCellLabelCount` and `World.GetCrates()` / `World.RemoveCrate(x, y)`; API version now `0.3.0`)
 
 This document is the reference for the **currently implemented LuaAPI interface**.
 
@@ -1480,7 +1480,7 @@ Engine.ClearBarrelPitchOverride(unitId) -- clear one manual override
 Engine.ClearAllBarrelPitchOverrides()   -- clear all manual overrides
 Engine.SetPersistentBarrelPitch(typeId, deg)   -- persistent type-field path (M16 static experiment)
 Engine.ClearPersistentBarrelPitch(typeId)
-Engine.version -- string field on the Engine table (project version, `"0.2.0"`)
+Engine.version -- string field on the Engine table (project version, `"0.3.0"`)
 ```
 
 ---
