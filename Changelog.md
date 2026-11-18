@@ -13,26 +13,32 @@ with a basis in that diff are listed.
   `Engine.SetVeterancyBarMode(mode)`, `Engine.GetVeterancyBarMode()` —
   commit `55dde75` (implementation), `f96c857` (registration). Draw-only,
   client-local per-unit progress bar; four modes of visibility.
+  **Registered, not verified in game.**
 - `Engine.SetVeterancyXpPopups(enabled)`, `Engine.GetVeterancyXpPopups()` —
   commit `55dde75`, `f96c857`. `+N XP` labels above own units.
+  **Registered, not verified in game.**
 - `Engine.SetParticipationXp(enabled)`, `Engine.GetParticipationXp()` —
   commit `55dde75`, `f96c857`. Damage-share XP for every attacker except the
-  last hitter.
+  last hitter. **Registered, not verified in game.**
 - `Engine.SetCellLabel(x, y, text [, color [, dy]])`,
   `Engine.ClearCellLabel(x, y)`, `Engine.ClearCellLabels()`,
   `Engine.GetCellLabelCount()` — commit `55dde75`, `f96c857`. Draw-only text
   labels anchored to map cells (e.g. a crate countdown).
+  **Registered, not verified in game.**
 - `World.GetCrates()`, `World.RemoveCrate(x, y)` — commit `3c5ac3d`. Crates are
   `CellClass` overlays; the removal call refuses non-crate overlays.
+  **Registered, not verified in game.**
 - `unit:GetPassengerCount()`, `unit:GetPassengers()`,
   `unit:HealPassengers(amount)`, `unit:ChronoWarpTo(x, y)` — commit `3c5ac3d`.
+  **Registered, not verified in game.**
 - `house:SpawnInfantry(typeId, count, x, y)` — commit `a65015e`.
+  **Registered, not verified in game.**
 - `World.GetTechnoType(id)`, `World.GetCell(x, y)` — commit `0c11f1c`.
-  Read-only snapshots; `nil` on invalid input.
+  Read-only snapshots; `nil` on invalid input. **Registered, not verified in game.**
 - `house:GetSupers()`, `house:GetOwnedCount(typeId)`,
   `house:GetActiveCount(typeId)`, `house:GetProducedCount(typeId)` —
   commit `0c11f1c`. Read-only snapshots under SEH; unknown type id returns
-  `nil`.
+  `nil`. **Registered, not verified in game.**
 - Snapshot result tables gained new read-only fields (~43) returned by
   `house:GetSupers()`, `World.GetTechnoType(id)`, `World.GetCell(x, y)` and
   `World.GetCrates()` — e.g. `TypeID`, `TypeName`, `IsReady`, `RechargeTime`,
@@ -93,3 +99,21 @@ with a basis in that diff are listed.
 - Commit `5a70385` — diagnostic-only `LOSE_PROBE` object census in `src/bindings_house.cpp`
   (`LoseProbeObj`, `LoseProbe_ReadHouseObjects`, `LoseProbe_LogHouseObjects`;
   POD buffer capped at 64 objects). It writes log lines only, no public API.
+
+## Verification status
+
+No fresh in-game verification was performed for this release candidate; the
+human smoke check is still pending. Evidence grades below are honest, not
+runtime-verified claims.
+
+- `unit:GetPassengerCount()`, `unit:GetPassengers()`, `unit:HealPassengers(amount)`
+  (tests T02–T04) — **not verified in game**: the passenger scenario is not
+  created by the harness and is expected to stay INCONCLUSIVE in a normal match.
+- T05 and T06 — **not implemented** in the harness. Since commit `35295e9`
+  they report `NOT_IMPLEMENTED` in the log without a Lua error.
+- `unit:ChronoWarpTo(x, y)` (test T07) — **not verified in game** if not
+  completed; expected INCONCLUSIVE in a normal match without a chrono-capable
+  unit.
+- `house:SpawnInfantry(...)` (T01) and T08–T10 — no fresh in-game evidence in
+  this release; see the human smoke report when available.
+- Every function listed under **Added** is **registered, not verified in game**.
