@@ -6,6 +6,268 @@ The changelog follows the project's verified milestone history. Features are lis
 
 ---
 
+## [Unreleased] — Crate lifetime API + Yuris-Echo crate timer (2026-11-01)
+
+### Added — native bindings
+
+- **`World.GetCrates()`** (`src/bindings_techno.cpp`) walks every map cell and
+  returns `{x, y, typeName}` for each cell whose overlay type has `Crate=yes`.
+  Crates are `CellClass` overlays, not `TechnoClass` objects, so they never
+  appeared in `World.GetUnits()`/`GetAllUnits()` before this.
+- **`World.RemoveCrate(x, y)`** clears the crate overlay on that cell and
+  returns `true`. It refuses to touch any non-crate overlay (ore, gems,
+  tiberium, walls), so a mistaken call cannot delete a resource or a wall.
+  Both functions are SEH-guarded; an invalid cell returns `nil`/`false`.
+
+### Added - cell labels (visible crate countdown)
+
+- **`Engine.SetCellLabel(x, y, text [, color [, dy]])`**,
+  **`Engine.ClearCellLabel(x, y)`**, **`Engine.ClearCellLabels()`** and
+  **`Engine.GetCellLabelCount()`** (`src/cell_labels.cpp` / `.h`) draw short
+  text labels anchored to map cells. The module hooks
+  `CellClass::DrawOverlay` (`0x47F6A0`) and, after the engine draws the
+  overlay, paints the label on `DSurface::Composite` with a black outline
+  (same technique as the veterancy XP popup). Draw-only and client-local:
+  no simulation state is written, so it is CnCNet-safe. A label is skipped if
+  the cell no longer holds a crate overlay, and the whole map is dropped on
+  session reset so `CellClass*` keys never leak between matches.
+
+### Changed - `mods/Yuris-Echo`
+
+- **CrateTimer**: crates are scanned through `World.GetCrates()` on a frame
+  throttle, tracked per cell, and removed through `World.RemoveCrate(x, y)`
+  after `CRATE_LIFETIME_SEC` (30 s) of active play. Age uses wall-clock deltas
+  clamped to 1 s per tick, so pausing or alt-tabbing does not fast-forward the
+  timer; crates picked up by a player are dropped from the registry without a
+  removal call. Fixed a syntax error that prevented `main.lua` from loading.
+- **Visible countdown**: each tracked crate gets an
+  `Engine.SetCellLabel(x, y, "N", 0xFFD700, -34)` label that is refreshed once
+  per second and removed when the crate is picked up, expires or the session
+  resets. The label is drawn by the native `CellClass::DrawOverlay` hook, so it
+  follows the crate as the view scrolls.
+
+### Verified
+
+- Lua logic exercised offline in Lua 5.4 with stubbed `World` bindings:
+  registration, no early removal, removal at 30 s, picked-up crate dropped,
+  pause jump ignored.
+- `World.GetCrates()` confirmed live in `LuaAPI.log`: crates were reported at
+  `30,92` (`WCRATE`), `83,34`, `31,75`, `84,59`; each was picked up by a unit
+  or the engine after 17-23 s, before the 30 s removal timer.
+- `CellClass::DrawOverlay` hook target and `CellClass::OverlayTypeIndex` offset
+  (`0x44`) verified against `gamemd.exe` disassembly; the function is called
+  from the tactical draw loop for every visible overlay cell.
+- **Visible label rendering still UNVERIFIED LIVE** — needs a game restart so
+  the rebuilt `LuaAPI.dll` is loaded.
+
+---
+
+## [Unreleased] — Exclude CARRIER and HORNET from participation XP (2026-11-01)
+
+### Added — gameplay logic
+
+- **`src/veterancy_xp.cpp`**: `CARRIER` (aircraft carrier building) and `HORNET`
+  (its spawned aircraft) are excluded from receiving participation XP. The
+  carrier is a building and does not gain veterancy; its hornets no longer
+  accumulate XP from kills, so only the planes themselves benefit from their
+  own combat, not the carrier fleet as a whole.
+
+---
+
+## [Unreleased] — Chrono Miner jump home + `unit:ChronoWarpTo` (2026-10-31)
+
+### Added — gameplay logic
+
+- **`unit:ChronoWarpTo(x, y)`** (`src/bindings_techno.cpp`) wraps the native
+  `FootClass::ChronoWarpTo` virtual, so Lua can perform the engine's own chrono
+  jump instead of teleporting by moving coordinates. Returns `false` for
+  non-`FootClass` objects, off-map cells, or a refused jump.
+- **`mods/Yuris-Echo`: Chrono Miner** now matches the Alliance table row:
+  at `<=50% HP` it fires the emergency EMP (unchanged), then jumps to the
+  owner's nearest refinery (`GAREFN`/`NAREFN`/`YAREFN`, falling back to any own
+  building) and re-tasks the harvester at the landing cell, so it works a field
+  near the base instead of driving back to the field where it was ambushed.
+  Landing cells are tried on expanding rings (radius 2 → 3 → 4, eight
+  directions each) and the engine's refusal is detected from the
+  `ChronoWarpTo` return value, so a crowded base still finds a free cell.
+- Cooldown is **wall-clock 60 s** (`os.time`), not a frame count: the engine
+  frame counter follows the render FPS, so a frame-based minute shrank to
+  several seconds at high frame rates.
+
+### Verified
+
+- Far-field case (the reported one): miner spawned next to the farthest enemy
+  unit at `(61,108)` — **80 cells** from `GAREFN` at `(71,26)` — damaged to
+  280/1000 HP. Same tick: EMP disabled a nearby enemy (`E2`), the jump was
+  accepted for `(73,26)`; the position reads back as `(73,26)` after the warp-in
+  animation (~0.9 s), and the miner then harvested near the base (`(63,34)`).
+- Live mission (Alliance): miner damaged to 300/1000 HP at `(85,45)` jumped to
+  `(73,26)` next to `GAREFN` at `(71,26)` on the next logic tick, then docked
+  (`Enter` → `Unload`), healed above 50% and resumed harvesting near the base.
+- No repeat jump from the same miner within 75 s; the second jump in the log
+  was a different miner that was also below 50% HP.
+
+### Not committed
+
+- Built/deployed locally; not committed or pushed.
+
+---
+
+## [Unreleased] — Participation XP for multi-attacker kills (2026-10-31)
+
+### Added — gameplay logic
+
+- The engine normally awards kill XP only to the final hitter
+  (`ObjectClass::RegisterDestruction`). `src/veterancy_xp.cpp` hooks the two
+  `ReceiveDamage` wrappers that feed the shared damage path:
+  - `BuildingClass::ReceiveDamage` `0x442230`
+  - `FootClass::ReceiveDamage` `0x4D7330` (units/infantry/aircraft)
+- Damage is recorded per victim/attacker (UniqueID keys). On death, every
+  **other** hostile attacker gets:
+
+  ```text
+  victimCost * (attackerDamage / totalDamage)
+  / (attackerCost * VeteranRatio)
+  ```
+
+  normalized XP, capped by `VeteranCap`. The last hitter keeps the engine's
+  full award and is excluded from the share, so it is never double-paid.
+- Lua toggle: `Engine.SetParticipationXp(true/false)`,
+  `Engine.GetParticipationXp()`.
+- `VeterancyXp::ClearAll()` and `VeterancyBar::ClearAll()` run on session
+  reset so damage/popup state does not leak across missions.
+
+### Research notes
+
+- `rulesmd.ini`: `VeteranRatio=3.0`, `VeteranCap=2`.
+- A kill adds `victimCost / (killerCost * 3.0)` to the killer's 0..2 float;
+  each rank costs 3x the unit's own value.
+- Phobos hooks the shared `TechnoClass::ReceiveDamage` at `0x701900`, so
+  LuaAPI hooks the class wrappers instead to avoid chaining over Phobos's
+  entry hook.
+
+### Verified
+
+- Hooks install under Ares + Phobos without a crash.
+- Live combat log shows a 1400-cost victim with 4 attackers: the killer was
+  excluded, 3 participants received `+22.61`, `+20.70`, and `+4.54` XP.
+- XP popup now clamps a real gain to at least `+1 XP` (it previously showed
+  `+0 XP` for sub-0.5 gains).
+
+### Not committed
+
+- Per user request, these changes are built/deployed locally but **not**
+  committed or pushed. GitHub `WolfCTOS/Yuris-Echo` remains at `ca62035`.
+
+---
+
+## [Unreleased] — Veterancy XP popups (2026-10-31)
+
+### Added — draw-only overlay
+
+- `+N XP` labels above own units when `TechnoClass::Veterancy` grows. The
+  label is gold with a black outline, floats up for ~1.5 s, and accumulates
+  multiple gains while active.
+- Scale: **100 XP = one full rank**. This matches the bar, so a kill that
+  fills 1/3 of the bar shows `+33 XP`.
+- Research: `VeteranRatio=3.0` and `VeteranCap=2` in this mod's
+  `rulesmd.ini`. A kill adds `victimCost / (killerCost * VeteranRatio)` to
+  the killer's 0..2 veterancy value, so each rank requires destroying
+  `3.0 ×` the unit's own cost. Example: a 200-cost unit killing another
+  200-cost unit gains `200 / (200 * 3) = 0.333` → `+33 XP`; three such kills
+  reach veteran, six reach elite.
+- Lua API: `Engine.SetVeterancyXpPopups`, `Engine.GetVeterancyXpPopups`.
+- Draw-only and client-local; no simulation state is written.
+
+### Verified
+
+- Temporary forced-progress probe rendered the `+33 XP` label above own
+  units; final build removes the probe and only fires on real Veterancy
+  growth. Hook installs and the game runs without a crash.
+
+---
+
+## [Unreleased] — Per-unit veterancy progress bar (2026-10-31)
+
+### Added — draw-only overlay
+
+- New `src/veterancy_bar.cpp` hooks `TechnoClass::DrawHealthBar`
+  (`0x6F5190`, YR 1.001) and draws a two-stage progress bar below the unit.
+- Progress is read from `TechnoClass::Veterancy.Veterancy` (0..2):
+  - first full bar → **veteran** (bar resets);
+  - second full bar → **elite** (bar stays full, gold).
+- Colours: cyan for rookie→veteran, violet for veteran→elite, gold at elite.
+- Visibility modes: all / own only / selected only (**default**) / own or
+  selected. By default the bar is drawn only on the selected unit.
+- The bar is skipped for types that do not need veterancy tracking:
+  `CMIN`/`CMON`, `PDPLANE`/`CARGOPLANE`, `ENGINEER`/`SENGINEER`/
+  `YENGINEER`, `OILDERRECK`/`CAOILD`, `CAAIRP`/`GAAIRC`, and every
+  `AbstractType::Building`.
+- Placement: below the unit, clear of the vanilla health bar above it.
+  The empty dark track is drawn for the selected unit even at 0 XP, so the
+  scale never disappears before the first kill.
+- Lua API: `Engine.SetVeterancyBar`, `Engine.GetVeterancyBar`,
+  `Engine.SetVeterancyBarMode`, `Engine.GetVeterancyBarMode`.
+- Draw-only and client-local; no simulation state is written (CnCNet-safe).
+
+### Fixed during verification
+
+- The YRpp declaration lists a third `bool` argument for `DrawHealthBar`, but
+  the binary ends with `ret 8` (two stack arguments). Hooking it as a
+  three-argument function corrupted the stack and crashed the game after ~20 s;
+  the detour now uses the correct two-argument signature.
+
+### Verified
+
+- Compiles and deploys with the existing CMake target.
+- Runtime: hook installs under Ares + Phobos. With a temporary forced-progress
+  build, an unselected group showed no XP bars, `Ctrl+A` selected the group and
+  each unit showed the cyan bar below it while the green HP bars stayed visible;
+  the final build (probe removed) ran without a crash.
+
+---
+
+## [Unreleased] — LMM launches Ares/Phobos without CnCNet (2026-10-31)
+
+### Added — launcher
+
+- **Launch** starts `gamemd.exe` through `Syringe.exe` with every installed
+  plugin (`Ares.dll`, `Phobos.dll`) in the CnCNet spawner order, then waits
+  for those modules before injecting LuaAPI. Ares/Phobos now work without
+  the CnCNet client, including when the player normally starts `RA2MD.EXE`.
+- `RA2MD.EXE` is only a launcher stub and Ares/Phobos cannot be attached to
+  a live process. **Inject** now detects that mismatch, explains it once per
+  game process, and lets the user continue with a LuaAPI-only injection or
+  cancel and relaunch from LMM.
+- Settings shows an `Ares/Phobos:` status line: plugins present on disk,
+  whether `Syringe.exe` can load them, and whether they are loaded in the
+  running game.
+
+### Verified
+
+- Compiles: `injector` target (`LMM.exe`).
+- Runtime: `Syringe.exe -i=Ares.dll -i=Phobos.dll gamemd.exe --args=-CD`
+  (the exact command LMM now builds) logged `Recognized DLL: "Ares.dll"`,
+  `Recognized DLL: "Phobos.dll"`, 2548 hooks, and the game reached its main
+  menu. The full LMM Launch path (including the LuaAPI injection that follows
+  those modules) was not re-run in this pass.
+
+---
+
+## [Unreleased] — Passenger/bomb bindings for Battle Fortress logic (2026-10-30)
+
+### Added — LuaAPI bindings
+
+- `Techno:GetPassengerCount()` - passenger count for transports.
+- `Techno:GetPassengers()` - table of limboed `Techno` passengers.
+- `Techno:HealPassengers(amount)` - heals passengers while they are in limbo.
+- `House:SpawnInfantry(typeId, count, x, y)` - creates `InfantryClass` units;
+  `House:SpawnUnit` only resolves vehicle types.
+- Restored the missing `dynamic_fow_poc.h` and added a disabled
+  `fog_gap_probe` stub so the DLL can be built from this worktree.
+
+---
+
 ## [Unreleased] — LMM no longer freezes after the game closes (2026-10-22)
 
 ### Fixed — launcher state
@@ -777,116 +1039,6 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 
 ---
 
-## [1.1.0] — Milestone 10 Core / Milestone 11 Complete / Milestone 12 Development — 2026-08-31
-
-### Added
-
-- **Sub-turret state system** via the native `SubTurretManager` sidecar associated with `TechnoClass*` objects.
-- **Independent turret state** including turret identity, facing, target references, ROF timers, weapon information, and spatial offsets.
-- **Multi-turret Lua bindings** for adding turrets, querying turret state, assigning split targets, and explicitly firing split salvos.
-- **Independent target allocation** for multi-turret showcase gameplay.
-- **Passive native turret updates** for timer management and target-facing rotation.
-- **Spawned missile interception and decoupling** for spawned projectiles, including native locomotor destination control.
-- **CnCNet development tooling** including process attachment, debug spawning, and logical-frame callback gating.
-- **Unit Control API vertical slice** with `GetMission`, `GetTarget`, `MoveTo`, `Attack`, `Stop`, and `IsIdle`.
-- **`patrol_demo`** showcase for exercising the unit-control path.
-
-### Fixed
-
-- Prevented iterator invalidation during turret cleanup by using deferred removal.
-- Prevented stale target references from surviving engine-object destruction.
-- Corrected distance calculations that could overflow signed 32-bit integers when working in leptons.
-- Corrected Lua binding usage to the verified `GetOwner()` and `GetTypeName()` interfaces.
-- Prevented autonomous C++ multi-turret firing from producing unintended attacks while units were idle or moving.
-- Added savegame-aware runtime reinitialization for systems whose state is not restored through `OnScenarioStart()`.
-- Fixed ModLoader path resolution for the LuaAPI/DLL environment.
-
-### Changed
-
-- **Architecture boundary:** C++ manages native state, lifecycle, safety, and engine integration; Lua controls gameplay decisions and attack behavior.
-- **Hook compatibility:** existing hooks at the main loop are treated as compatibility conditions rather than automatic injection failures.
-- **Milestone 10 scope:** functional multi-turret combat is complete; voxel matrix rendering is deferred to Milestone 12.
-- **Milestone 11 scope:** CnCNet compatibility and development tooling are complete. Full two-client online multiplayer validation remains separate.
-- **Milestone 12 scope:** unit control and tactical AI work is now the active development line.
-
-### Verification
-
-- Milestone 10 core: verified through the `multi_turret_battleship` showcase and native combat infrastructure.
-- Milestone 11 CnCNet/tooling work: verified through attach mode, hook compatibility, logical-frame gating, debug spawning/input, and ModLoader path resolution.
-- Spawned missile decoupling: verified through the native interception path.
-- Milestone 12 Gate 12.1: native implementation is complete; runtime showcase verification remains pending because the first `patrol_demo` run exposed Lua-side script errors.
-
----
-
-## [1.0.0] — Milestone 9: Production Release — 2026-08
-
-### Added
-
-- Public production release of LuaAPI for the C&C modding community.
-- Stable runtime package and injector/launcher components.
-- Example and showcase mods.
-- Production documentation and API reference.
-
-### Verification
-
-- Milestones 1–8 completed and verified before the production release.
-- `v1.0.0` published as the stable production baseline.
-
----
-
-## [0.6.0] — Milestone 8: Beta Hardening — 2026-08-24
-
-### Added
-
-- Tesla Overload interactive gameplay module (`scripts/tesla_overload.lua`) with pulsing EMP lock and electrical damage against enemy buildings.
-- `DEBUG_MAP_WIDE` testing mode and proximity-based radius mode.
-- Dynamic `package.path` resolution so `require()` works independently of the game's working directory.
-
-### Fixed
-
-- `ProcessDisabledObjects` dangling-pointer validation: disabled-object entries are verified against active engine arrays before dereferencing.
-- `TakeDamage` zero-health clamping: already-dead objects no longer receive additional damage interactions.
-
----
-
-## [0.5.0] — Milestone 7: Extended Gameplay API
-
-### Added
-
-- `house:IsAlliedWith(other_house)` via `HouseClass::IsAlliedWith`.
-- `obj:GetDistanceTo(other_obj)` for Euclidean map-cell distance.
-- `obj:TakeDamage(n)` for direct HP reduction with clamping at zero.
-- `obj:Disable(frames)` for timed building/unit/infantry disabling with automatic re-enable tracking.
-
----
-
-## [0.4.0] — Milestone 6: Lifecycle & Native Object Access
-
-### Added
-
-- Unified `LuaAPI.Techno` userdata handle.
-- Techno methods including `GetTypeName`, `GetHealth`, `GetMaxHealth`, `GetOwner`, `GetPosition`, and `IsAlive`.
-- Pointer-liveness validation for exposed Techno objects.
-- Global `World` namespace with building and unit enumeration.
-- Cross-module `PushHouse` export.
-- Initial world scanner in `scripts/init.lua`.
-
----
-
-## [0.3.0] — Milestone 5: House & Economy API
-
-### Added
-
-- Global `House` namespace with `GetPlayer`, `GetCount`, and `GetByIndex`.
-- House methods including `GetCredits`, `SetCredits`, `AddCredits`, `GetPowerOutput`, `GetPowerDrain`, `GetName`, and `IsHuman`.
-- Credit changes routed through the game's native `TransactMoney` path.
-
-### Fixed
-
-- Added the missing `byte` typedef required by YRpp headers in new translation units.
-
----
-
 ## [0.2.0] — Milestone 2: Engine Hook & HUD Integration
 
 ### Changed
@@ -1018,3 +1170,115 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 - Noted `Ritanlisa/RA2YR_ReSource` (full decompiled gamemd.exe, 19 059
   functions) as a better RE reference than further manual byte-pattern work.
 - Full write-up: `docs/research/SHROUD_RCA.md` section 7.
+# History
+
+## [1.1.0] — Milestone 10 Core / Milestone 11 Complete / Milestone 12 Development — 2026-08-31
+
+### Added
+
+- **Sub-turret state system** via the native `SubTurretManager` sidecar associated with `TechnoClass*` objects.
+- **Independent turret state** including turret identity, facing, target references, ROF timers, weapon information, and spatial offsets.
+- **Multi-turret Lua bindings** for adding turrets, querying turret state, assigning split targets, and explicitly firing split salvos.
+- **Independent target allocation** for multi-turret showcase gameplay.
+- **Passive native turret updates** for timer management and target-facing rotation.
+- **Spawned missile interception and decoupling** for spawned projectiles, including native locomotor destination control.
+- **CnCNet development tooling** including process attachment, debug spawning, and logical-frame callback gating.
+- **Unit Control API vertical slice** with `GetMission`, `GetTarget`, `MoveTo`, `Attack`, `Stop`, and `IsIdle`.
+- **`patrol_demo`** showcase for exercising the unit-control path.
+
+### Fixed
+
+- Prevented iterator invalidation during turret cleanup by using deferred removal.
+- Prevented stale target references from surviving engine-object destruction.
+- Corrected distance calculations that could overflow signed 32-bit integers when working in leptons.
+- Corrected Lua binding usage to the verified `GetOwner()` and `GetTypeName()` interfaces.
+- Prevented autonomous C++ multi-turret firing from producing unintended attacks while units were idle or moving.
+- Added savegame-aware runtime reinitialization for systems whose state is not restored through `OnScenarioStart()`.
+- Fixed ModLoader path resolution for the LuaAPI/DLL environment.
+
+### Changed
+
+- **Architecture boundary:** C++ manages native state, lifecycle, safety, and engine integration; Lua controls gameplay decisions and attack behavior.
+- **Hook compatibility:** existing hooks at the main loop are treated as compatibility conditions rather than automatic injection failures.
+- **Milestone 10 scope:** functional multi-turret combat is complete; voxel matrix rendering is deferred to Milestone 12.
+- **Milestone 11 scope:** CnCNet compatibility and development tooling are complete. Full two-client online multiplayer validation remains separate.
+- **Milestone 12 scope:** unit control and tactical AI work is now the active development line.
+
+### Verification
+
+- Milestone 10 core: verified through the `multi_turret_battleship` showcase and native combat infrastructure.
+- Milestone 11 CnCNet/tooling work: verified through attach mode, hook compatibility, logical-frame gating, debug spawning/input, and ModLoader path resolution.
+- Spawned missile decoupling: verified through the native interception path.
+- Milestone 12 Gate 12.1: native implementation is complete; runtime showcase verification remains pending because the first `patrol_demo` run exposed Lua-side script errors.
+
+---
+
+## [1.0.0] — Milestone 9: Production Release — 2026-08
+
+### Added
+
+- Public production release of LuaAPI for the C&C modding community.
+- Stable runtime package and injector/launcher components.
+- Example and showcase mods.
+- Production documentation and API reference.
+
+### Verification
+
+- Milestones 1–8 completed and verified before the production release.
+- `v1.0.0` published as the stable production baseline.
+
+---
+
+## [0.6.0] — Milestone 8: Beta Hardening — 2026-08-24
+
+### Added
+
+- Tesla Overload interactive gameplay module (`scripts/tesla_overload.lua`) with pulsing EMP lock and electrical damage against enemy buildings.
+- `DEBUG_MAP_WIDE` testing mode and proximity-based radius mode.
+- Dynamic `package.path` resolution so `require()` works independently of the game's working directory.
+
+### Fixed
+
+- `ProcessDisabledObjects` dangling-pointer validation: disabled-object entries are verified against active engine arrays before dereferencing.
+- `TakeDamage` zero-health clamping: already-dead objects no longer receive additional damage interactions.
+
+---
+
+## [0.5.0] — Milestone 7: Extended Gameplay API
+
+### Added
+
+- `house:IsAlliedWith(other_house)` via `HouseClass::IsAlliedWith`.
+- `obj:GetDistanceTo(other_obj)` for Euclidean map-cell distance.
+- `obj:TakeDamage(n)` for direct HP reduction with clamping at zero.
+- `obj:Disable(frames)` for timed building/unit/infantry disabling with automatic re-enable tracking.
+
+---
+
+## [0.4.0] — Milestone 6: Lifecycle & Native Object Access
+
+### Added
+
+- Unified `LuaAPI.Techno` userdata handle.
+- Techno methods including `GetTypeName`, `GetHealth`, `GetMaxHealth`, `GetOwner`, `GetPosition`, and `IsAlive`.
+- Pointer-liveness validation for exposed Techno objects.
+- Global `World` namespace with building and unit enumeration.
+- Cross-module `PushHouse` export.
+- Initial world scanner in `scripts/init.lua`.
+
+---
+
+## [0.3.0] — Milestone 5: House & Economy API
+
+### Added
+
+- Global `House` namespace with `GetPlayer`, `GetCount`, and `GetByIndex`.
+- House methods including `GetCredits`, `SetCredits`, `AddCredits`, `GetPowerOutput`, `GetPowerDrain`, `GetName`, and `IsHuman`.
+- Credit changes routed through the game's native `TransactMoney` path.
+
+### Fixed
+
+- Added the missing `byte` typedef required by YRpp headers in new translation units.
+
+---
+
