@@ -47,10 +47,10 @@ The project follows three core principles:
 - 🎮 **Lua controls gameplay behavior**
 - 🛡️ **Only implemented and tested functionality is documented as verified**
 
-> **Project Stage:** **Beta** (`0.2.0`; Alpha history: see `Yuris-Echo/MODDB_ALPHA_RELEASE.md`)
-> **Current Release Tag:** `v0.2.0` — *Beta release (`v0.1.0` was a historical milestone tag, not a production claim)*
+> **Project Stage:** **Beta** (`0.3.0`; Alpha history: see `Yuris-Echo/MODDB_ALPHA_RELEASE.md`)
+> **Current Release Tag:** `v0.3.0` — *Beta release (`v0.1.0` was a historical milestone tag, not a production claim)*
 > **Current Focus:** Documentation/gate reset (`PROJECT/GATES.md`); research: Dynamic Unit Behavior
-> **Development API Line:** `0.2.0`
+> **Development API Line:** `0.3.0`
 > **Target:** Yuri's Revenge `1.001`
 > **Primary targets:** Singleplayer and Skirmish  
 > **CnCNet:** compatible environment and tested in practice; active CnCNet development is currently paused
@@ -76,10 +76,10 @@ The project follows three core principles:
 
 | Property | Value |
 |---|---|
-| **Project Stage** | Beta (`0.2.0`) |
-| **Current Release Tag** | `v2.0.0` (tag name predates the `0.2.0` renumber; `v1.0.0` was historical — see `Yuris-Echo/MODDB_ALPHA_RELEASE.md`) |
+| **Project Stage** | Beta (`0.3.0`) |
+| **Current Release Tag** | `v0.3.0` (tag name predates the `0.3.0` renumber; `v1.0.0` was historical — see `Yuris-Echo/MODDB_ALPHA_RELEASE.md`) |
 | **Current Focus** | Gate reset — `PROJECT/GATES.md` |
-| **Development API Line** | `0.2.0` |
+| **Development API Line** | `0.3.0` |
 | **Game** | Yuri's Revenge `1.001` |
 | **Primary Process** | `gamemd.exe` |
 | **CnCNet Process** | `gamemd-spawn.exe` |
@@ -470,19 +470,24 @@ LuaAPI may also encounter an existing hook at a function already modified by Are
 The game folder ships (or can ship) alongside the usual community stack:
 
 - `Syringe.exe` + `Ares.dll` + `Phobos.dll` — the Syringe/Ares/Phobos
-  extension chain many mods and the CnCNet client rely on;
-- `run_syringe_game.bat` / `run_syringe_cncnet.bat` — launch the game
-  through Syringe (`Syringe.exe gamemd.exe CnCNet-Spawner.dll`).
+  extension chain many mods and the CnCNet client rely on. LMM passes them
+  to Syringe (`-i=Ares.dll -i=Phobos.dll`) and starts `gamemd.exe`, so the
+  extensions load without the CnCNet client;
+- `RA2MD.EXE` is only a launcher stub. Syringe cannot load plugins into it,
+  and Ares/Phobos cannot be attached to an already running `gamemd.exe` —
+  they must be present at process start. Use **Launch** in LMM (or
+  `Syringe.exe -i=Ares.dll -i=Phobos.dll gamemd.exe`) when you need them.
 
 LuaAPI works next to this stack: the injector looks for the **live**
 game process (`gamemd.exe`, then `gamemd-spawn.exe`), so both the plain
 start and the CnCNet start are covered. Order of operations that is verified
 in practice:
 
-1. Run `LMM.exe` and press **Launch** (starts the game with LuaAPI),
-   or start the game the way you normally do (plain shortcut, Syringe
-   batch file, or the CnCNet client) and let the injector pick the
-   running process up.
+1. Run `LMM.exe` and press **Launch** (starts `gamemd.exe` through Syringe
+   with Ares/Phobos when installed, then injects LuaAPI), or start the game
+   the way you normally do (plain shortcut, Syringe batch file, or the
+   CnCNet client) and let the injector pick the running process up. Starting
+   `RA2MD.EXE` by hand loads LuaAPI only — Ares/Phobos need the Syringe launch.
 2. Confirm `LuaAPI.log` shows the DLL loaded and your mods active.
 
 If Ares/Phobos already hook a function LuaAPI also hooks, the log
