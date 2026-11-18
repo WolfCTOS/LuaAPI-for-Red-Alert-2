@@ -1,8 +1,7 @@
 # Changelog — LuaAPI 0.3.0-rc1
 
 Baseline: `0.2.0` = `1c8cb04` (the commit that set the version strings to `0.2.0`).
-Scope: `git diff 1c8cb04..HEAD` plus the source/script changes staged for this
-release. Public API names were taken from the function tables in
+Scope: `git diff 1c8cb04..HEAD`. Public API names were taken from the function tables in
 `src/bindings_*.cpp` — `kHouseMethods`, `kTechnoMethods`,
 `kProductionFunctions` — and from the `lua_setfield(L, -2, "Name")`
 registrations, comparing `1c8cb04` with the release candidate. Only entries
@@ -34,6 +33,12 @@ with a basis in that diff are listed.
   `house:GetActiveCount(typeId)`, `house:GetProducedCount(typeId)` —
   commit `0c11f1c`. Read-only snapshots under SEH; unknown type id returns
   `nil`.
+- Snapshot result tables gained new read-only fields (~43) returned by
+  `house:GetSupers()`, `World.GetTechnoType(id)`, `World.GetCell(x, y)` and
+  `World.GetCrates()` — e.g. `TypeID`, `TypeName`, `IsReady`, `RechargeTime`,
+  `AnimStage`, `Passengers`, `OccupationFlags`, `RadLevel`, `Name`, `Cost`,
+  `Speed`, `Sight`, `Strength`, `x`, `y` and casing variants. These are data
+  fields, not new registrations; the full field list is in [API.md](API.md).
 
 ## Changed
 
@@ -45,6 +50,10 @@ with a basis in that diff are listed.
   mismatch — commit `3d6149a`, `067d582`.
 - `LuaAPI::MarkBounty` (internal C++ header, not a Lua binding): gained the
   optional `labelOrNull` argument — commit `3c5ac3d`.
+- `unit:HasBomb()` / `unit:DisarmBomb()` (intermediate builds only): added at
+  `3c5ac3d`, removed at `0c11f1c`. Both are absent at `1c8cb04` (0.2.0) and at
+  the release candidate, so this is **not** a breaking change for anyone
+  upgrading from 0.2.0; it only affects builds between those two commits.
 - Documentation archive renamed `FSM/` → `Yuris-Echo/` — commit `453769d`,
   `4901f93`.
 
@@ -52,9 +61,6 @@ with a basis in that diff are listed.
 
 - None. No binding that existed in `kHouseMethods`, `kTechnoMethods` or
   `kProductionFunctions` at `1c8cb04` is absent in the release candidate.
-  Note: `unit:HasBomb()` and `unit:DisarmBomb()` were added at `3c5ac3d` and
-  removed in this release; they are absent in both `0.2.0` and the release
-  candidate, so the net `0.2.0..HEAD` diff is empty for them.
 
 ## Fixed
 
@@ -62,11 +68,12 @@ with a basis in that diff are listed.
   `src/fog_gap_probe.h/.cpp` so the worktree can build; no public API change.
 - `067d582` — LMM mod-search field placed below the **Mods** title; launcher
   UI fix, no public API.
-- `55dde75` — the `TechnoClass::DrawHealthBar` detour uses the engine's actual
-  two-argument signature; the three-argument declaration was documented in
-  `PROJECT/CHANGELOG.md` (included in this release) as causing stack corruption
-  and a crash after ~20 s. Evidence for the failure is the documentation diff,
-  not a code-before/after pair (the module was added in one commit).
+- `55dde75` — the `TechnoClass::DrawHealthBar` detour uses the two-argument
+  signature in the shipped code. The earlier three-argument declaration is
+  claimed in `PROJECT/CHANGELOG.md` to cause stack corruption and a crash after
+  ~20 s, but there is no code-before/after pair (the module was added in one
+  commit). **Status: UNVERIFIED (HYPOTHESIS)** — the failure mechanism is a
+  documentation claim only, not confirmed by this diff or by runtime evidence.
 
 ## Internal
 
