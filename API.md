@@ -3,7 +3,7 @@
 > **Version:** `0.2.0` (Beta)
 > **Milestone:** `11`  
 > **Target:** `gamemd.exe` — Yuri's Revenge 1.001  
-> **Last Updated:** `2026-10-22` (API version renumbered `2.0.0` → `0.2.0`; strings only, no behavior change)
+> **Last Updated:** `2026-11-01` (added `Engine.SetCellLabel` / `ClearCellLabel(s)` / `GetCellLabelCount` and `World.GetCrates()` / `World.RemoveCrate(x, y)`; API version still `0.2.0`)
 
 This document is the reference for the **currently implemented LuaAPI interface**.
 
@@ -183,6 +183,50 @@ other
 
 ---
 
+## `unit:GetPassengerCount()`
+
+Returns the number of passengers currently inside a transport. `0` for objects
+without a passenger list.
+
+```lua
+local n = bfrt:GetPassengerCount()
+```
+
+**Returns:** `number`.
+
+---
+
+## `unit:GetPassengers()`
+
+Returns the transport's passengers as `Techno` userdata. Passengers are
+**limboed** while inside the transport, so `IsAlive()` returns `false` for
+them by design; read-only calls such as `GetTypeName()`, `GetId()`,
+`GetHealth()` and `GetMaxHealth()` still work.
+
+```lua
+for _, p in ipairs(bfrt:GetPassengers()) do
+    print(p:GetTypeName(), p:GetHealth(), p:GetMaxHealth())
+end
+```
+
+**Returns:** table (possibly empty).
+
+---
+
+## `unit:HealPassengers(amount)`
+
+Heals every passenger by up to `amount` HP, capped at each passenger's maximum
+health. Unlike `SetHealthRatio`, this works while the passengers are limboed in
+a transport.
+
+```lua
+local healed = bfrt:HealPassengers(10) -- 10 HP to each passenger this call
+```
+
+**Returns:** number of passengers actually healed.
+
+---
+
 ## `unit:Scatter([x, y])`
 
 Orders a mobile techno to scatter from its current position, optionally using a supplied cell position.
@@ -207,6 +251,24 @@ local ok = unit:MoveTo(100, 120)
 ```
 
 **Returns:** `boolean`.
+
+---
+
+## `unit:ChronoWarpTo(x, y)`
+
+Performs a native chrono jump to the specified map cell through
+`FootClass::ChronoWarpTo` — the same warp the engine uses for chrono units.
+
+```lua
+local ok = miner:ChronoWarpTo(refineryX + 2, refineryY)
+```
+
+**Returns:** `boolean` — `false` for non-`FootClass` objects, off-map cells,
+or when the engine refuses the jump.
+
+The unit type must be able to teleport (`Teleporter=yes` /
+`Chrono Miner`, `Chrono Commando`, ...). The jump is instant and applies the
+engine's normal warp-in state, so the unit is briefly unable to act.
 
 ---
 
@@ -712,6 +774,27 @@ When normal spawning is used, the implementation searches for a nearby valid cel
 
 ---
 
+## `house:SpawnInfantry(typeId, count, x, y)`
+
+Creates `InfantryClass` objects at/near the requested map cell. This exists
+because `SpawnUnit` only resolves `UnitTypeClass` and cannot create infantry
+(for example, Battle Fortress survivors).
+
+```lua
+local created = player:SpawnInfantry("GGI", 1, 100, 100)
+```
+
+| Parameter | Description |
+|---|---|
+| `typeId` | INI infantry type identifier |
+| `count` | Number of infantry; defaults to `1`, capped at `32` |
+| `x` | X map cell |
+| `y` | Y map cell |
+
+**Returns:** `number` — successfully created infantry.
+
+---
+
 # 🌍 World API
 
 ## `World.GetBuildings()`
@@ -911,6 +994,201 @@ Engine.SetBountyDrawMode(1)
 
 ---
 
+## `Engine.SetVeterancyBar(enabled)`
+
+Turns the per-unit veterancy progress bar on or off. The bar is drawn below
+the unit and is client-local only. By default it is shown only for selected
+units. The empty track is still drawn at 0 XP, so the scale is visible before
+the first kill.
+
+The bar is two-stage and resets on promotion:
+
+- fills from 0% to 100% → unit becomes **veteran**;
+- fills again from 0% to 100% → unit becomes **elite**;
+- after elite it stays full (gold).
+
+```lua
+Engine.SetVeterancyBar(true)
+```
+
+**Returns:** `boolean` (the new state).
+
+---
+
+## `Engine.GetVeterancyBar()`
+
+Returns whether the veterancy bar is enabled.
+
+```lua
+local on = Engine.GetVeterancyBar()
+```
+
+**Returns:** `boolean`.
+
+---
+
+## `Engine.SetVeterancyBarMode(mode)`
+
+Controls which units draw the bar:
+
+| `mode` | Units |
+|---|---|
+| `0` | all visible technos |
+| `1` | own units only |
+| `2` | selected units only (default) |
+| `3` | own or selected |
+
+```lua
+Engine.SetVeterancyBarMode(2)
+```
+
+**Returns:** `boolean` (`false` for out-of-range input).
+
+---
+
+## `Engine.GetVeterancyBarMode()`
+
+Returns the current visibility mode (`0..3`).
+
+```lua
+local mode = Engine.GetVeterancyBarMode()
+```
+
+**Returns:** `number`.
+
+---
+
+## `Engine.SetVeterancyXpPopups(enabled)`
+
+Turns the `+N XP` labels on or off. A label appears over an own unit when its
+`Veterancy` value grows (a kill or another XP source).
+
+The number uses the same scale as the veterancy bar: **100 XP = one full
+rank**. With the default `VeteranRatio=3.0`, a unit needs to destroy three
+times its own cost to become veteran, then another three times to become
+elite.
+
+```lua
+Engine.SetVeterancyXpPopups(true)
+```
+
+**Returns:** `boolean` (the new state).
+
+---
+
+## `Engine.GetVeterancyXpPopups()`
+
+Returns whether XP labels are enabled.
+
+```lua
+local on = Engine.GetVeterancyXpPopups()
+```
+
+**Returns:** `boolean`.
+
+---
+
+## `Engine.SetCellLabel(x, y, text [, color [, dy]])`
+
+Draws a short text label anchored to a map cell. This is a **draw-only,
+client-local** feature: it never writes simulation state and is CnCNet-safe.
+
+It exists because crates are `CellClass` overlays, not `TechnoClass` objects,
+so per-unit draw hooks cannot reach them. LuaAPI hooks
+`CellClass::DrawOverlay` and paints the label on top of the overlay image.
+
+```lua
+-- Yellow countdown 34 px above the crate on cell (30, 92)
+Engine.SetCellLabel(30, 92, "30", 0xFFD700, -34)
+```
+
+- `x`, `y` - cell coordinates (same convention as `World.GetCrates()`).
+- `text` - label string; an empty string removes the label.
+- `color` - optional `0xRRGGBB` colour (default white).
+- `dy` - optional vertical offset in pixels from the overlay anchor
+  (default `-30`, i.e. above the overlay).
+
+**Returns:** `boolean` (`true` if the cell exists and the label was stored).
+
+The label is only drawn while the cell still holds a crate overlay. Labels are
+cleared automatically when the Lua session resets.
+
+---
+
+## `Engine.ClearCellLabel(x, y)`
+
+Removes the label on one cell.
+
+```lua
+Engine.ClearCellLabel(30, 92)
+```
+
+**Returns:** `boolean` (`true` if the cell exists).
+
+---
+
+## `Engine.ClearCellLabels()`
+
+Removes every cell label.
+
+```lua
+Engine.ClearCellLabels()
+```
+
+**Returns:** `number` (`0`).
+
+---
+
+## `Engine.GetCellLabelCount()`
+
+Returns how many labels are currently stored.
+
+```lua
+local n = Engine.GetCellLabelCount()
+```
+
+**Returns:** `number`.
+
+---
+
+## `Engine.SetParticipationXp(enabled)`
+
+Turns participation XP on or off. When a unit or building is destroyed by
+several attackers, the **last hitter keeps the engine's full kill XP** and
+every other attacker receives a share of the victim's XP proportional to the
+damage it dealt.
+
+The share uses the same normalized scale as the rank system:
+
+```text
+xp = victimCost * (attackerDamage / totalDamage)
+     / (attackerCost * VeteranRatio)
+```
+
+The last hitter is not double-paid. The feature is client-side logic but it
+**writes Veterancy values**, so every participant needs the same LuaAPI
+build for multiplayer synchronization.
+
+```lua
+Engine.SetParticipationXp(true)
+```
+
+**Returns:** `boolean` (the new state).
+
+---
+
+## `Engine.GetParticipationXp()`
+
+Returns whether participation XP is enabled.
+
+```lua
+local on = Engine.GetParticipationXp()
+```
+
+**Returns:** `boolean`.
+
+---
+
 # 🎮 Game API
 
 ## `Game.GetDebugHudText()`
@@ -1053,6 +1331,55 @@ Returns the player's currently selected objects (reads
 `GetSelectedTechnos` the general set. Consumers must re-validate per use
 (`IsAlive`) — selection contents change with player input at any moment.
 Used live by the `dynamic_objective_defense` showcase (Gate 12.2).
+
+### `World.GetCrates()` → table of `{x, y, typeName}`
+### `World.RemoveCrate(x, y)` → `boolean`
+
+Map power-up crates are **cell overlays** (`CellClass::OverlayTypeIndex`), not
+`TechnoClass` objects, so they never appear in `World.GetUnits()` /
+`GetAllUnits()`. `World.GetCrates()` walks every map cell and returns one entry
+per cell whose overlay type has `Crate=yes`; `x`/`y` are map cell coordinates
+and `typeName` is the `OverlayType` id (e.g. `CRATE`).
+
+`World.RemoveCrate(x, y)` clears the overlay on that cell so the crate
+disappears. It is deliberately crate-only: if the cell holds any other overlay
+(ore, gems, tiberium, wall, ...) the call does nothing and returns `false`.
+`false` also means an off-map cell or an internal error, so a mistaken call can
+never wipe a resource or a wall.
+
+```lua
+-- Example: despawn crates 30 seconds after they first appear.
+local tracked = {}
+local lastScan = -1
+local function tickCrates()
+    local now = os.time()
+    if now == lastScan then return end       -- rescan at most once a second
+    lastScan = now
+    local alive = {}
+    for _, c in ipairs(World.GetCrates()) do
+        local key = c.x .. "," .. c.y
+        alive[key] = true
+        tracked[key] = tracked[key] or { x = c.x, y = c.y, expireAt = now + 30 }
+    end
+    for key, c in pairs(tracked) do
+        if not alive[key] then
+            tracked[key] = nil                 -- picked up or gone otherwise
+        elseif now >= c.expireAt then
+            World.RemoveCrate(c.x, c.y)
+            tracked[key] = nil
+        end
+    end
+end
+```
+
+The cell walk is O(map cells); scan on a timer (as above) rather than every
+frame. The frame counter follows render FPS, so a frame-based throttle is not a
+reliable clock. The shipped `Yuris-Echo` timer instead accumulates wall-clock
+deltas clamped to 1 s per tick, so pausing does not fast-forward the lifetime.
+
+Removing an overlay is a direct index write plus `MarkForRedraw()`, so the crate
+is gone for gameplay and rendering, but no crate "object" is destroyed because
+none exists.
 
 > These entries completed the docs-vs-source sweep for Gate 1 (2026-09-20).
 > The 2026-09-21 sweep below reopens the list: it found ~25 further
