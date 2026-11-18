@@ -1110,18 +1110,193 @@ int House_SpawnInfantry(lua_State* L) {
     return 1;
 }
 
+// house:GetSupers() -> table (read-only snapshot, Phase 8 #2)
+int House_GetSupers(lua_State* L) {
+    HouseClass* pHouse = CheckHouse(L, 1);
+
+    lua_newtable(L);
+
+    // Snapshot under SEH; POD-only locals in __try blocks.
+    int count = 0;
+    bool okCount = false;
+    __try {
+        if (pHouse) {
+            count = pHouse->Supers.Count;
+            okCount = true;
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        okCount = false;
+        count = 0;
+    }
+
+    if (!okCount || count <= 0) {
+        return 1; // empty table
+    }
+
+    int outIndex = 1;
+    for (int i = 0; i < count; ++i) {
+        SuperClass* pSuper = nullptr;
+        bool okPtr = false;
+        __try {
+            pSuper = pHouse->Supers.Items[i];
+            okPtr = (pSuper != nullptr);
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER) {
+            okPtr = false;
+            pSuper = nullptr;
+        }
+        if (!okPtr || !pSuper) continue;
+
+        struct Fields {
+            int isReady;
+            int isPresent;
+            int isOneTime;
+            int isSuspended;
+            int chargeDrainState;
+            int rechargeTime;
+            int animStage;
+            const char* typeId;
+            const char* typeName;
+            int valid;
+        } f{};
+        f.valid = 0;
+
+        __try {
+            f.isReady = pSuper->IsReady ? 1 : 0;
+            f.isPresent = pSuper->IsPresent ? 1 : 0;
+            f.isOneTime = pSuper->IsOneTime ? 1 : 0;
+            f.isSuspended = pSuper->IsSuspended ? 1 : 0;
+            f.chargeDrainState = static_cast<int>(pSuper->ChargeDrainState);
+            f.rechargeTime = pSuper->GetRechargeTime();
+            f.animStage = pSuper->AnimStage();
+            if (pSuper->Type) {
+                f.typeId = pSuper->Type->ID;
+                f.typeName = pSuper->Type->Name;
+            } else {
+                f.typeId = nullptr;
+                f.typeName = nullptr;
+            }
+            f.valid = 1;
+        }
+        __except (EXCEPTION_EXECUTE_HANDLER) {
+            f.valid = 0;
+        }
+
+        if (!f.valid) continue;
+
+        lua_newtable(L);
+        lua_pushboolean(L, f.isReady);
+        lua_setfield(L, -2, "IsReady");
+        lua_pushboolean(L, f.isPresent);
+        lua_setfield(L, -2, "IsPresent");
+        lua_pushboolean(L, f.isOneTime);
+        lua_setfield(L, -2, "IsOneTime");
+        lua_pushboolean(L, f.isSuspended);
+        lua_setfield(L, -2, "IsSuspended");
+        lua_pushinteger(L, f.chargeDrainState);
+        lua_setfield(L, -2, "ChargeDrainState");
+        lua_pushinteger(L, f.rechargeTime);
+        lua_setfield(L, -2, "RechargeTime");
+        lua_pushinteger(L, f.animStage);
+        lua_setfield(L, -2, "AnimStage");
+        if (f.typeId) {
+            lua_pushstring(L, f.typeId);
+            lua_setfield(L, -2, "TypeID");
+        }
+        if (f.typeName) {
+            lua_pushstring(L, f.typeName);
+            lua_setfield(L, -2, "TypeName");
+        }
+        lua_rawseti(L, -2, outIndex++);
+    }
+
+    return 1;
+}
+
+// house:GetOwnedCount(typeId) / GetActiveCount(typeId) / GetProducedCount(typeId)
+// Read-only counters (Phase 8 #4). Unknown typeId -> nil. Invalid house follows CheckHouse convention.
+static int House_CountByType(lua_State* L, int mode) {
+    HouseClass* pHouse = CheckHouse(L, 1);
+    const char* typeId = luaL_checkstring(L, 2);
+    if (!typeId || typeId[0] == '\0') {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    TechnoTypeClass* pType = nullptr;
+    __try {
+        pType = TechnoTypeClass::Find(typeId);
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        pType = nullptr;
+    }
+    if (!pType) {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    int count = 0;
+    __try {
+        AbstractType what = AbstractType::None;
+        __try { what = pType->WhatAmI(); }
+        __except (EXCEPTION_EXECUTE_HANDLER) { what = AbstractType::None; }
+
+        if (what == AbstractType::BuildingType) {
+            auto* t = static_cast<BuildingTypeClass*>(pType);
+            if (mode == 0) count = pHouse->CountOwnedNow(t);
+            else if (mode == 1) count = pHouse->CountOwnedAndPresent(t);
+            else count = pHouse->CountOwnedEver(t);
+        } else if (what == AbstractType::UnitType) {
+            auto* t = static_cast<UnitTypeClass*>(pType);
+            if (mode == 0) count = pHouse->CountOwnedNow(t);
+            else if (mode == 1) count = pHouse->CountOwnedAndPresent(t);
+            else count = pHouse->CountOwnedEver(t);
+        } else if (what == AbstractType::InfantryType) {
+            auto* t = static_cast<InfantryTypeClass*>(pType);
+            if (mode == 0) count = pHouse->CountOwnedNow(t);
+            else if (mode == 1) count = pHouse->CountOwnedAndPresent(t);
+            else count = pHouse->CountOwnedEver(t);
+        } else if (what == AbstractType::AircraftType) {
+            auto* t = static_cast<AircraftTypeClass*>(pType);
+            if (mode == 0) count = pHouse->CountOwnedNow(t);
+            else if (mode == 1) count = pHouse->CountOwnedAndPresent(t);
+            else count = pHouse->CountOwnedEver(t);
+        } else {
+            // Unknown/unsupported techno category
+            lua_pushnil(L);
+            return 1;
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    lua_pushinteger(L, count);
+    return 1;
+}
+
+int House_GetOwnedCount(lua_State* L) { return House_CountByType(L, 0); }
+int House_GetActiveCount(lua_State* L) { return House_CountByType(L, 1); }
+int House_GetProducedCount(lua_State* L) { return House_CountByType(L, 2); }
+
 const luaL_Reg kHouseMethods[] = {
-    { "GetCredits",     House_GetCredits     },
-    { "SetCredits",     House_SetCredits     },
-    { "AddCredits",     House_AddCredits     },
-    { "GetPowerOutput", House_GetPowerOutput },
-    { "GetPowerDrain",  House_GetPowerDrain  },
-    { "GetName",        House_GetName        },
-    { "GetAIDifficulty", House_GetAIDifficulty },
-    { "IsHuman",        House_IsHuman        },
-    { "IsAlliedWith",   House_IsAlliedWith   },
-    { "SpawnUnit",      House_SpawnUnit      },
-    { "SpawnInfantry",  House_SpawnInfantry  },
+    { "GetCredits",       House_GetCredits       },
+    { "SetCredits",       House_SetCredits       },
+    { "AddCredits",       House_AddCredits       },
+    { "GetPowerOutput",   House_GetPowerOutput   },
+    { "GetPowerDrain",    House_GetPowerDrain    },
+    { "GetName",          House_GetName          },
+    { "GetAIDifficulty",  House_GetAIDifficulty  },
+    { "IsHuman",          House_IsHuman          },
+    { "IsAlliedWith",     House_IsAlliedWith     },
+    { "SpawnUnit",        House_SpawnUnit        },
+    { "SpawnInfantry",    House_SpawnInfantry    },
+    { "GetSupers",        House_GetSupers        },
+    { "GetOwnedCount",    House_GetOwnedCount    },
+    { "GetActiveCount",   House_GetActiveCount   },
+    { "GetProducedCount", House_GetProducedCount },
     { nullptr, nullptr }
 };
 

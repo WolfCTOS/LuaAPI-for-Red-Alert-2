@@ -405,50 +405,6 @@ int Techno_HealPassengers(lua_State* L) {
     return 1;
 }
 
-// obj:HasBomb() -> bool
-// True while an Ivan/C4 bomb is attached to this object (including a
-// passenger inside a transport).
-int Techno_HasBomb(lua_State* L) {
-    auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno)) {
-        lua_pushboolean(L, 0);
-        return 1;
-    }
-
-    bool hasBomb = false;
-    __try {
-        hasBomb = pTechno->AttachedBomb != nullptr;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        hasBomb = false;
-    }
-    lua_pushboolean(L, hasBomb ? 1 : 0);
-    return 1;
-}
-
-// obj:DisarmBomb() -> bool
-// Removes and disarms an attached Ivan/C4 bomb through BombClass::Disarm().
-// Used by Battle Fortress logic to stop a passenger bomb from detonating
-// inside the transport.
-int Techno_DisarmBomb(lua_State* L) {
-    auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno)) {
-        lua_pushboolean(L, 0);
-        return 1;
-    }
-
-    bool disarmed = false;
-    __try {
-        if (pTechno->AttachedBomb != nullptr) {
-            pTechno->AttachedBomb->Disarm();
-            disarmed = true;
-        }
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        disarmed = false;
-    }
-    lua_pushboolean(L, disarmed ? 1 : 0);
-    return 1;
-}
-
 // obj:GetDistanceTo(other_obj) -> number (in map cells)
 int Techno_GetDistanceTo(lua_State* L) {
     auto* pSelf = CheckTechno(L, 1);
@@ -1587,8 +1543,6 @@ const luaL_Reg kTechnoMethods[] = {
     { "GetPassengerCount", Techno_GetPassengerCount },
     { "GetPassengers", Techno_GetPassengers },
     { "HealPassengers", Techno_HealPassengers },
-    { "HasBomb",       Techno_HasBomb       },
-    { "DisarmBomb",    Techno_DisarmBomb    },
     { "Scatter",       Techno_Scatter       },
     { "MoveTo",        Techno_MoveTo        },
     { "ChronoWarpTo",  Techno_ChronoWarpTo  },
@@ -3717,6 +3671,168 @@ bad_region:
     return 1;
 }
 
+// World.GetCell(x, y) -> table|nil (read-only cell snapshot, Phase 8 #3)
+// Returns nil on invalid/out-of-bounds coords or on access failure (SEH-safe).
+static int World_GetCell(lua_State* L) {
+    const int x = static_cast<int>(luaL_checkinteger(L, 1));
+    const int y = static_cast<int>(luaL_checkinteger(L, 2));
+    if (x < 0 || y < 0 || x >= kFogMapSide || y >= kFogMapSide) {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    __try {
+        CellClass* cell = MapClass::Instance.GetCellAt(
+            CellStruct{ static_cast<short>(x), static_cast<short>(y) });
+        if (!cell) {
+            lua_pushnil(L);
+            return 1;
+        }
+
+        const int land = static_cast<int>(cell->LandType);
+        const int overlay = cell->OverlayTypeIndex;
+        const int smudge = cell->SmudgeTypeIndex;
+        const int level = static_cast<int>(cell->Level);
+        const int levelAdj = cell->GetLevel();
+        const unsigned int occ = cell->OccupationFlags;
+        const unsigned int altOcc = cell->AltOccupationFlags;
+        const bool containsBridge = cell->ContainsBridge();
+        const bool isRadiated = cell->IsRadiated();
+
+        lua_newtable(L);
+
+        lua_pushinteger(L, land);
+        lua_setfield(L, -2, "LandType");
+        lua_pushinteger(L, land);
+        lua_setfield(L, -2, "landType");
+        lua_pushinteger(L, land);
+        lua_setfield(L, -2, "land");
+
+        lua_pushinteger(L, overlay);
+        lua_setfield(L, -2, "Overlay");
+        lua_pushinteger(L, overlay);
+        lua_setfield(L, -2, "OverlayTypeIndex");
+        lua_pushinteger(L, overlay);
+        lua_setfield(L, -2, "overlay");
+
+        lua_pushinteger(L, smudge);
+        lua_setfield(L, -2, "Smudge");
+        lua_pushinteger(L, smudge);
+        lua_setfield(L, -2, "SmudgeTypeIndex");
+        lua_pushinteger(L, smudge);
+        lua_setfield(L, -2, "smudge");
+
+        lua_pushinteger(L, level);
+        lua_setfield(L, -2, "Level");
+        lua_pushinteger(L, levelAdj);
+        lua_setfield(L, -2, "level");
+
+        lua_pushinteger(L, static_cast<lua_Integer>(occ));
+        lua_setfield(L, -2, "OccupationFlags");
+        lua_pushinteger(L, static_cast<lua_Integer>(occ));
+        lua_setfield(L, -2, "occupationFlags");
+        lua_pushinteger(L, static_cast<lua_Integer>(occ));
+        lua_setfield(L, -2, "occupancy");
+        lua_pushinteger(L, static_cast<lua_Integer>(altOcc));
+        lua_setfield(L, -2, "AltOccupationFlags");
+
+        lua_pushboolean(L, (occ != 0) ? 1 : 0);
+        lua_setfield(L, -2, "occupied");
+        // Note: engine passability is context-dependent (SpeedType/MovementZone/IsClearToMove),
+        // not a single cell field. Do not expose misleading Passability/passability keys; use
+        // OccupationFlags/AltOccupationFlags/occupancy/occupied instead.
+
+        lua_pushboolean(L, containsBridge ? 1 : 0);
+        lua_setfield(L, -2, "ContainsBridge");
+        lua_pushboolean(L, isRadiated ? 1 : 0);
+        lua_setfield(L, -2, "IsRadiated");
+        lua_pushnumber(L, static_cast<lua_Number>(cell->RadLevel));
+        lua_setfield(L, -2, "RadLevel");
+
+        lua_pushinteger(L, x);
+        lua_setfield(L, -2, "X");
+        lua_pushinteger(L, y);
+        lua_setfield(L, -2, "Y");
+
+        return 1;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        lua_pushnil(L);
+        return 1;
+    }
+}
+
+// World.GetTechnoType(id) -> table|nil (read-only TechnoType lookup/properties, Phase 8 #1)
+static int World_GetTechnoType(lua_State* L) {
+    const char* id = luaL_checkstring(L, 1);
+    if (!id || id[0] == '\0') {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    TechnoTypeClass* pType = nullptr;
+    int cost = 0, strength = 0, speed = 0, sight = 0, rot = 0, passengers = 0, buildLimit = 0, techLevel = 0;
+    const char* typeName = nullptr;
+    const char* typeId = nullptr;
+    bool ok = false;
+
+    __try {
+        pType = TechnoTypeClass::Find(id);
+        if (pType) {
+            typeId = pType->ID;
+            typeName = pType->Name;
+            cost = pType->Cost;
+            strength = pType->Strength;
+            speed = pType->Speed;
+            sight = pType->Sight;
+            rot = pType->ROT;
+            passengers = pType->Passengers;
+            buildLimit = pType->BuildLimit;
+            techLevel = pType->TechLevel;
+            ok = true;
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        ok = false;
+        pType = nullptr;
+    }
+
+    if (!ok || !pType) {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    lua_newtable(L);
+
+    lua_pushinteger(L, cost);
+    lua_setfield(L, -2, "Cost");
+    lua_pushinteger(L, strength);
+    lua_setfield(L, -2, "Strength");
+    lua_pushinteger(L, speed);
+    lua_setfield(L, -2, "Speed");
+    lua_pushinteger(L, sight);
+    lua_setfield(L, -2, "Sight");
+    lua_pushinteger(L, rot);
+    lua_setfield(L, -2, "ROT");
+    lua_pushinteger(L, passengers);
+    lua_setfield(L, -2, "Passengers");
+    lua_pushinteger(L, buildLimit);
+    lua_setfield(L, -2, "BuildLimit");
+    lua_pushinteger(L, techLevel);
+    lua_setfield(L, -2, "TechLevel");
+
+    if (typeId) {
+        lua_pushstring(L, typeId);
+        lua_setfield(L, -2, "ID");
+    }
+    if (typeName) {
+        lua_pushstring(L, typeName);
+        lua_setfield(L, -2, "Name");
+    }
+
+    return 1;
+}
+
 void RegisterTechnoBindings(lua_State* L) {
     // Userdata metatable
     luaL_newmetatable(L, kMetaName);
@@ -3751,6 +3867,10 @@ void RegisterTechnoBindings(lua_State* L) {
     lua_setfield(L, -2, "RemoveCrate");
     lua_pushcfunction(L, World_GetAITeams);
     lua_setfield(L, -2, "GetAITeams");
+    lua_pushcfunction(L, World_GetTechnoType);
+    lua_setfield(L, -2, "GetTechnoType");
+    lua_pushcfunction(L, World_GetCell);
+    lua_setfield(L, -2, "GetCell");
     // Fog-of-war / shroud, READ-ONLY (FOW track 2026-09-26).
     lua_pushcfunction(L, World_GetFogState);
     lua_setfield(L, -2, "GetFogState");
