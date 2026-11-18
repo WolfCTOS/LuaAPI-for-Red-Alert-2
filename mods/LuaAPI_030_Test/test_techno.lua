@@ -235,6 +235,23 @@ local function run_t07(ctx)
   end)
 end
 
+-- T05 and T06 have no check in this harness. Report them explicitly in the
+-- same START/RESULT format as other tests so phase 0 cannot fail on a nil call
+-- and the summary still accounts for every registered test ID.
+local function run_t05_t06()
+  local specs = {
+    { "T05", "", "not implemented in this harness" },
+    { "T06", "", "not implemented in this harness" },
+  }
+  for _, spec in ipairs(specs) do
+    local id = spec[1]
+    local r = C.start(id, spec[2], spec[3])
+    if not r.finished then
+      C.finish(id, "NOT_IMPLEMENTED", "No check defined for this test ID")
+    end
+  end
+end
+
 function M.run(ctx)
   if M.done then return end
   if M.phase == 0 then
