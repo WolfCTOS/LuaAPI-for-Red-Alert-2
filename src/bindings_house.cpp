@@ -151,6 +151,117 @@ void LoseProbe_ReadCensus(LoseProbeHouse& s, HouseClass* pHouse) {
     }
 }
 
+struct LoseProbeObj {
+    char typeId[40];
+    char cls[16];
+    int cellX;
+    int cellY;
+    int inLimbo;
+    int hp;
+    int deactivated;
+    int mission;
+    int isSelling;
+    int whatAmI;
+    int ok;
+};
+
+constexpr int kProbeMaxObjs = 64;
+
+// Diagnostic-only: enumerate census objects (BuildingClass/UnitClass/TechnoClass
+// arrays, same ownership filter as LoseProbe_ReadCensus) for one house into a
+// POD buffer. C2712: no destructors/std types inside __try.
+int LoseProbe_ReadHouseObjects(HouseClass* pHouse, LoseProbeObj* out, int cap) {
+    int n = 0;
+    __try {
+        auto push = [&](TechnoClass* pt, const char* clsName) {
+            if (!pt || !pHouse || n >= cap)
+                return;
+            LoseProbeObj& o = out[n];
+            std::memset(&o, 0, sizeof(LoseProbeObj));
+            o.ok = 0;
+            o.whatAmI = static_cast<int>(pt->WhatAmI());
+            o.inLimbo = pt->InLimbo ? 1 : 0;
+            o.hp = pt->Health;
+            o.deactivated = pt->Deactivated ? 1 : 0;
+            o.mission = static_cast<int>(pt->CurrentMission);
+            o.isSelling = (pt->CurrentMission == Mission::Selling) ? 1 : 0;
+            CellStruct cs = pt->GetMapCoords();
+            o.cellX = cs.X;
+            o.cellY = cs.Y;
+            for (int k = 0; k < 15 && clsName[k]; ++k) o.cls[k] = clsName[k];
+            o.cls[15] = '\0';
+            o.typeId[0] = '?'; o.typeId[1] = '\0';
+            auto* pType = pt->GetTechnoType();
+            if (pType) {
+                const char* pid = pType->get_ID();
+                if (pid) {
+                    for (int k = 0; k < 39 && pid[k]; ++k) o.typeId[k] = pid[k];
+                    o.typeId[39] = '\0';
+                }
+            }
+            o.ok = 1;
+            ++n;
+        };
+        for (int i = 0; i < BuildingClass::Array.Count; ++i) {
+            BuildingClass* pb = BuildingClass::Array.GetItem(i);
+            if (pb && pb->GetOwningHouse() == pHouse)
+                push(reinterpret_cast<TechnoClass*>(pb), "building");
+        }
+        for (int i = 0; i < UnitClass::Array.Count; ++i) {
+            UnitClass* pu = UnitClass::Array.GetItem(i);
+            if (pu && pu->GetOwningHouse() == pHouse)
+                push(reinterpret_cast<TechnoClass*>(pu), "unit");
+        }
+        for (int i = 0; i < TechnoClass::Array.Count; ++i) {
+            TechnoClass* pt = TechnoClass::Array.GetItem(i);
+            if (!pt || pt->GetOwningHouse() != pHouse)
+                continue;
+            AbstractType w = pt->WhatAmI();
+            if (w == AbstractType::Building || w == AbstractType::Unit)
+                continue;
+            if (w == AbstractType::Infantry)
+                push(pt, "infantry");
+            else if (w == AbstractType::Aircraft)
+                push(pt, "aircraft");
+            else
+                push(pt, "other");
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        // keep whatever was collected so far
+    }
+    return n;
+}
+
+void LoseProbe_LogHouseObjects(const char* phase, const char* houseId, int houseIdx) {
+    HouseClass* pHouse = nullptr;
+    __try {
+        if (houseIdx >= 0 && houseIdx < HouseClass::Array.Count)
+            pHouse = HouseClass::Array.GetItem(houseIdx);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        pHouse = nullptr;
+    }
+    if (!pHouse) {
+        LUA_LOG_INFO("[LOSE_PROBE] OBJ phase={} house={} idx={} read_failed=1",
+                     phase, houseId ? houseId : "?", houseIdx);
+        return;
+    }
+    LoseProbeObj objs[kProbeMaxObjs];
+    int n = LoseProbe_ReadHouseObjects(pHouse, objs, kProbeMaxObjs);
+    if (n <= 0) {
+        LUA_LOG_INFO("[LOSE_PROBE] OBJ phase={} house={} idx={} count=0",
+                     phase, houseId ? houseId : "?", houseIdx);
+        return;
+    }
+    for (int i = 0; i < n; ++i) {
+        const LoseProbeObj& o = objs[i];
+        LUA_LOG_INFO(
+            "[LOSE_PROBE] OBJ phase={} house={} type={} class={} cell={},{} "
+            "flags=inlimbo:{} hp:{} deactivated:{} mission:{} selling:{} whatami:{} ok:{}",
+            phase, houseId ? houseId : "?", o.typeId, o.cls, o.cellX, o.cellY,
+            o.inLimbo, o.hp, o.deactivated, o.mission, o.isSelling, o.whatAmI, o.ok);
+    }
+}
+
 // Number of live HouseClass entries. POD-only.
 int LoseProbe_HouseCount() {
     __try {
@@ -311,6 +422,8 @@ void LoseProbe_LogAll(const char* phase, bool withConfig, bool withAllies) {
             s.defeated, s.isGameOver, s.isWinner, s.borrowedTime, s.production,
             s.isHuman, s.inPlayerControl, s.isObserver, s.isNeutral, s.allies,
             s.buildings, s.units, s.technos, s.flagsOk, s.censusOk, gActive);
+        // Diagnostic-only: enumerate engine census objects seen for this house.
+        LoseProbe_LogHouseObjects(phase, s.id, s.arrayIndex);
     }
     if (withAllies) {
         char ids[kProbeMaxHouses][40];
