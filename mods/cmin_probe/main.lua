@@ -22,6 +22,7 @@ local HARVEST_RETRY_EVERY = 180  -- frames between alternate harvest attempts wh
 local SAFE_RADIUS = 12           -- cells: old mining place considered safe if no enemies within this radius
 local STUCK_FRAMES = 300         -- frames without movement toward old place while targeted there -> try unstick
 local STUCK_DIST = 6             -- cells: consider "far from old place" for stuck detection
+local ENFORCE_RETRY_EVERY = 60   -- frames: min gap between enforce/unstick attempts (avoid per-tick spam)
 local MAX_LINE_LEN = 200
 local MAX_ENEMIES_IN_LOG = 5
 
@@ -415,8 +416,8 @@ local function check_return_to_old_place(frame, player, cmin, t, targeters)
     local stuck = (not drifted)
       and d_to_target and d_to_target > STUCK_DIST
       and (frame - (t.last_progress_frame or frame)) >= STUCK_FRAMES
-      and (frame - (t.last_return_order_frame or -100000)) >= HARVEST_RETRY_EVERY
-    if drifted or stuck then
+    local retry_due = (frame - (t.last_return_order_frame or -100000)) >= ENFORCE_RETRY_EVERY
+    if (drifted or stuck) and retry_due then
       pcall(function() if cmin.Stop then cmin:Stop() end end)
       local okH, retH = pcall(function() return cmin:HarvestAt(t.return_target.x, t.return_target.y) end)
       local tag = drifted and "enforce" or "unstick"
@@ -650,8 +651,8 @@ function M.Update(frame)
                 local stuck = (not drifted)
                   and d_to_target and d_to_target > STUCK_DIST
                   and (frame - (t.last_progress_frame or frame)) >= STUCK_FRAMES
-                  and (frame - (t.last_return_order_frame or -100000)) >= HARVEST_RETRY_EVERY
-                if drifted or stuck then
+                local retry_due = (frame - (t.last_return_order_frame or -100000)) >= ENFORCE_RETRY_EVERY
+                if (drifted or stuck) and retry_due then
                   pcall(function() if obj.Stop then obj:Stop() end end)
                   local okH, retH = pcall(function() return obj:HarvestAt(t.return_target.x, t.return_target.y) end)
                   local tag = drifted and "enforce" or "unstick"
