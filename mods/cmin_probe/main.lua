@@ -303,6 +303,7 @@ local function ensure_tracker(id, frame, pos, hp, hl, ref_d, enemies_n, targeter
     return_target = nil,        -- old mining place to go back to when safe
     awaiting_safe_return = false,
     last_return_order_frame = -100000,
+    last_safety_log_frame = -100000,
   }
   state.cmins[id] = t
   return t
@@ -606,6 +607,11 @@ function M.Update(frame)
                 t.pending_harvest_since = 0
               end
             end
+          end
+        else
+          if (frame - (t.last_safety_log_frame or -100000)) >= PULSE_EVERY then
+            emit_evidence(string.format("RETURN id=%s f=%d old_place=%s not safe (enemies=%s)", tostring(id), frame, fmt_pos(t.return_target), tostring(info)))
+            t.last_safety_log_frame = frame
           end
         end
       end
