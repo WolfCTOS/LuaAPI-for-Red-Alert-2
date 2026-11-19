@@ -376,6 +376,8 @@ local function check_return_to_old_place(frame, player, cmin, t, targeters)
     t.awaiting_safe_return = false
     t.return_target = nil
     t.last_return_order_frame = frame
+    t.pending_harvest = false
+    t.pending_harvest_since = 0
   end
 end
 
@@ -602,6 +604,8 @@ function M.Update(frame)
               t.awaiting_safe_return = false
               t.return_target = nil
               t.last_return_order_frame = frame
+              t.pending_harvest = false
+              t.pending_harvest_since = 0
             end
           end
         end
