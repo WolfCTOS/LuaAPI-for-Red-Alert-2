@@ -13,7 +13,7 @@ It means LuaAPI is probably for singleplayer. Don't forget I always test my mods
 **2. Extract** the archive into your Yuri's Revenge directory (where `gamemd.exe` lives).
 You should end up with `LuaAPI.dll`, `LMM.exe`, a `scripts/` folder and a `mods/` folder next to it.
 
-**3. Enable a mod.** Open `scripts/active_mods.txt` and make sure it lists the mod
+**3. Enable a mod.** Open `mods/active_mods.txt` and make sure it lists the mod
 you want (one ID per line, `#` starts a comment). Default stack:
 
 ```text

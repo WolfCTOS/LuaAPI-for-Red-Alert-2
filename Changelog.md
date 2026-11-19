@@ -65,6 +65,12 @@ with a basis in that diff are listed.
   upgrading from 0.2.0; it only affects builds between those two commits.
 - Documentation archive renamed `FSM/` → `Yuris-Echo/` — commit `453769d`,
   `4901f93`.
+- Mod layout: `mods/<id>/` is now the primary mod location and `mods/active_mods.txt` is the primary active-mods list. The loader still accepts the legacy `scripts/mods/<id>/` layout and `scripts/active_mods.txt` as fallbacks for compatibility; if the same mod ID exists in both locations, `mods/<id>/` takes precedence.
+
+### Migration
+- (a) Existing installations that keep mods in `scripts/mods/` and/or `scripts/active_mods.txt` should continue to work without changes.
+- (b) If you extract this release archive over an older installation, the new `mods/active_mods.txt` takes precedence over `scripts/active_mods.txt` and will replace the active mod list. To keep your own list, move it to `mods/active_mods.txt` or do not overwrite that file.
+- (c) If the same mod ID exists in both locations, the `mods/<id>/` folder takes precedence over `scripts/mods/<id>/`.
 
 ## Removed (Breaking)
 
