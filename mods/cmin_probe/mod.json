@@ -1,9 +1,9 @@
 {
   "id": "cmin_probe",
   "name": "CMIN Probe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "LuaAPI contributors",
-  "description": "Lua-only CMIN behavior probe for LuaAPI 0.3.0 (separate keys A1/A2/A3). Logs START/EVIDENCE/RESULT with [cmin_probe] prefix.",
+  "description": "Lua-only auto-monitor probe for Chrono Miner (CMIN) on LuaAPI 0.3.0. No hotkeys, no unit orders. Logs [cmin_probe] START/EVIDENCE/RESULT to observe mining/attack/retreat behavior.",
   "dependencies": [],
   "conflicts": []
 }

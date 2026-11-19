@@ -1,22 +1,17 @@
-CMIN Probe (cmin_probe) — how to use
-====================================
+CMIN Probe (cmin_probe) — auto-monitor, how to use
+===================================================
 
 This mod is a small Lua-only probe for the Chrono Miner (CMIN) on LuaAPI 0.3.0.
-It does not change game files or the DLL. It writes [cmin_probe] lines to LuaAPI.log.
-In the game window (on-screen messages) it shows only START and RESULT; EVIDENCE lines
-are written only to the log (print).
+It does NOT use hotkeys and does NOT issue commands to units. It only watches your
+own CMIN(s) and writes [cmin_probe] lines to LuaAPI.log so you can see what happens
+(for example: you send a CMIN to mine in enemy territory or where a Soviet miner mines;
+when it is attacked, does it go back and find another mining place on its own?).
 
-Keys (from installed game KeyboardMD.ini, [Hotkey]):
-- J (VK 0x4A): Action 1 (A1) — MoveTo near refinery probe
-- O (VK 0x4F): Action 2 (A2) — HarvestAt probe
-- I (VK 0x49): Action 3 (A3) — danger probe ON/OFF (no orders to units)
-These keys are not listed as assigned hotkeys in D:\Games\Red Alert 2 LuaAPI\KeyboardMD.ini.
-F9 (Taunt_5, 120) is assigned in that file and is also used by the "radiation" mod in this repo,
-so this probe does not use F9. Keys are read while the game window is running (input is polled even
-if the game window is not focused).
+In the game window it shows only START and RESULT messages. Detailed EVIDENCE is
+written only to the log (print).
 
-1) Enable the mod in a COPY of your game (mandatory: disable all other mods)
----------------------------------------------------------------------------
+1) Enable the mod in a COPY of your game (disable all other mods)
+----------------------------------------------------------------
 - Use a separate copy of Yuri's Revenge with LuaAPI 0.3.0 installed.
 - Copy the folder "mods/cmin_probe" into the game's "mods" folder (next to LuaAPI.dll).
 - Open "mods/active_mods.txt" in that game copy and leave ONLY cmin_probe enabled.
@@ -27,60 +22,52 @@ if the game window is not focused).
     cmin_probe
 - Save the file. Start the game normally with LuaAPI.
 
-2) Map and how to get a Chrono Miner (CMIN)
--------------------------------------------
-Based on rulesmd.ini in the installed game (D:\Games\Red Alert 2 LuaAPI\rulesmd.ini):
+2) Map and setup (from installed game files)
+--------------------------------------------
+From D:\Games\Red Alert 2 LuaAPI\rulesmd.ini:
 - [CMIN] Chrono Miner: Owner/RequiredHouses=Americans,Alliance, Harvester=yes,
   Dock=NAREFN,GAREFN, Prerequisite=GAWEAP,PROC.
 - [GAREFN] Allied Ore Refinery: FreeUnit=CMIN (a free Chrono Miner when built).
-- [GAWEAP] Allied War Factory is part of Allied prerequisites/base.
 
-Use this map (found in the installed game folder):
-- Skirmish map: Dry Heat (RA2) — file "Maps\Yuri's Revenge\2_dry_heat_ra2.map"
+Suggested map (found in the installed game folder):
+- Skirmish: Dry Heat (RA2) — file "Maps\Yuri's Revenge\2_dry_heat_ra2.map"
 
 Simple setup:
-- Start a Skirmish on "Dry Heat (RA2)".
-- Play as country "Americans" (USA), Allied side (CMIN is allowed for Americans/Alliance).
-- Build a Power Plant, then an Allied Ore Refinery (GAREFN). The refinery gives one free
-  Chrono Miner (CMIN). Wait until the CMIN exists and is visible.
+- Start a Skirmish on "Dry Heat (RA2)" as country "Americans" (USA).
+- Build a Power Plant and an Allied Ore Refinery (GAREFN) so you have your own CMIN.
+- (Optional for comparison) Keep standard game rules/files. If you replaced
+  rulesmd.ini or artmd.ini with a custom mod, behavior may differ — test on
+  standard files if you want a clean result.
 
-3) Preparation and actions (timebox: <= 15 minutes total)
----------------------------------------------------------
-Before A1 (important):
-- Manually move your CMIN at least 20 cells away from your Refinery and wait until it stops.
-  If the CMIN is too close (< 15 cells), the log will warn that the probe may not distinguish
-  a teleport from driving.
+3) What to do (no keys to press)
+--------------------------------
+- The probe starts automatically when the mod loads and monitors every owned CMIN.
+- Manually control the game as usual (the mod does not give orders):
+  - Scenario A: send your CMIN to mine in enemy territory.
+  - Scenario B: send your CMIN to mine in the same area where a Soviet miner mines.
+- When enemies attack the CMIN, just watch: does it retreat/return toward its own
+  refinery and later choose another place to mine by itself, without your commands?
+- Keep the match running long enough to see the outcome (for example several minutes,
+  or until it clearly returns/does not return). No hotkeys are required.
 
-Press keys only while the game window is the one you intend to control (polling can read keys
-even when not focused).
+4) What the log records (EVIDENCE, in LuaAPI.log)
+-------------------------------------------------
+For each owned CMIN the probe logs (when something changes, or periodically):
+- position (pos), health (hp), mission (mis), harvest location (hl),
+  nearest own refinery and distance (ref, d_ref),
+  nearby enemies in radius and whether any target the CMIN (en, tgt).
+Events/reasons include: hp_down/hp_up, targeted/not_targeted, enemies_near/enemies_clear,
+harvest location changes (hl: ...), movement (moved), and periodic pulse.
+This helps you see attacks, movement away, and changes in mining target/refinery distance.
 
-A1 — J (MoveTo near refinery):
-- Select the CMIN (or the mod will pick the first owned CMIN) and press J.
-- The mod logs distance to the nearest owned refinery and warns if < 15 cells, then orders
-  MoveTo to a cell near that refinery. Position is sampled every 10 frames for up to 600 frames.
-- Result: "teleport-like jump" if max displacement in any 10-frame window > 8 cells, otherwise "driving"
-  (threshold is a constant in main.lua). Log shows max window displacement and the frame it occurred.
-
-A2 — O (HarvestAt far):
-- Move/select the CMIN as needed and press O.
-- The mod orders HarvestAt to a cell 16 cells away. Position is sampled every 10 frames for up to 600 frames.
-- Log includes GetHarvestLocation() before, immediately after, and at end, and whether digging started
-  (change in harvest location and/or position).
-
-A3 — I (danger probe, toggle ON/OFF, no orders):
-- Press I to turn ON. Press I again to turn OFF. A3 never issues commands to the CMIN.
-- While ON, the mod logs one line (max 200 chars, enemy list truncated to 5) only when:
-  enemies are within 10 cells, or CMIN health changed, plus a pulse every 120 frames.
-- Scenario for A3: turn the probe ON, manually move the CMIN toward the computer's base, wait until
-  it starts taking fire, and do not turn the probe OFF until the end of that check.
-
-4) Which log lines to send
+5) Which log lines to send
 --------------------------
 Send LuaAPI.log (from the game folder) or copy lines starting with:
   [cmin_probe] START
   [cmin_probe] EVIDENCE
   [cmin_probe] RESULT
 
-Include all lines from each action you ran until it finishes (A1/A2: through the 600-frame sampling/result;
-A3: several scan lines including pulse/change events). Also mention: country played (Americans/USA),
-map (Dry Heat RA2), that you built an Allied Ore Refinery and had a CMIN, and which actions you tested.
+Also mention: map, country, that you had an Allied Ore Refinery and a CMIN, where you
+sent the CMIN to mine (enemy territory / near Soviet miner), whether it was attacked,
+and what you observed (returned or not, found another spot or not). If you used
+custom rulesmd.ini/artmd.ini, mention that too.
