@@ -248,13 +248,14 @@ local function scan_enemies(player, cmin, cpos, cid)
 end
 
 local function is_place_safe(player, pos, cid)
-  if not pos then return false, "no pos" end
-  if not (World and World.GetUnitsInRadius) then return false, "GetUnitsInRadius unavailable" end
+  if not pos then return false, 0, "no pos" end
+  if not (World and World.GetUnitsInRadius) then return false, 0, "GetUnitsInRadius unavailable" end
   local okR, list = pcall(function() return World.GetUnitsInRadius(pos.x, pos.y, SAFE_RADIUS) end)
   if not okR or type(list) ~= "table" then
-    return false, "scan error: " .. tostring(list)
+    return false, 0, "scan error: " .. tostring(list)
   end
   local enemies = 0
+  local names = {}
   for _, u in ipairs(list) do
     local uid = get_id(u)
     if uid and uid ~= cid and is_alive_techno(u) then
@@ -266,10 +267,15 @@ local function is_place_safe(player, pos, cid)
       end
       if is_enemy then
         enemies = enemies + 1
+        if #names < MAX_ENEMIES_IN_LOG then
+          names[#names + 1] = (get_type_name(u) or "?") .. "#" .. tostring(uid)
+        end
       end
     end
   end
-  return enemies == 0, enemies
+  local summary = (#names > 0) and table.concat(names, ",") or "none"
+  if enemies > #names then summary = summary .. ",+" .. tostring(enemies - #names) end
+  return enemies == 0, enemies, summary
 end
 
 local function fmt_enemies(enemies)
@@ -371,7 +377,7 @@ local function check_return_to_old_place(frame, player, cmin, t, targeters)
   if not t.awaiting_safe_return or not t.return_target then return end
   if targeters > 0 then return end
   if t.pending_harvest then return end
-  local safe, info = is_place_safe(player, t.return_target, t.id)
+  local safe, enemy_count, _ = is_place_safe(player, t.return_target, t.id)
   if safe then
     local mission = get_mission(cmin)
     if is_unloading_mission(mission) then
@@ -381,7 +387,7 @@ local function check_return_to_old_place(frame, player, cmin, t, targeters)
     emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
       tostring(t.id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
     emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s HarvestAt(%d,%d) ok=%s ret=%s",
-      tostring(t.id), frame, tostring(info), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
+      tostring(t.id), frame, tostring(enemy_count), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
     t.awaiting_safe_return = false
     t.return_target = nil
     t.last_return_order_frame = frame
@@ -579,7 +585,7 @@ function M.Update(frame)
     -- every tick: for displaced miners waiting to return, check if old place is safe now
     for id, t in pairs(state.cmins) do
       if t.awaiting_safe_return and t.return_target then
-        local safe, info = is_place_safe(player, t.return_target, id)
+        local safe, enemy_count, enemy_info = is_place_safe(player, t.return_target, id)
         if safe then
           local obj = nil
           if World and World.GetUnits then
@@ -599,7 +605,7 @@ function M.Update(frame)
                 emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
                   tostring(id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
                 emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s HarvestAt(%d,%d) ok=%s ret=%s",
-                  tostring(id), frame, tostring(info), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
+                  tostring(id), frame, tostring(enemy_count), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
                 t.awaiting_safe_return = false
                 t.return_target = nil
                 t.last_return_order_frame = frame
@@ -610,7 +616,8 @@ function M.Update(frame)
           end
         else
           if (frame - (t.last_safety_log_frame or -100000)) >= PULSE_EVERY then
-            emit_evidence(string.format("RETURN id=%s f=%d old_place=%s not safe (enemies=%s)", tostring(id), frame, fmt_pos(t.return_target), tostring(info)))
+            emit_evidence(string.format("RETURN id=%s f=%d old_place=%s not safe (enemies=%s: %s)",
+              tostring(id), frame, fmt_pos(t.return_target), tostring(enemy_count), tostring(enemy_info)))
             t.last_safety_log_frame = frame
           end
         end
