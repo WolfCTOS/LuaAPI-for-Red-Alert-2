@@ -3,7 +3,7 @@
   "name": "CMIN Probe",
   "version": "0.3.0",
   "author": "LuaAPI contributors",
-  "description": "Lua-only auto probe for Chrono Miner (CMIN) on LuaAPI 0.3.0. No hotkeys: monitors and, when attacked, retreats to own refinery, mines elsewhere, then returns to the old place when safe. Logs [cmin_probe] START/EVIDENCE/RESULT.",
+  "description": "Lua-only auto probe for Chrono Miner (CMIN) on LuaAPI 0.3.0. No hotkeys: monitors and, when attacked, retreats to own refinery, waits, then returns to the old place when safe. Logs [cmin_probe] START/EVIDENCE/RESULT.",
   "dependencies": [],
   "conflicts": []
 }

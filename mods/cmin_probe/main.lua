@@ -337,8 +337,8 @@ local function order_retreat(frame, cmin, t, ref_info)
   end
 
   t.retreat_ordered_frame = frame
-  t.pending_harvest = true
-  t.pending_harvest_since = frame
+  t.pending_harvest = false
+  t.pending_harvest_since = 0
   t.last_react_frame = frame
   return did
 end
@@ -514,21 +514,16 @@ local function handle_cmin(frame, player, cmin)
     t.last_pulse = frame
   end
 
-  -- react to attack: retreat to own refinery, then try different harvest spot (auto, no user command)
+  -- react to attack: retreat to own refinery and wait there until old place is safe (auto, no user command)
   if attacked then
     t.under_attack = true
     t.last_attack_frame = frame
+    remember_return_target(t, frame, hl_val, pos)
     if (frame - t.last_react_frame) >= ATTACK_COOLDOWN then
-      remember_return_target(t, frame, hl_val, pos)
-      emit_result("AUTO", string.format("id=%s f=%d attacked -> retreat to refinery and try new harvest", tostring(cid), frame))
+      emit_result("AUTO", string.format("id=%s f=%d attacked -> retreat to refinery and wait until old place safe", tostring(cid), frame))
       order_retreat(frame, cmin, t, ref_info)
     else
-      remember_return_target(t, frame, hl_val, pos)
-      -- refresh intent to find new harvest after recent attack without spamming retreat
-      t.pending_harvest = true
-      if t.pending_harvest_since == 0 or (frame - t.pending_harvest_since) > HARVEST_RETRY_EVERY then
-        t.pending_harvest_since = frame
-      end
+      t.last_react_frame = frame
     end
   else
     if #enemies == 0 and targeters == 0 then
@@ -536,35 +531,9 @@ local function handle_cmin(frame, player, cmin)
     end
   end
 
-  -- if safely back near refinery after retreat, ensure we try a new harvest place
-  if ref_d and ref_d <= RETREAT_NEAR_REFINERY and t.pending_harvest == false and (frame - t.retreat_ordered_frame) < 1200 and (frame - t.retreat_ordered_frame) > 0 then
-    -- already handled; keep state
-  end
-  if t.pending_harvest then
-    maybe_order_new_harvest(frame, cmin, t, pos, ref_info, hl_str, hl_val, #enemies, targeters)
-  end
-
-  -- every tick while displaced: ask if old mining place is safe, return when it is
+  -- while displaced: ask every tick if old mining place is safe, return when it is
+  -- (no forced alternate mining while waiting, so harvester can unload normally)
   check_return_to_old_place(frame, player, cmin, t, targeters)
-
-  -- while waiting for old place to become safe, keep mining elsewhere if idle
-  if t.awaiting_safe_return and not t.pending_harvest and targeters == 0 then
-    local idle = (mission == "Guard" or mission == "Stop" or mission == "Sleep" or mission == "Sticky" or mission == "Ambush" or type(hl_val) ~= "table")
-    if idle and not is_unloading_mission(mission) and (frame - t.last_harvest_order_frame) >= HARVEST_RETRY_EVERY then
-      local safe_old, _ = is_place_safe(player, t.return_target, cid)
-      if not safe_old then
-        local target = pick_new_harvest_target(t, pos, ref_info, hl_val)
-        if target then
-          local okH, retH = pcall(function() return cmin:HarvestAt(target.x, target.y) end)
-          local hl_after = harvest_loc_str(cmin)
-          emit_evidence(string.format("REACT id=%s f=%d keep-busy HarvestAt(%d,%d) ok=%s ret=%s hl_before=%s hl_after=%s",
-            tostring(cid), frame, target.x, target.y, tostring(okH), tostring(retH), tostring(hl_str), tostring(hl_after)))
-          t.last_harvest_target = target
-          t.last_harvest_order_frame = frame
-        end
-      end
-    end
-  end
 
   t.last_pos = pos
   t.last_hp = hp
@@ -588,8 +557,8 @@ function M.Update(frame)
     if not state.initialized then
       state.initialized = true
       emit_start("INIT", "auto f=" .. tostring(frame) .. " (no hotkeys): monitor+auto-react")
-      emit_evidence("INIT scan=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS) .. " react: retreat to refinery, mine elsewhere, then return to old place when safe")
-      emit_result("INIT", "OK auto mode: on attack retreat, try different mine, ask every tick if old place safe and return")
+      emit_evidence("INIT scan=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS) .. " react: retreat to refinery, wait, ask every tick if old place safe and return")
+      emit_result("INIT", "OK auto mode: on attack retreat to refinery, wait, every tick check if old place safe and return")
     end
 
     if state.last_scan_frame >= 0 and frame < state.last_scan_frame then

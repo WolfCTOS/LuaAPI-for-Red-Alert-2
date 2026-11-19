@@ -18,14 +18,15 @@ What the mod does automatically (no user commands)
   - Remembers the old mining place (harvest location/position before retreat).
   - Retreat: tries ChronoWarpTo to a cell near your nearest own refinery (if available),
     otherwise tries MoveTo to that area.
-  - New mining spot: after retreat, tries HarvestAt at a different location (offset) so the
-    miner waits/mines elsewhere instead of the contested spot.
+  - Wait near refinery: after retreat the mod does not force mining in random places, so the
+    harvester can return/unload at the refinery normally while waiting.
   - Return when safe: every tick the mod checks if the old mining place is safe (no enemies
-    near it). As soon as it is safe (and the CMIN is not being targeted), it orders the CMIN
-    to return to that old place (HarvestAt). It keeps checking until the old place becomes safe.
-- Important: the API has no ore map and no direct "dock/unload" command. "Different place"
-  and "safe" are best-effort checks (nearby enemies), not a guarantee about ore or all threats.
-  Behavior can still be affected by the game/harvester logic and by custom rulesmd.ini/artmd.ini.
+    near it). As soon as it is safe (and the CMIN is not being targeted and not unloading),
+    it orders the CMIN to return to that old place (HarvestAt). It keeps checking until the
+    old place becomes safe.
+- Important: the API has no ore map and no direct "dock/unload" command. "Safe" is a
+  best-effort check (nearby enemies), not a guarantee about all threats. Behavior can still
+  be affected by the game/harvester logic and by custom rulesmd.ini/artmd.ini.
 
 1) Enable the mod in a COPY of your game (disable all other mods)
 ----------------------------------------------------------------
