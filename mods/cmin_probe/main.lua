@@ -20,6 +20,7 @@ local RETREAT_NEAR_REFINERY = 8  -- cells: considered "back near refinery"
 local HARVEST_AFTER_RETREAT = 60 -- frames after retreat order before trying new harvest
 local HARVEST_RETRY_EVERY = 180  -- frames between alternate harvest attempts while searching
 local SAFE_RADIUS = 12           -- cells: old mining place considered safe if no enemies within this radius
+local ENFORCE_RETURN_EVERY = 120 -- frames: while old place is safe, periodically reissue HarvestAt if drifted/idle
 local MAX_LINE_LEN = 200
 local MAX_ENEMIES_IN_LOG = 5
 
@@ -404,16 +405,20 @@ local function check_return_to_old_place(frame, player, cmin, t, targeters)
     if is_unloading_mission(mission) then
       return
     end
-    local okH, retH = pcall(function() return cmin:HarvestAt(t.return_target.x, t.return_target.y) end)
-    emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
-      tostring(t.id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
-    emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s HarvestAt(%d,%d) ok=%s ret=%s",
-      tostring(t.id), frame, tostring(enemy_count), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
-    t.awaiting_safe_return = false
-    t.return_target = nil
-    t.last_return_order_frame = frame
-    t.pending_harvest = false
-    t.pending_harvest_since = 0
+    local hl_val = select(1, harvest_loc_value(cmin))
+    local drifted = (pos_key(hl_val) ~= pos_key(t.return_target))
+    local due = (frame - (t.last_return_order_frame or -100000)) >= ENFORCE_RETURN_EVERY
+    if drifted or due then
+      local okH, retH = pcall(function() return cmin:HarvestAt(t.return_target.x, t.return_target.y) end)
+      local tag = drifted and "enforce" or "keep"
+      emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> %s HarvestAt ok=%s ret=%s",
+        tostring(t.id), frame, fmt_pos(t.return_target), tag, tostring(okH), tostring(retH)))
+      emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s %s HarvestAt(%d,%d) ok=%s ret=%s hl=%s",
+        tostring(t.id), frame, tostring(enemy_count), tag, t.return_target.x, t.return_target.y, tostring(okH), tostring(retH), fmt_pos(type(hl_val) == "table" and hl_val or nil)))
+      t.last_return_order_frame = frame
+      t.pending_harvest = false
+      t.pending_harvest_since = 0
+    end
   end
 end
 
@@ -585,8 +590,8 @@ function M.Update(frame)
     if not state.initialized then
       state.initialized = true
       emit_start("INIT", "auto f=" .. tostring(frame) .. " (no hotkeys): monitor+auto-react")
-      emit_evidence("INIT scan=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS) .. " react: retreat to refinery, wait, ask every tick if old place safe and return")
-      emit_result("INIT", "OK auto mode: on attack retreat to refinery, wait, every tick check if old place safe and return")
+      emit_evidence("INIT scan=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS) .. " react: retreat to refinery, wait, return to old place when safe and keep it there")
+      emit_result("INIT", "OK auto mode: on attack retreat to refinery, wait, every tick check if old place safe, return and stay while safe")
     end
 
     if state.last_scan_frame >= 0 and frame < state.last_scan_frame then
@@ -604,6 +609,7 @@ function M.Update(frame)
     end
 
     -- every tick: for displaced miners waiting to return, check if old place is safe now
+    -- while safe, enforce staying/returning to old place (reissue HarvestAt if drifted or periodically)
     for id, t in pairs(state.cmins) do
       if t.awaiting_safe_return and t.return_target then
         local safe, enemy_count, enemy_info = is_place_safe(player, t.return_target, id)
@@ -622,16 +628,20 @@ function M.Update(frame)
             if (cur_targeters or 0) == 0 then
               local mission = get_mission(obj)
               if not is_unloading_mission(mission) then
-                local okH, retH = pcall(function() return obj:HarvestAt(t.return_target.x, t.return_target.y) end)
-                emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
-                  tostring(id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
-                emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s HarvestAt(%d,%d) ok=%s ret=%s",
-                  tostring(id), frame, tostring(enemy_count), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
-                t.awaiting_safe_return = false
-                t.return_target = nil
-                t.last_return_order_frame = frame
-                t.pending_harvest = false
-                t.pending_harvest_since = 0
+                local hl_val = select(1, harvest_loc_value(obj))
+                local drifted = (pos_key(hl_val) ~= pos_key(t.return_target))
+                local due = (frame - (t.last_return_order_frame or -100000)) >= ENFORCE_RETURN_EVERY
+                if drifted or due then
+                  local okH, retH = pcall(function() return obj:HarvestAt(t.return_target.x, t.return_target.y) end)
+                  local tag = drifted and "enforce" or "keep"
+                  emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> %s HarvestAt ok=%s ret=%s",
+                    tostring(id), frame, fmt_pos(t.return_target), tag, tostring(okH), tostring(retH)))
+                  emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s %s HarvestAt(%d,%d) ok=%s ret=%s hl=%s",
+                    tostring(id), frame, tostring(enemy_count), tag, t.return_target.x, t.return_target.y, tostring(okH), tostring(retH), fmt_pos(type(hl_val) == "table" and hl_val or nil)))
+                  t.last_return_order_frame = frame
+                  t.pending_harvest = false
+                  t.pending_harvest_since = 0
+                end
               end
             end
           end

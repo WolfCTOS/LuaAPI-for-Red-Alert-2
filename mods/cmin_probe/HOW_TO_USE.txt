@@ -20,10 +20,11 @@ What the mod does automatically (no user commands)
     otherwise tries MoveTo to that area.
   - Wait near refinery: after retreat the mod does not force mining in random places, so the
     harvester can return/unload at the refinery normally while waiting.
-  - Return when safe: every tick the mod checks if the old mining place is safe (no threatening
-    enemies near it from AI/player houses; neutral/civilian houses are ignored). As soon as it
-    is safe (and the CMIN is not being targeted and not unloading), it orders the CMIN to return
-    to that old place (HarvestAt). It keeps checking until the old place becomes safe.
+  - Return and stay while safe: every tick the mod checks if the old mining place is safe (no
+    threatening enemies near it from AI/player houses; neutral/civilian houses are ignored). As
+    soon as it is safe (and the CMIN is not being targeted and not unloading), it orders the CMIN
+    to return to that old place (HarvestAt). While the old place stays safe, the mod keeps it
+    there and reissues HarvestAt if it drifts or targets elsewhere (without interrupting unload).
 - Important: the API has no ore map and no direct "dock/unload" command. "Safe" is a
   best-effort check (nearby threatening enemies), not a guarantee about all threats. Behavior
   can still be affected by the game/harvester logic and by custom rulesmd.ini/artmd.ini.
