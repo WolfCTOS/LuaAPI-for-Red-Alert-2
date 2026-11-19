@@ -1,15 +1,13 @@
 local C = require("mods.LuaAPI_030_Test.test_common")
 
-local M = { done = false }
+local M = { done = false, phase = "t08_t09", next_check = nil }
 
 local function check_engine_api(name)
   return Engine and type(Engine[name]) == "function"
 end
 
-function M.run(ctx)
-  if M.done then return end
-
-  -- T08 Veterancy Bar
+local function run_t08_t09()
+  -- T08 Veterancy Bar (unchanged logic, fixed schedule)
   C.safe_call("T08", function()
     local id = "T08"
     C.start(id, "Engine.SetVeterancyBar/GetVeterancyBar/SetVeterancyBarMode/GetVeterancyBarMode", "Veterancy bar toggle, mode switch, visibility behavior")
@@ -18,7 +16,7 @@ function M.run(ctx)
       C.add_evidence(id, string.format("API %s exists=%s", fn, tostring(check_engine_api(fn))))
       if not check_engine_api(fn) then
         C.fail(id, "Missing Engine API: " .. fn)
-        M.done = true; return
+        return
       end
     end
 
@@ -60,7 +58,7 @@ function M.run(ctx)
     end
   end)
 
-  -- T09 XP Popups
+  -- T09 XP Popups (unchanged logic, fixed schedule)
   C.safe_call("T09", function()
     local id = "T09"
     C.start(id, "Engine.SetVeterancyXpPopups/GetVeterancyXpPopups", "XP popup toggle and runtime behavior indicators")
@@ -69,7 +67,7 @@ function M.run(ctx)
       C.add_evidence(id, string.format("API %s exists=%s", fn, tostring(check_engine_api(fn))))
       if not check_engine_api(fn) then
         C.fail(id, "Missing Engine API: " .. fn)
-        M.done = true; return
+        return
       end
     end
     local ok0, before = pcall(Engine.GetVeterancyXpPopups)
@@ -91,27 +89,27 @@ function M.run(ctx)
       C.fail(id, "XP popup toggle API failed or returned unexpected state")
     end
   end)
+end
 
-  -- T10 Cell Labels
-  C.safe_call("T10", function()
-    local id = "T10"
-    C.start(id, "Engine.SetCellLabel/ClearCellLabel/ClearCellLabels/GetCellLabelCount", "Cell label create/change/remove/clear/count")
+local function run_t10(frame, ready)
+  local id = "T10"
+  C.start(id, "Engine.SetCellLabel/ClearCellLabel/ClearCellLabels/GetCellLabelCount", "Cell label create/change/remove/clear/count")
+  C.add_evidence(id, "launch_frame=" .. tostring(frame))
+
+  C.safe_call(id, function()
     local required = {"SetCellLabel","ClearCellLabel","ClearCellLabels","GetCellLabelCount"}
     for _, fn in ipairs(required) do
       C.add_evidence(id, string.format("API %s exists=%s", fn, tostring(check_engine_api(fn))))
       if not check_engine_api(fn) then
         C.fail(id, "Missing Engine API: " .. fn)
-        M.done = true; return
+        return
       end
     end
 
-    local ax, ay = C.find_anchor_cell()
-    local x1, y1 = 10, 10
-    local x2, y2 = 12, 10
-    if ax and ay then
-      x1, y1 = ax + 2, ay + 2
-      x2, y2 = ax + 3, ay + 2
-    end
+    local ax, ay = ready.x, ready.y
+    local x1, y1 = ax, ay
+    local x2, y2 = ax + 2, ay
+    C.add_evidence(id, string.format("anchor=(%s,%s) source=player unit (readiness): %s", tostring(ax), tostring(ay), tostring(ready.type)))
     C.add_evidence(id, string.format("test cells: (%d,%d), (%d,%d)", x1,y1,x2,y2))
 
     local function gcount()
@@ -143,18 +141,50 @@ function M.run(ctx)
     C.add_evidence(id, string.format("ClearCellLabels ok=%s ret=%s; final count=%s", tostring(okClrAll), tostring(rClrAll), tostring(c4)))
 
     local api_ok = okC0 and okS1 and okS2 and okC1 and okUpd and okC2 and okClr1 and okC3 and okClrAll and okC4
-    local counts_ok = (c1 == 2 or c1 == 1 or c1 == 0) and (c4 == 0)
-    -- Stronger expectation when cells valid: true,true -> count 2; update keeps 2; clear one ->1; clear all ->0.
     if api_ok and rS1 == true and rS2 == true and c1 == 2 and rUpd == true and c2 == 2 and rClr1 == true and c3 == 1 and c4 == 0 then
       C.inconclusive(id, "Label storage/count/create/update/remove/clear APIs behaved as expected. In-game rendering is visual and, per implementation/API, labels draw only on cells with crate overlay; manual visual confirmation required (use crate cell or World.GetCrates if available).")
     elseif api_ok and c4 == 0 then
-      C.inconclusive(id, string.format("API calls succeeded but counts/returns indicate some cells may be invalid or behavior differs (see evidence). Rendering still requires manual visual check and crate-overlay cell."))
+      C.inconclusive(id, "API calls succeeded but counts/returns indicate some cells may be invalid or behavior differs (see evidence). Rendering still requires manual visual check and crate-overlay cell.")
     else
       C.fail(id, "One or more cell label API calls failed (see evidence)")
     end
   end)
 
   M.done = true
+end
+
+function M.run(ctx, frame)
+  if M.done then return end
+  if M.phase == "t08_t09" then
+    run_t08_t09()
+    M.phase = "t10_wait"
+    M.next_check = frame
+  end
+  if M.phase ~= "t10_wait" then return end
+
+  local start = ctx.start_frame or 0
+  local limit = 3600
+  if M.next_check == nil then M.next_check = frame end
+  if frame < M.next_check and frame <= (start + limit) then return end
+  M.next_check = frame + 30
+
+  local ready, info = C.probe_player_unit_with_position()
+  if ready then
+    run_t10(frame, ready)
+    M.phase = "done"
+    M.done = true
+    return
+  end
+
+  if frame >= (start + limit) then
+    local id = "T10"
+    C.start(id, "Engine.SetCellLabel/ClearCellLabel/ClearCellLabels/GetCellLabelCount", "Cell label create/change/remove/clear/count")
+    C.add_evidence(id, "launch_frame=" .. tostring(frame))
+    C.add_evidence(id, C.readiness_not_ready_evidence(info))
+    C.inconclusive(id, "world not ready after " .. tostring(limit) .. " frames")
+    M.phase = "done"
+    M.done = true
+  end
 end
 
 return M

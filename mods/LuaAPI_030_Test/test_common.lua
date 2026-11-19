@@ -154,4 +154,69 @@ function M.find_anchor_cell()
   return nil, "no player-owned object with position found"
 end
 
+-- Readiness probe for T01/T07/T10: find a player-owned unit with readable GetPosition().
+-- Returns ready_data, info where ready_data = {unit,x,y,type} or nil.
+function M.probe_player_unit_with_position()
+  local info = {
+    player_ok = false,
+    units_total = 0,
+    player_units = 0,
+    pos_ok = nil,
+    pos_raw_type = "n/a",
+    pos_sample = "n/a",
+  }
+  local player = M.get_player_house()
+  info.player_ok = player ~= nil
+  if not player then
+    info.pos_sample = "House.GetPlayer()=nil"
+    return nil, info
+  end
+  if not (World and World.GetUnits) then
+    info.pos_sample = "World.GetUnits unavailable"
+    return nil, info
+  end
+  local ok, units = pcall(World.GetUnits)
+  if not ok or type(units) ~= "table" then
+    info.pos_sample = "World.GetUnits failed"
+    return nil, info
+  end
+  info.units_total = #units
+  for _, u in ipairs(units) do
+    local okOwner, owner = pcall(function() return u:GetOwner() end)
+    if okOwner and owner == player then
+      info.player_units = info.player_units + 1
+      local okPos, pos = pcall(function() return u:GetPosition() end)
+      info.pos_ok = okPos
+      info.pos_raw_type = type(pos)
+      if okPos and type(pos) == "table" then
+        info.pos_sample = string.format("ok table x=%s y=%s z=%s", tostring(pos.x), tostring(pos.y), tostring(pos.z))
+        if pos.x and pos.y then
+          local tname = "?"
+          pcall(function() tname = u:GetTypeName() or "?" end)
+          return { unit = u, x = pos.x, y = pos.y, type = tname }, info
+        end
+      elseif not okPos then
+        info.pos_sample = "pcall error: " .. tostring(pos)
+      else
+        info.pos_sample = "returned " .. tostring(pos) .. " (type=" .. type(pos) .. ")"
+      end
+    end
+  end
+  if info.player_units == 0 then
+    info.pos_sample = info.pos_sample .. "; no player-owned units found"
+  end
+  return nil, info
+end
+
+function M.readiness_not_ready_evidence(info)
+  return string.format(
+    "units_visible=%s player_units=%s GetPosition ok=%s type=%s sample=%s",
+    tostring(info and info.units_total),
+    tostring(info and info.player_units),
+    tostring(info and info.pos_ok),
+    tostring(info and info.pos_raw_type),
+    tostring(info and info.pos_sample)
+  )
+end
+
 return M

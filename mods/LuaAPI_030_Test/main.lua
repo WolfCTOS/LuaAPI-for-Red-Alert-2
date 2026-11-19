@@ -11,8 +11,7 @@ local state = {
   start_frame = nil,
   summary_printed = false,
   visual_started = false,
-  techno_started = false,
-  house_started = false,
+  techno_fixed_started = false,
 }
 
 -- Pre-register all tests so TEST_REPORT/summary always lists T01-T10.
@@ -44,22 +43,22 @@ function M.Update(frame)
   end
   if not state.scheduled then return end
 
-  if not state.house_started and frame >= (state.start_frame + 30) then
-    state.house_started = true
-    HouseTests.run(state)
+  -- T01: readiness-gated (player unit with readable GetPosition), poll every 30 frames, limit 3600.
+  if not HouseTests.done then
+    HouseTests.run(state, frame)
   end
 
-  if not state.techno_started and frame >= (state.start_frame + 45) then
-    state.techno_started = true
-    TechnoTests.run(state)
-  end
-  if state.techno_started and not TechnoTests.done then
-    TechnoTests.run(state) -- allow deferred T07 check
+  -- T02-T04, T05-T06: fixed schedule at +45 (unchanged). T07: readiness-gated inside TechnoTests.
+  if not TechnoTests.done then
+    TechnoTests.run(state, frame)
   end
 
+  -- T08,T09: fixed schedule at +60 (unchanged). T10: readiness-gated inside VisualTests.
   if not state.visual_started and frame >= (state.start_frame + 60) then
     state.visual_started = true
-    VisualTests.run(state)
+    VisualTests.run(state, frame)
+  elseif state.visual_started and not VisualTests.done then
+    VisualTests.run(state, frame)
   end
 
   local all_done = HouseTests.done and TechnoTests.done and VisualTests.done

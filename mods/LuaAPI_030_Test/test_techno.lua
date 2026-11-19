@@ -1,6 +1,6 @@
 local C = require("mods.LuaAPI_030_Test.test_common")
 
-local M = { done = false, phase = 0, t07_state = nil }
+local M = { fixed_done = false, done = false, t07_state = nil, t07_phase = "wait_ready", t07_next_check = nil }
 
 local function find_transport_with_passengers()
   if not World or not World.GetUnits then return nil, 0 end
@@ -166,77 +166,8 @@ local function run_t02_t04(ctx)
   end)
 end
 
-
-local function run_t07(ctx)
-  local id = "T07"
-  local r = C.start(id, "obj:ChronoWarpTo(cellX, cellY)", "Chrono warp move/coordinates/invalid coords behavior")
-  if r.finished then return end
-
-  if M.t07_state == nil then
-    C.safe_call(id, function()
-      local player = C.get_player_house()
-      local u, reason = find_foot_with_chrono(player)
-      if not u then
-        C.inconclusive(id, "Cannot auto-select chrono-capable foot unit: " .. tostring(reason) .. ". Manual test: call ChronoWarpTo on Chrono Miner/Chrono Legionnaire.")
-        M.t07_state = {done=true}
-        return
-      end
-      local bx, by = C.cell_of(u)
-      local tn = "?"
-      local uid = "?"
-      pcall(function() tn = u:GetTypeName() or "?"; uid = tostring(u:GetId()) end)
-      C.add_evidence(id, string.format("selected unit type=%s id=%s at (%s,%s)", tostring(tn), uid, tostring(bx), tostring(by)))
-      if not bx or not by then
-        C.inconclusive(id, "Selected unit has no readable position")
-        M.t07_state = {done=true}
-        return
-      end
-      local tx, ty = bx + 4, by + 1
-      local okW, ret = pcall(function() return u:ChronoWarpTo(tx, ty) end)
-      C.add_evidence(id, string.format("ChronoWarpTo(%d,%d) ok=%s returned=%s", tx, ty, tostring(okW), tostring(ret)))
-      if not okW then
-        C.fail(id, "ChronoWarpTo raised Lua error")
-        M.t07_state = {done=true}
-        return
-      end
-      -- Defer position verification to later frame because warp may be processed asynchronously.
-      M.t07_state = {done=false, unit=u, tx=tx, ty=ty, wait=0, ret=ret}
-    end)
-    return
-  end
-
-  if M.t07_state.done then return end
-  M.t07_state.wait = (M.t07_state.wait or 0) + 1
-  if M.t07_state.wait < 30 then return end -- ~0.5s at 60fps logical pacing; best-effort
-
-  C.safe_call(id, function()
-    local u = M.t07_state.unit
-    local tx, ty = M.t07_state.tx, M.t07_state.ty
-    local x, y = C.cell_of(u)
-    C.add_evidence(id, string.format("post-check position=(%s,%s) target=(%d,%d) initial_return=%s", tostring(x), tostring(y), tx, ty, tostring(M.t07_state.ret)))
-    -- Invalid coords safety probe (far outside typical map; engine should refuse/return false; must not error).
-    local okBad, retBad = pcall(function() return u:ChronoWarpTo(9999, 9999) end)
-    C.add_evidence(id, string.format("invalid_coords call ok=%s returned=%s", tostring(okBad), tostring(retBad)))
-    if not okBad then
-      C.fail(id, "ChronoWarpTo with extreme coords raised Lua error")
-      M.t07_state.done = true
-      return
-    end
-    if M.t07_state.ret == true and x == tx and y == ty then
-      C.pass(id, "ChronoWarpTo returned true and unit reached target cell after delay; extreme-coords call did not error.")
-    elseif M.t07_state.ret == true then
-      C.inconclusive(id, "ChronoWarpTo returned true but target-cell match not confirmed after delay (warp may be in progress/refused by engine state/pathing). Manual verification required.")
-    elseif M.t07_state.ret == false then
-      C.inconclusive(id, "ChronoWarpTo returned false for selected unit/target (engine may refuse based on unit state/teleport capability/target). Invalid-coords call was safe.")
-    else
-      C.inconclusive(id, "ChronoWarpTo returned non-boolean/unknown result; see evidence.")
-    end
-    M.t07_state.done = true
-  end)
-end
-
 -- T05 and T06 have no check in this harness. Report them explicitly in the
--- same START/RESULT format as other tests so phase 0 cannot fail on a nil call
+-- same START/RESULT format as other tests so fixed phase cannot fail on a nil call
 -- and the summary still accounts for every registered test ID.
 local function run_t05_t06()
   local specs = {
@@ -252,20 +183,126 @@ local function run_t05_t06()
   end
 end
 
-function M.run(ctx)
-  if M.done then return end
-  if M.phase == 0 then
-    run_t02_t04(ctx)
-    run_t05_t06()
-    M.phase = 1
+local function run_t07_start(frame, ready)
+  local id = "T07"
+  local r = C.start(id, "obj:ChronoWarpTo(cellX, cellY)", "Chrono warp move/coordinates/invalid coords behavior")
+  C.add_evidence(id, "launch_frame=" .. tostring(frame))
+  if r.finished then
+    M.t07_phase = "done"
     return
   end
-  if M.phase == 1 then
-    run_t07(ctx)
-    if (not M.t07_state) or M.t07_state.done then
-      M.done = true
+
+  C.safe_call(id, function()
+    local player = C.get_player_house()
+    local u, reason = find_foot_with_chrono(player)
+    if not u then
+      C.inconclusive(id, "Cannot auto-select chrono-capable foot unit: " .. tostring(reason) .. ". Manual test: call ChronoWarpTo on Chrono Miner/Chrono Legionnaire.")
+      M.t07_phase = "done"
+      return
     end
+    local bx, by = C.cell_of(u)
+    local tn = "?"
+    local uid = "?"
+    pcall(function() tn = u:GetTypeName() or "?"; uid = tostring(u:GetId()) end)
+    C.add_evidence(id, string.format("selected unit type=%s id=%s at (%s,%s)", tostring(tn), uid, tostring(bx), tostring(by)))
+    C.add_evidence(id, string.format("readiness anchor=(%s,%s) source=player unit: %s", tostring(ready.x), tostring(ready.y), tostring(ready.type)))
+    if not bx or not by then
+      C.inconclusive(id, "Selected unit has no readable position")
+      M.t07_phase = "done"
+      return
+    end
+    local tx, ty = bx + 4, by + 1
+    local okW, ret = pcall(function() return u:ChronoWarpTo(tx, ty) end)
+    C.add_evidence(id, string.format("ChronoWarpTo(%d,%d) ok=%s returned=%s", tx, ty, tostring(okW), tostring(ret)))
+    if not okW then
+      C.fail(id, "ChronoWarpTo raised Lua error")
+      M.t07_phase = "done"
+      return
+    end
+    -- Defer position verification to later frame because warp may be processed asynchronously.
+    M.t07_state = {unit=u, tx=tx, ty=ty, wait=0, ret=ret}
+    M.t07_phase = "post_check"
+  end)
+end
+
+local function run_t07_post_check()
+  local id = "T07"
+  if M.t07_phase ~= "post_check" or not M.t07_state then return end
+  M.t07_state.wait = (M.t07_state.wait or 0) + 1
+  if M.t07_state.wait < 30 then return end -- ~0.5s at 60fps logical pacing; best-effort
+
+  C.safe_call(id, function()
+    local u = M.t07_state.unit
+    local tx, ty = M.t07_state.tx, M.t07_state.ty
+    local x, y = C.cell_of(u)
+    C.add_evidence(id, string.format("post-check position=(%s,%s) target=(%d,%d) initial_return=%s", tostring(x), tostring(y), tx, ty, tostring(M.t07_state.ret)))
+    -- Invalid coords safety probe (far outside typical map; engine should refuse/return false; must not error).
+    local okBad, retBad = pcall(function() return u:ChronoWarpTo(9999, 9999) end)
+    C.add_evidence(id, string.format("invalid_coords call ok=%s returned=%s", tostring(okBad), tostring(retBad)))
+    if not okBad then
+      C.fail(id, "ChronoWarpTo with extreme coords raised Lua error")
+      M.t07_phase = "done"
+      M.t07_state = nil
+      return
+    end
+    if M.t07_state.ret == true and x == tx and y == ty then
+      C.pass(id, "ChronoWarpTo returned true and unit reached target cell after delay; extreme-coords call did not error.")
+    elseif M.t07_state.ret == true then
+      C.inconclusive(id, "ChronoWarpTo returned true but target-cell match not confirmed after delay (warp may be in progress/refused by engine state/pathing). Manual verification required.")
+    elseif M.t07_state.ret == false then
+      C.inconclusive(id, "ChronoWarpTo returned false for selected unit/target (engine may refuse based on unit state/teleport capability/target). Invalid-coords call was safe.")
+    else
+      C.inconclusive(id, "ChronoWarpTo returned non-boolean/unknown result; see evidence.")
+    end
+    M.t07_phase = "done"
+    M.t07_state = nil
+  end)
+end
+
+local function run_t07_readiness(ctx, frame)
+  if M.t07_phase == "done" then return end
+  if M.t07_phase == "post_check" then
+    run_t07_post_check()
+    return
   end
+  if M.t07_phase ~= "wait_ready" then return end
+
+  local start = ctx.start_frame or 0
+  local limit = 3600
+  if M.t07_next_check == nil then M.t07_next_check = frame end
+  if frame < M.t07_next_check and frame <= (start + limit) then return end
+  M.t07_next_check = frame + 30
+
+  local ready, info = C.probe_player_unit_with_position()
+  if ready then
+    run_t07_start(frame, ready)
+    if M.t07_phase == "post_check" then run_t07_post_check() end
+    return
+  end
+
+  if frame >= (start + limit) then
+    local id = "T07"
+    C.start(id, "obj:ChronoWarpTo(cellX, cellY)", "Chrono warp move/coordinates/invalid coords behavior")
+    C.add_evidence(id, "launch_frame=" .. tostring(frame))
+    C.add_evidence(id, C.readiness_not_ready_evidence(info))
+    C.inconclusive(id, "world not ready after " .. tostring(limit) .. " frames")
+    M.t07_phase = "done"
+  end
+end
+
+function M.run(ctx, frame)
+  if M.done then return end
+  local start = ctx.start_frame or 0
+  if (not M.fixed_done) and frame >= (start + 45) then
+    run_t02_t04(ctx)
+    run_t05_t06()
+    M.fixed_done = true
+  end
+  -- T07 readiness-gated independently (poll every 30 frames, limit 3600 from start_frame)
+  if frame >= (start + 30) or M.t07_phase ~= "wait_ready" then
+    run_t07_readiness(ctx, frame)
+  end
+  M.done = M.fixed_done and (M.t07_phase == "done")
 end
 
 return M

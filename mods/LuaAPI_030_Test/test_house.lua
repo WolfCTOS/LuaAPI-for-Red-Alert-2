@@ -2,6 +2,8 @@ local C = require("mods.LuaAPI_030_Test.test_common")
 
 local M = {}
 M.done = false
+M.state = "wait_ready" -- wait_ready -> done
+M.next_check = nil
 
 local function count_player_infantry_near(player, typeName, cx, cy, radius, seenIds)
   if not World or not World.GetUnits then return 0, {} end
@@ -32,9 +34,10 @@ local function count_player_infantry_near(player, typeName, cx, cy, radius, seen
   return n, found
 end
 
-function M.run(ctx)
+local function run_t01(frame, ready)
   local id = "T01"
   local r = C.start(id, "house:SpawnInfantry(typeId, count?, x, y)", "Spawn infantry: count/coords/owner/error behavior")
+  C.add_evidence(id, "launch_frame=" .. tostring(frame))
   if r.finished then M.done = true; return end
 
   C.safe_call(id, function()
@@ -44,14 +47,12 @@ function M.run(ctx)
       M.done = true; return
     end
 
-    local ax, ay, asrc = C.find_anchor_cell()
-    if not ax or not ay then
-      C.inconclusive(id, "No anchor cell: " .. tostring(asrc))
-      M.done = true; return
-    end
+    local ax, ay, asrc = ready.x, ready.y, "player unit (readiness): " .. tostring(ready.type)
+    C.add_evidence(id, string.format("anchor=(%s,%s) source=%s", tostring(ax), tostring(ay), tostring(asrc)))
+
     -- Offset away from anchor to reduce collisions with existing units/buildings.
     local baseX, baseY = ax + 3, ay + 3
-    C.add_evidence(id, string.format("anchor=(%s,%s) source=%s spawn_base=(%d,%d)", tostring(ax), tostring(ay), tostring(asrc), baseX, baseY))
+    C.add_evidence(id, string.format("spawn_base=(%d,%d)", baseX, baseY))
 
     if type(player.SpawnInfantry) ~= "function" then
       C.fail(id, "house:SpawnInfantry method not found on player house userdata")
@@ -98,7 +99,6 @@ function M.run(ctx)
     if tonumber(createdBad) ~= 0 then checks_ok = false; reasons[#reasons+1] = "invalid typeId returned ~= 0" end
 
     if checks_ok then
-      -- Actual in-world verification is best-effort in same tick; include it in notes.
       local note = string.format("Returned counts match (1,3,0). Post-scan counts near areas: %d/%d (best-effort, same tick). Owner assumed by house call; verify in-game visually/logs.", after1, afterN)
       C.pass(id, note)
     else
@@ -107,6 +107,34 @@ function M.run(ctx)
   end)
 
   M.done = true
+end
+
+function M.run(ctx, frame)
+  if M.done then return end
+  if M.state ~= "wait_ready" then M.done = true; return end
+
+  local start = ctx.start_frame or 0
+  local limit = 3600
+  if M.next_check == nil then M.next_check = frame end
+  if frame < M.next_check and frame <= (start + limit) then return end
+  M.next_check = frame + 30
+
+  local ready, info = C.probe_player_unit_with_position()
+  if ready then
+    run_t01(frame, ready)
+    M.state = "done"
+    return
+  end
+
+  if frame >= (start + limit) then
+    local id = "T01"
+    C.start(id, "house:SpawnInfantry(typeId, count?, x, y)", "Spawn infantry: count/coords/owner/error behavior")
+    C.add_evidence(id, "launch_frame=" .. tostring(frame))
+    C.add_evidence(id, C.readiness_not_ready_evidence(info))
+    C.inconclusive(id, "world not ready after " .. tostring(limit) .. " frames")
+    M.done = true
+    M.state = "done"
+  end
 end
 
 return M
