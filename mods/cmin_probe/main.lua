@@ -2,19 +2,31 @@ local M = {}
 
 local PREFIX = "[cmin_probe]"
 
--- Auto-monitor mode (no hotkeys, no unit orders): logs CMIN behavior so you can
--- observe what happens when a miner is sent to enemy territory / contested ore
--- and gets attacked (does it return to refinery / find another harvest spot on its own?).
+-- Auto mode (no hotkeys, no manual commands):
+-- - Monitors owned Chrono Miner(s) (CMIN)
+-- - When attacked, automatically orders retreat to own refinery (ChronoWarpTo if available, else MoveTo)
+-- - After retreat, automatically orders HarvestAt to a different location (best-effort, no ore map in API)
+-- - Logs [cmin_probe] START/EVIDENCE/RESULT for observation
 
 local REFINERY_TYPES = { GAREFN = true, NAREFN = true, YAREFN = true }
 
 -- Tuning constants
-local SCAN_EVERY = 10          -- frames between status checks
-local PULSE_EVERY = 120        -- frames between periodic status logs per CMIN
-local ENEMY_RADIUS = 10        -- cells: nearby enemy scan radius
-local MOVE_LOG_CELLS = 2       -- min position change (cells) to log a move event between pulses
+local SCAN_EVERY = 10            -- frames between status checks
+local PULSE_EVERY = 120          -- frames between periodic status logs per CMIN
+local ENEMY_RADIUS = 10          -- cells: nearby enemy scan radius
+local MOVE_LOG_CELLS = 2         -- min position change (cells) to log a move event between pulses
+local ATTACK_COOLDOWN = 45       -- frames: min gap before reacting again to attack
+local RETREAT_NEAR_REFINERY = 8  -- cells: considered "back near refinery"
+local HARVEST_AFTER_RETREAT = 60 -- frames after retreat order before trying new harvest
+local HARVEST_RETRY_EVERY = 180  -- frames between alternate harvest attempts while searching
 local MAX_LINE_LEN = 200
 local MAX_ENEMIES_IN_LOG = 5
+
+local HARVEST_OFFSETS = {
+  {16, 0}, {-16, 0}, {0, 16}, {0, -16},
+  {12, 12}, {-12, 12}, {12, -12}, {-12, -12},
+  {24, 0}, {0, 24}, {-24, 0}, {0, -24},
+}
 
 local state = {
   initialized = false,
@@ -59,6 +71,11 @@ end
 local function fmt_pos(p)
   if not p then return "nil" end
   return string.format("(%s,%s)", tostring(p.x), tostring(p.y))
+end
+
+local function pos_key(p)
+  if not p then return "nil" end
+  return tostring(p.x) .. "," .. tostring(p.y)
 end
 
 local function dist_cells(p1, p2)
@@ -146,26 +163,32 @@ local function collect_own_refineries(player)
   return out, nil
 end
 
-local function find_nearest_refinery(player, from_pos)
+local function find_nearest_refinery_info(player, from_pos)
   local refs, err = collect_own_refineries(player)
-  if err then return nil, nil, err end
-  local best_d, best_tn = nil, nil
+  if err then return nil, err end
+  local best_d, best_tn, best_pos = nil, nil, nil
   for _, b in ipairs(refs) do
     local p = safe_pos(b)
     if p then
       local d = dist_cells(from_pos, p)
       if d and (not best_d or d < best_d) then
-        best_d, best_tn = d, get_type_name(b)
+        best_d, best_tn, best_pos = d, get_type_name(b), p
       end
     end
   end
-  if not best_d then return nil, nil, "no own refinery (GAREFN/NAREFN/YAREFN) found" end
-  return best_d, best_tn, nil
+  if not best_d then return nil, "no own refinery (GAREFN/NAREFN/YAREFN) found" end
+  return { dist = best_d, type = best_tn, pos = best_pos }, nil
+end
+
+local function harvest_loc_value(cmin)
+  local ok, hl = pcall(function() return cmin:GetHarvestLocation() end)
+  if not ok then return nil, "err:" .. tostring(hl) end
+  return hl, nil
 end
 
 local function harvest_loc_str(cmin)
-  local ok, hl = pcall(function() return cmin:GetHarvestLocation() end)
-  if not ok then return "err:" .. tostring(hl) end
+  local hl, err = harvest_loc_value(cmin)
+  if err then return err end
   if type(hl) == "table" then return fmt_pos(hl) end
   return tostring(hl)
 end
@@ -243,9 +266,96 @@ local function ensure_tracker(id, frame, pos, hp, hl, ref_d, enemies_n, targeter
     last_pulse = frame,
     last_move_log_pos = pos,
     under_attack = false,
+    last_attack_frame = -100000,
+    last_react_frame = -100000,
+    retreat_ordered_frame = -100000,
+    pending_harvest = false,
+    pending_harvest_since = 0,
+    last_harvest_order_frame = -100000,
+    harvest_offset_idx = 0,
+    last_harvest_target = nil,
   }
   state.cmins[id] = t
   return t
+end
+
+local function order_retreat(frame, cmin, t, ref_info)
+  if not ref_info or not ref_info.pos then
+    emit_evidence(string.format("REACT id=%s f=%d retreat skipped: no refinery", tostring(t.id), frame))
+    return false
+  end
+  local rx = (ref_info.pos.x or 0) + 3
+  local ry = (ref_info.pos.y or 0) + 1
+
+  local did = false
+  local method = "none"
+  local okC, retC = pcall(function()
+    if cmin.ChronoWarpTo then return cmin:ChronoWarpTo(rx, ry) end
+    return nil
+  end)
+  if okC and retC ~= nil then
+    method = "ChronoWarpTo"
+    did = (retC == true)
+    emit_evidence(string.format("REACT id=%s f=%d %s(%d,%d) ok=%s ret=%s ref=%s ref_pos=%s",
+      tostring(t.id), frame, method, rx, ry, tostring(okC), tostring(retC), tostring(ref_info.type), fmt_pos(ref_info.pos)))
+  end
+  if not did then
+    local okM, retM = pcall(function() return cmin:MoveTo(rx, ry) end)
+    method = "MoveTo"
+    did = okM and (retM == true)
+    emit_evidence(string.format("REACT id=%s f=%d %s(%d,%d) ok=%s ret=%s ref=%s ref_pos=%s",
+      tostring(t.id), frame, method, rx, ry, tostring(okM), tostring(retM), tostring(ref_info.type), fmt_pos(ref_info.pos)))
+  end
+
+  t.retreat_ordered_frame = frame
+  t.pending_harvest = true
+  t.pending_harvest_since = frame
+  t.last_react_frame = frame
+  return did
+end
+
+local function pick_new_harvest_target(t, pos, ref_info, current_hl)
+  local base = nil
+  if ref_info and ref_info.pos then base = ref_info.pos
+  elseif pos then base = pos end
+  if not base then return nil end
+
+  local avoid = current_hl
+  for i = 1, #HARVEST_OFFSETS do
+    t.harvest_offset_idx = (t.harvest_offset_idx % #HARVEST_OFFSETS) + 1
+    local off = HARVEST_OFFSETS[t.harvest_offset_idx]
+    local cand = { x = (base.x or 0) + off[1], y = (base.y or 0) + off[2] }
+    if pos_key(cand) ~= pos_key(avoid) and pos_key(cand) ~= pos_key(t.last_harvest_target) then
+      return cand
+    end
+  end
+  -- fallback
+  t.harvest_offset_idx = (t.harvest_offset_idx % #HARVEST_OFFSETS) + 1
+  local off = HARVEST_OFFSETS[t.harvest_offset_idx]
+  return { x = (base.x or 0) + off[1], y = (base.y or 0) + off[2] }
+end
+
+local function maybe_order_new_harvest(frame, cmin, t, pos, ref_info, current_hl_str, current_hl_val, enemies_n, targeters)
+  if not t.pending_harvest then return end
+  if (frame - t.pending_harvest_since) < HARVEST_AFTER_RETREAT then return end
+  if (frame - t.last_harvest_order_frame) < HARVEST_RETRY_EVERY then return end
+  if targeters > 0 or enemies_n > 2 then return end
+
+  local target = pick_new_harvest_target(t, pos, ref_info, current_hl_val)
+  if not target then
+    emit_evidence(string.format("REACT id=%s f=%d new harvest skipped: no target base", tostring(t.id), frame))
+    t.pending_harvest = false
+    return
+  end
+
+  local okH, retH = pcall(function() return cmin:HarvestAt(target.x, target.y) end)
+  local hl_after = harvest_loc_str(cmin)
+  emit_evidence(string.format("REACT id=%s f=%d HarvestAt(%d,%d) ok=%s ret=%s hl_before=%s hl_after=%s",
+    tostring(t.id), frame, target.x, target.y, tostring(okH), tostring(retH), tostring(current_hl_str), tostring(hl_after)))
+
+  t.last_harvest_target = target
+  t.last_harvest_order_frame = frame
+  t.pending_harvest = false
 end
 
 local function handle_cmin(frame, player, cmin)
@@ -253,42 +363,47 @@ local function handle_cmin(frame, player, cmin)
   if not cid then return end
   local pos = select(1, safe_pos(cmin))
   local hp = select(1, get_health(cmin))
-  local hl = harvest_loc_str(cmin)
+  local hl_val = select(1, harvest_loc_value(cmin))
+  local hl_str = harvest_loc_str(cmin)
   local mission = get_mission(cmin)
-  local ref_d, ref_tn = nil, nil
-  if pos then ref_d, ref_tn = find_nearest_refinery(player, pos) end
+  local ref_info = nil
+  if pos then ref_info = select(1, find_nearest_refinery_info(player, pos)) end
+  local ref_d = ref_info and ref_info.dist or nil
+  local ref_tn = ref_info and ref_info.type or nil
   local enemies, targeters, scan_err = scan_enemies(player, cmin, pos, cid)
 
   local t = state.cmins[cid]
   if not t then
-    t = ensure_tracker(cid, frame, pos, hp, hl, ref_d, #enemies, targeters)
+    t = ensure_tracker(cid, frame, pos, hp, hl_str, ref_d, #enemies, targeters)
     emit_evidence(string.format("TRACK id=%s seen f=%d pos=%s hp=%s hl=%s ref=%s d_ref=%s mis=%s en=%d tgt=%d",
-      tostring(cid), frame, fmt_pos(pos), tostring(hp), tostring(hl),
+      tostring(cid), frame, fmt_pos(pos), tostring(hp), tostring(hl_str),
       tostring(ref_tn), ref_d and string.format("%.1f", ref_d) or "?", tostring(mission), #enemies, targeters))
     return
   end
 
   local reasons = {}
+  local attacked = false
   if hp ~= nil and t.last_hp ~= nil and hp < t.last_hp then
     reasons[#reasons + 1] = "hp_down:" .. tostring(t.last_hp) .. "->" .. tostring(hp)
-    t.under_attack = true
+    attacked = true
   elseif hp ~= nil and t.last_hp ~= nil and hp > t.last_hp then
     reasons[#reasons + 1] = "hp_up:" .. tostring(t.last_hp) .. "->" .. tostring(hp)
   end
   if targeters > 0 and (t.last_targeters or 0) == 0 then
     reasons[#reasons + 1] = "targeted"
-    t.under_attack = true
+    attacked = true
   elseif targeters == 0 and (t.last_targeters or 0) > 0 then
     reasons[#reasons + 1] = "not_targeted"
   end
+  if targeters > 0 then attacked = true end
+
   if #enemies > 0 and (t.last_enemies_n or 0) == 0 then
     reasons[#reasons + 1] = "enemies_near"
   elseif #enemies == 0 and (t.last_enemies_n or 0) > 0 then
     reasons[#reasons + 1] = "enemies_clear"
-    if targeters == 0 then t.under_attack = false end
   end
-  if hl ~= t.last_hl then
-    reasons[#reasons + 1] = "hl:" .. tostring(t.last_hl) .. "->" .. tostring(hl)
+  if hl_str ~= t.last_hl then
+    reasons[#reasons + 1] = "hl:" .. tostring(t.last_hl) .. "->" .. tostring(hl_str)
   end
 
   local moved = dist_cells(pos, t.last_move_log_pos)
@@ -300,6 +415,7 @@ local function handle_cmin(frame, player, cmin)
   local pulse = (frame - t.last_pulse) >= PULSE_EVERY
   if pulse then reasons[#reasons + 1] = "pulse" end
 
+  -- log status on events/pulse
   if #reasons > 0 then
     if pulse and #reasons > 1 then
       for i = #reasons, 1, -1 do if reasons[i] == "pulse" then table.remove(reasons, i) end end
@@ -307,15 +423,43 @@ local function handle_cmin(frame, player, cmin)
     local reason_str = table.concat(reasons, ",")
     local errpart = scan_err and (" scan_err=" .. tostring(scan_err)) or ""
     emit_evidence(string.format("CMIN id=%s f=%d pos=%s hp=%s hl=%s ref=%s d_ref=%s mis=%s en=%d[%s] tgt=%d r=%s%s",
-      tostring(cid), frame, fmt_pos(pos), tostring(hp), tostring(hl),
+      tostring(cid), frame, fmt_pos(pos), tostring(hp), tostring(hl_str),
       tostring(ref_tn), ref_d and string.format("%.1f", ref_d) or "?", tostring(mission),
       #enemies, fmt_enemies(enemies), targeters, reason_str, errpart))
     t.last_pulse = frame
   end
 
+  -- react to attack: retreat to own refinery, then try different harvest spot (auto, no user command)
+  if attacked then
+    t.under_attack = true
+    t.last_attack_frame = frame
+    if (frame - t.last_react_frame) >= ATTACK_COOLDOWN then
+      emit_result("AUTO", string.format("id=%s f=%d attacked -> retreat to refinery and try new harvest", tostring(cid), frame))
+      order_retreat(frame, cmin, t, ref_info)
+    else
+      -- refresh intent to find new harvest after recent attack without spamming retreat
+      t.pending_harvest = true
+      if t.pending_harvest_since == 0 or (frame - t.pending_harvest_since) > HARVEST_RETRY_EVERY then
+        t.pending_harvest_since = frame
+      end
+    end
+  else
+    if #enemies == 0 and targeters == 0 then
+      t.under_attack = false
+    end
+  end
+
+  -- if safely back near refinery after retreat, ensure we try a new harvest place
+  if ref_d and ref_d <= RETREAT_NEAR_REFINERY and t.pending_harvest == false and (frame - t.retreat_ordered_frame) < 1200 and (frame - t.retreat_ordered_frame) > 0 then
+    -- already handled; keep state
+  end
+  if t.pending_harvest then
+    maybe_order_new_harvest(frame, cmin, t, pos, ref_info, hl_str, hl_val, #enemies, targeters)
+  end
+
   t.last_pos = pos
   t.last_hp = hp
-  t.last_hl = hl
+  t.last_hl = hl_str
   t.last_ref_d = ref_d
   t.last_enemies_n = #enemies
   t.last_targeters = targeters
@@ -334,9 +478,9 @@ function M.Update(frame)
   local ok, err = pcall(function()
     if not state.initialized then
       state.initialized = true
-      emit_start("INIT", "auto-monitor f=" .. tostring(frame) .. " (no hotkeys, no orders)")
-      emit_evidence("INIT mode=auto scan_every=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS))
-      emit_result("INIT", "OK monitoring owned CMIN; send CMIN to mine and watch log")
+      emit_start("INIT", "auto f=" .. tostring(frame) .. " (no hotkeys): monitor+auto-react")
+      emit_evidence("INIT scan=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS) .. " react: ChronoWarpTo/MoveTo refinery then HarvestAt new spot")
+      emit_result("INIT", "OK auto mode: on attack retreat to refinery and try different mine (no user command)")
     end
 
     if state.last_scan_frame >= 0 and (frame - state.last_scan_frame) < SCAN_EVERY then

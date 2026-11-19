@@ -1,14 +1,27 @@
-CMIN Probe (cmin_probe) — auto-monitor, how to use
-===================================================
+CMIN Probe (cmin_probe) — auto mode, how to use
+================================================
 
-This mod is a small Lua-only probe for the Chrono Miner (CMIN) on LuaAPI 0.3.0.
-It does NOT use hotkeys and does NOT issue commands to units. It only watches your
-own CMIN(s) and writes [cmin_probe] lines to LuaAPI.log so you can see what happens
-(for example: you send a CMIN to mine in enemy territory or where a Soviet miner mines;
-when it is attacked, does it go back and find another mining place on its own?).
+This mod is a small Lua-only probe/controller for the Chrono Miner (CMIN) on LuaAPI 0.3.0.
+It does NOT use hotkeys and you do NOT need to give it commands. It watches your own CMIN(s)
+and, when a CMIN is attacked, it automatically tries to send it back toward your own refinery
+and then try harvesting in a different place. It also writes [cmin_probe] lines to LuaAPI.log
+so you can see what happened.
 
-In the game window it shows only START and RESULT messages. Detailed EVIDENCE is
-written only to the log (print).
+In the game window it shows only START and RESULT messages. Detailed EVIDENCE (including
+automatic REACT actions) is written only to the log (print).
+
+What the mod does automatically (no user commands)
+--------------------------------------------------
+- Monitors owned CMIN(s): position, health, mission, harvest location, nearest own refinery
+  and distance, nearby enemies and whether any target the CMIN.
+- When an attack is detected (health drops or enemies target the CMIN), it reacts:
+  - Retreat: tries ChronoWarpTo to a cell near your nearest own refinery (if available),
+    otherwise tries MoveTo to that area.
+  - New mining spot: after retreat, tries HarvestAt at a different location (offset) so the
+    miner attempts another place instead of the same contested spot.
+- Important: the API has no ore map and no direct "dock/unload" command. "Different place"
+  is a best-effort alternate location, not a guarantee that ore exists there. Behavior can
+  still be affected by the game/harvester logic and by custom rulesmd.ini/artmd.ini.
 
 1) Enable the mod in a COPY of your game (disable all other mods)
 ----------------------------------------------------------------
@@ -34,31 +47,30 @@ Suggested map (found in the installed game folder):
 
 Simple setup:
 - Start a Skirmish on "Dry Heat (RA2)" as country "Americans" (USA).
-- Build a Power Plant and an Allied Ore Refinery (GAREFN) so you have your own CMIN.
+- Build a Power Plant and an Allied Ore Refinery (GAREFN) so you have your own CMIN
+  and a refinery to return to.
 - (Optional for comparison) Keep standard game rules/files. If you replaced
   rulesmd.ini or artmd.ini with a custom mod, behavior may differ — test on
-  standard files if you want a clean result.
+  standard files for a clean comparison.
 
 3) What to do (no keys to press)
 --------------------------------
-- The probe starts automatically when the mod loads and monitors every owned CMIN.
-- Manually control the game as usual (the mod does not give orders):
-  - Scenario A: send your CMIN to mine in enemy territory.
-  - Scenario B: send your CMIN to mine in the same area where a Soviet miner mines.
-- When enemies attack the CMIN, just watch: does it retreat/return toward its own
-  refinery and later choose another place to mine by itself, without your commands?
-- Keep the match running long enough to see the outcome (for example several minutes,
-  or until it clearly returns/does not return). No hotkeys are required.
+- The probe starts automatically when the mod loads and monitors/reacts for every owned CMIN.
+- Manually send your CMIN to mine in enemy territory, or to the same area where a Soviet
+  miner mines (normal in-game orders are fine to position it there).
+- When enemies attack the CMIN, do not issue commands: watch whether the mod makes it
+  retreat toward your refinery and then try a different mining place on its own.
+- Keep the match running long enough to see the outcome (for example several minutes).
 
 4) What the log records (EVIDENCE, in LuaAPI.log)
 -------------------------------------------------
-For each owned CMIN the probe logs (when something changes, or periodically):
-- position (pos), health (hp), mission (mis), harvest location (hl),
-  nearest own refinery and distance (ref, d_ref),
-  nearby enemies in radius and whether any target the CMIN (en, tgt).
-Events/reasons include: hp_down/hp_up, targeted/not_targeted, enemies_near/enemies_clear,
-harvest location changes (hl: ...), movement (moved), and periodic pulse.
-This helps you see attacks, movement away, and changes in mining target/refinery distance.
+The probe logs, when things change or periodically:
+- CMIN status: position (pos), health (hp), mission (mis), harvest location (hl),
+  nearest own refinery and distance (ref, d_ref), nearby enemies and targeters (en, tgt).
+- Events: hp_down/hp_up, targeted/not_targeted, enemies_near/enemies_clear,
+  harvest location changes (hl), movement (moved), pulse.
+- Automatic reactions: AUTO/REACT lines showing retreat (ChronoWarpTo/MoveTo) and
+  HarvestAt attempts to a new location, with results.
 
 5) Which log lines to send
 --------------------------
@@ -69,5 +81,5 @@ Send LuaAPI.log (from the game folder) or copy lines starting with:
 
 Also mention: map, country, that you had an Allied Ore Refinery and a CMIN, where you
 sent the CMIN to mine (enemy territory / near Soviet miner), whether it was attacked,
-and what you observed (returned or not, found another spot or not). If you used
+and what you observed (retreated or not, tried/ found another spot or not). If you used
 custom rulesmd.ini/artmd.ini, mention that too.
