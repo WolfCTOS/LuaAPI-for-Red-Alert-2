@@ -15,13 +15,17 @@ What the mod does automatically (no user commands)
 - Monitors owned CMIN(s): position, health, mission, harvest location, nearest own refinery
   and distance, nearby enemies and whether any target the CMIN.
 - When an attack is detected (health drops or enemies target the CMIN), it reacts:
+  - Remembers the old mining place (harvest location/position before retreat).
   - Retreat: tries ChronoWarpTo to a cell near your nearest own refinery (if available),
     otherwise tries MoveTo to that area.
   - New mining spot: after retreat, tries HarvestAt at a different location (offset) so the
-    miner attempts another place instead of the same contested spot.
+    miner waits/mines elsewhere instead of the contested spot.
+  - Return when safe: every tick the mod checks if the old mining place is safe (no enemies
+    near it). As soon as it is safe (and the CMIN is not being targeted), it orders the CMIN
+    to return to that old place (HarvestAt). It keeps checking until the old place becomes safe.
 - Important: the API has no ore map and no direct "dock/unload" command. "Different place"
-  is a best-effort alternate location, not a guarantee that ore exists there. Behavior can
-  still be affected by the game/harvester logic and by custom rulesmd.ini/artmd.ini.
+  and "safe" are best-effort checks (nearby enemies), not a guarantee about ore or all threats.
+  Behavior can still be affected by the game/harvester logic and by custom rulesmd.ini/artmd.ini.
 
 1) Enable the mod in a COPY of your game (disable all other mods)
 ----------------------------------------------------------------

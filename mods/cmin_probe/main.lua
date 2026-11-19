@@ -19,6 +19,7 @@ local ATTACK_COOLDOWN = 45       -- frames: min gap before reacting again to att
 local RETREAT_NEAR_REFINERY = 8  -- cells: considered "back near refinery"
 local HARVEST_AFTER_RETREAT = 60 -- frames after retreat order before trying new harvest
 local HARVEST_RETRY_EVERY = 180  -- frames between alternate harvest attempts while searching
+local SAFE_RADIUS = 12           -- cells: old mining place considered safe if no enemies within this radius
 local MAX_LINE_LEN = 200
 local MAX_ENEMIES_IN_LOG = 5
 
@@ -246,6 +247,31 @@ local function scan_enemies(player, cmin, cpos, cid)
   return enemies, targeters, scan_err
 end
 
+local function is_place_safe(player, pos, cid)
+  if not pos then return false, "no pos" end
+  if not (World and World.GetUnitsInRadius) then return false, "GetUnitsInRadius unavailable" end
+  local okR, list = pcall(function() return World.GetUnitsInRadius(pos.x, pos.y, SAFE_RADIUS) end)
+  if not okR or type(list) ~= "table" then
+    return false, "scan error: " .. tostring(list)
+  end
+  local enemies = 0
+  for _, u in ipairs(list) do
+    local uid = get_id(u)
+    if uid and uid ~= cid and is_alive_techno(u) then
+      local owner = get_owner(u)
+      local is_enemy = false
+      if owner and player and owner ~= player then
+        local okAl, allied = pcall(function() return player:IsAlliedWith(owner) end)
+        if okAl then is_enemy = (allied == false) else is_enemy = true end
+      end
+      if is_enemy then
+        enemies = enemies + 1
+      end
+    end
+  end
+  return enemies == 0, enemies
+end
+
 local function fmt_enemies(enemies)
   local shown = {}
   for i = 1, math.min(#enemies, MAX_ENEMIES_IN_LOG) do shown[#shown + 1] = enemies[i] end
@@ -274,6 +300,9 @@ local function ensure_tracker(id, frame, pos, hp, hl, ref_d, enemies_n, targeter
     last_harvest_order_frame = -100000,
     harvest_offset_idx = 0,
     last_harvest_target = nil,
+    return_target = nil,        -- old mining place to go back to when safe
+    awaiting_safe_return = false,
+    last_return_order_frame = -100000,
   }
   state.cmins[id] = t
   return t
@@ -312,6 +341,42 @@ local function order_retreat(frame, cmin, t, ref_info)
   t.pending_harvest_since = frame
   t.last_react_frame = frame
   return did
+end
+
+local function remember_return_target(t, frame, hl_val, pos)
+  if t.awaiting_safe_return and t.return_target then
+    return false
+  end
+  local target = nil
+  if type(hl_val) == "table" and hl_val.x ~= nil and hl_val.y ~= nil then
+    target = { x = hl_val.x, y = hl_val.y }
+  elseif pos then
+    target = { x = pos.x, y = pos.y }
+  end
+  if target then
+    t.return_target = target
+    t.awaiting_safe_return = true
+    emit_evidence(string.format("RETURN id=%s f=%d remember old_place=%s (ask safety every tick)", tostring(t.id), frame, fmt_pos(target)))
+    return true
+  end
+  return false
+end
+
+local function check_return_to_old_place(frame, player, cmin, t, targeters)
+  if not t.awaiting_safe_return or not t.return_target then return end
+  if targeters > 0 then return end
+  if t.pending_harvest then return end
+  local safe, info = is_place_safe(player, t.return_target, t.id)
+  if safe then
+    local okH, retH = pcall(function() return cmin:HarvestAt(t.return_target.x, t.return_target.y) end)
+    emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
+      tostring(t.id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
+    emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s HarvestAt(%d,%d) ok=%s ret=%s",
+      tostring(t.id), frame, tostring(info), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
+    t.awaiting_safe_return = false
+    t.return_target = nil
+    t.last_return_order_frame = frame
+  end
 end
 
 local function pick_new_harvest_target(t, pos, ref_info, current_hl)
@@ -444,9 +509,11 @@ local function handle_cmin(frame, player, cmin)
     t.under_attack = true
     t.last_attack_frame = frame
     if (frame - t.last_react_frame) >= ATTACK_COOLDOWN then
+      remember_return_target(t, frame, hl_val, pos)
       emit_result("AUTO", string.format("id=%s f=%d attacked -> retreat to refinery and try new harvest", tostring(cid), frame))
       order_retreat(frame, cmin, t, ref_info)
     else
+      remember_return_target(t, frame, hl_val, pos)
       -- refresh intent to find new harvest after recent attack without spamming retreat
       t.pending_harvest = true
       if t.pending_harvest_since == 0 or (frame - t.pending_harvest_since) > HARVEST_RETRY_EVERY then
@@ -466,6 +533,9 @@ local function handle_cmin(frame, player, cmin)
   if t.pending_harvest then
     maybe_order_new_harvest(frame, cmin, t, pos, ref_info, hl_str, hl_val, #enemies, targeters)
   end
+
+  -- every tick while displaced: ask if old mining place is safe, return when it is
+  check_return_to_old_place(frame, player, cmin, t, targeters)
 
   t.last_pos = pos
   t.last_hp = hp
@@ -489,8 +559,8 @@ function M.Update(frame)
     if not state.initialized then
       state.initialized = true
       emit_start("INIT", "auto f=" .. tostring(frame) .. " (no hotkeys): monitor+auto-react")
-      emit_evidence("INIT scan=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS) .. " react: ChronoWarpTo/MoveTo refinery then HarvestAt new spot")
-      emit_result("INIT", "OK auto mode: on attack retreat to refinery and try different mine (no user command)")
+      emit_evidence("INIT scan=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS) .. " react: retreat to refinery, mine elsewhere, then return to old place when safe")
+      emit_result("INIT", "OK auto mode: on attack retreat, try different mine, ask every tick if old place safe and return")
     end
 
     if state.last_scan_frame >= 0 and frame < state.last_scan_frame then
@@ -499,11 +569,6 @@ function M.Update(frame)
       emit_evidence("STATE reset (frame rollback/load) f=" .. tostring(frame))
     end
 
-    if state.last_scan_frame >= 0 and (frame - state.last_scan_frame) < SCAN_EVERY then
-      return
-    end
-    state.last_scan_frame = frame
-
     local player = get_player()
     if not player then
       if (frame % (PULSE_EVERY * 5)) == 0 then
@@ -511,6 +576,42 @@ function M.Update(frame)
       end
       return
     end
+
+    -- every tick: for displaced miners waiting to return, check if old place is safe now
+    for id, t in pairs(state.cmins) do
+      if t.awaiting_safe_return and t.return_target then
+        local safe, info = is_place_safe(player, t.return_target, id)
+        if safe then
+          local obj = nil
+          if World and World.GetUnits then
+            local okU, units = pcall(World.GetUnits)
+            if okU and type(units) == "table" then
+              for _, u in ipairs(units) do
+                if get_id(u) == id then obj = u break end
+              end
+            end
+          end
+          if obj and is_alive_techno(obj) then
+            local _, cur_targeters = scan_enemies(player, obj, select(1, safe_pos(obj)), id)
+            if (cur_targeters or 0) == 0 then
+              local okH, retH = pcall(function() return obj:HarvestAt(t.return_target.x, t.return_target.y) end)
+              emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
+                tostring(id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
+              emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s HarvestAt(%d,%d) ok=%s ret=%s",
+                tostring(id), frame, tostring(info), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
+              t.awaiting_safe_return = false
+              t.return_target = nil
+              t.last_return_order_frame = frame
+            end
+          end
+        end
+      end
+    end
+
+    if state.last_scan_frame >= 0 and (frame - state.last_scan_frame) < SCAN_EVERY then
+      return
+    end
+    state.last_scan_frame = frame
 
     local cmins = collect_own_cmins(player)
     local seen = {}
