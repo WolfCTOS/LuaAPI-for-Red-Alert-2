@@ -225,14 +225,25 @@ local function scan_enemies(player, cmin, cpos, cid)
             is_enemy = false
           end
           if is_enemy then
+            local threat = true
+            local okName, hname = pcall(function() return owner:GetName() end)
+            if okName and type(hname) == "string" then
+              local hn = string.upper(hname)
+              if hn == "NEUTRAL" or hn == "SPECIAL" or hn == "CIVILIAN" then
+                threat = false
+              end
+            end
             local tn = get_type_name(u) or "?"
             local targets_cmin = false
             local okT, tgt = pcall(function() return u:GetTarget() end)
             if okT and tgt and get_id(tgt) == cid then
               targets_cmin = true
               targeters = targeters + 1
+              threat = true
             end
-            enemies[#enemies + 1] = tn .. "#" .. tostring(uid) .. (targets_cmin and "!" or "")
+            if threat then
+              enemies[#enemies + 1] = tn .. "#" .. tostring(uid) .. (targets_cmin and "!" or "")
+            end
           end
         end
       end
@@ -266,9 +277,19 @@ local function is_place_safe(player, pos, cid)
         if okAl then is_enemy = (allied == false) else is_enemy = true end
       end
       if is_enemy then
-        enemies = enemies + 1
-        if #names < MAX_ENEMIES_IN_LOG then
-          names[#names + 1] = (get_type_name(u) or "?") .. "#" .. tostring(uid)
+        local threat = true
+        local okName, hname = pcall(function() return owner:GetName() end)
+        if okName and type(hname) == "string" then
+          local hn = string.upper(hname)
+          if hn == "NEUTRAL" or hn == "SPECIAL" or hn == "CIVILIAN" then
+            threat = false
+          end
+        end
+        if threat then
+          enemies = enemies + 1
+          if #names < MAX_ENEMIES_IN_LOG then
+            names[#names + 1] = (get_type_name(u) or "?") .. "#" .. tostring(uid)
+          end
         end
       end
     end
