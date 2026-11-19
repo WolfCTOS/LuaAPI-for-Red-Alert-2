@@ -16,7 +16,7 @@ namespace HarvesterReturn {
 
 namespace {
 
-constexpr uintptr_t kMissionHarvestAddr = 0x73E5DC;
+constexpr uintptr_t kMissionHarvestAddr = 0x73E5E0;
 // sub esp,54; push ebx; push ebp; mov ebp,ecx; push esi; push edi
 static const uint8_t kMissionHarvestSig[8] = {
     0x83, 0xEC, 0x54, 0x53, 0x55, 0x8B, 0xE9, 0x56
