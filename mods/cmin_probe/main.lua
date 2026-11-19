@@ -22,6 +22,7 @@ local HARVEST_RETRY_EVERY = 180  -- frames between alternate harvest attempts wh
 local SAFE_RADIUS = 12           -- cells: old mining place considered safe if no enemies within this radius
 local STUCK_FRAMES = 300         -- frames without movement toward old place while targeted there -> try unstick
 local STUCK_DIST = 6             -- cells: consider "far from old place" for stuck detection
+local WORK_RADIUS = 12           -- cells: within this distance of old place, allow normal harvesting (don't fight hl drift)
 local ENFORCE_RETRY_EVERY = 60   -- frames: min gap between enforce/unstick attempts (avoid per-tick spam)
 local MAX_LINE_LEN = 200
 local MAX_ENEMIES_IN_LOG = 5
@@ -424,12 +425,13 @@ local function check_return_to_old_place(frame, player, cmin, t, targeters)
     local hl_val = select(1, harvest_loc_value(cmin))
     local cur_pos = select(1, safe_pos(cmin))
     local d_to_target = dist_cells(cur_pos, t.return_target)
+    local in_area = d_to_target and d_to_target <= WORK_RADIUS
     local drifted = (pos_key(hl_val) ~= pos_key(t.return_target))
     local stuck = (not drifted)
       and d_to_target and d_to_target > STUCK_DIST
       and (frame - (t.last_progress_frame or frame)) >= STUCK_FRAMES
     local retry_due = (frame - (t.last_return_order_frame or -100000)) >= ENFORCE_RETRY_EVERY
-    if (drifted or stuck) and retry_due then
+    if not in_area and (drifted or stuck) and retry_due then
       pcall(function() if cmin.Stop then cmin:Stop() end end)
       local okH, retH, method = harvest_to(cmin, t.return_target.x, t.return_target.y)
       local tag = drifted and "enforce" or "unstick"
@@ -677,12 +679,13 @@ function M.Update(frame)
                 local hl_val = select(1, harvest_loc_value(obj))
                 local cur_pos = select(1, safe_pos(obj))
                 local d_to_target = dist_cells(cur_pos, t.return_target)
+                local in_area = d_to_target and d_to_target <= WORK_RADIUS
                 local drifted = (pos_key(hl_val) ~= pos_key(t.return_target))
                 local stuck = (not drifted)
                   and d_to_target and d_to_target > STUCK_DIST
                   and (frame - (t.last_progress_frame or frame)) >= STUCK_FRAMES
                 local retry_due = (frame - (t.last_return_order_frame or -100000)) >= ENFORCE_RETRY_EVERY
-                if (drifted or stuck) and retry_due then
+                if not in_area and (drifted or stuck) and retry_due then
                   pcall(function() if obj.Stop then obj:Stop() end end)
                   local okH, retH, method = harvest_to(obj, t.return_target.x, t.return_target.y)
                   local tag = drifted and "enforce" or "unstick"
