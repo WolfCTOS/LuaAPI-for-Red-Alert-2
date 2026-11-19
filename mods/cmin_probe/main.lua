@@ -539,6 +539,25 @@ local function handle_cmin(frame, player, cmin)
   -- every tick while displaced: ask if old mining place is safe, return when it is
   check_return_to_old_place(frame, player, cmin, t, targeters)
 
+  -- while waiting for old place to become safe, keep mining elsewhere if idle
+  if t.awaiting_safe_return and not t.pending_harvest and targeters == 0 then
+    local idle = (mission == "Guard" or mission == "Stop" or mission == "Sleep" or mission == "Sticky" or mission == "Ambush" or type(hl_val) ~= "table")
+    if idle and (frame - t.last_harvest_order_frame) >= HARVEST_RETRY_EVERY then
+      local safe_old, _ = is_place_safe(player, t.return_target, cid)
+      if not safe_old then
+        local target = pick_new_harvest_target(t, pos, ref_info, hl_val)
+        if target then
+          local okH, retH = pcall(function() return cmin:HarvestAt(target.x, target.y) end)
+          local hl_after = harvest_loc_str(cmin)
+          emit_evidence(string.format("REACT id=%s f=%d keep-busy HarvestAt(%d,%d) ok=%s ret=%s hl_before=%s hl_after=%s",
+            tostring(cid), frame, target.x, target.y, tostring(okH), tostring(retH), tostring(hl_str), tostring(hl_after)))
+          t.last_harvest_target = target
+          t.last_harvest_order_frame = frame
+        end
+      end
+    end
+  end
+
   t.last_pos = pos
   t.last_hp = hp
   t.last_hl = hl_str
