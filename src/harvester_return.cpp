@@ -131,7 +131,7 @@ int __fastcall Hooked_MissionHarvest(UnitClass* pThis, void* edx) {
     }
 
     if (id != 0) {
-        // Re-lookup in case state changed; re-assert archive target after engine logic.
+        // Re-lookup in case state changed; re-assert target/destination after engine logic.
         ft = LookupActive(id, frame);
         if (ft && IsValidHarvesterSafe(pThis)) {
             __try {
@@ -139,6 +139,7 @@ int __fastcall Hooked_MissionHarvest(UnitClass* pThis, void* edx) {
                 CellClass* pCell = MapClass::Instance.TryGetCellAt(cell);
                 if (pCell) {
                     pThis->SetArchiveTarget(pCell);
+                    pThis->Destination = pCell;
                 }
             } __except (EXCEPTION_EXECUTE_HANDLER) { }
         }
