@@ -4,8 +4,14 @@ CMIN Probe (cmin_probe) — auto mode, how to use
 This mod is a small Lua-only probe/controller for the Chrono Miner (CMIN) on LuaAPI 0.3.0.
 It does NOT use hotkeys and you do NOT need to give it commands. It watches your own CMIN(s)
 and, when a CMIN is attacked, it automatically tries to send it back toward your own refinery
-and then try harvesting in a different place. It also writes [cmin_probe] lines to LuaAPI.log
-so you can see what happened.
+and then return it to its old mining place when safe. It also writes [cmin_probe] lines to
+LuaAPI.log so you can see what happened.
+
+New DLL function used (no key to press): with an updated LuaAPI DLL, the mod calls
+unit:ForceHarvestAt(x, y) (falls back to HarvestAt if unavailable). ForceHarvestAt sets the
+harvester's remembered ore field (ArchiveTarget) together with destination and Harvest mission,
+to better force return to the specific old mining place. Behavior is best-effort and depends
+on game/harvester logic (and whether ore exists at that place).
 
 In the game window it shows only START and RESULT messages. Detailed EVIDENCE (including
 automatic REACT actions) is written only to the log (print).
@@ -23,8 +29,9 @@ What the mod does automatically (no user commands)
   - Return and stay while safe: every tick the mod checks if the old mining place is safe (no
     threatening enemies near it from AI/player houses; neutral/civilian houses are ignored). As
     soon as it is safe (and the CMIN is not being targeted and not unloading), it orders the CMIN
-    to return to that old place (HarvestAt). While the old place stays safe, the mod keeps it
-    there and reissues HarvestAt if it drifts or targets elsewhere (without interrupting unload).
+    to return to that old place (ForceHarvestAt/HarvestAt). While the old place stays safe, the
+    mod keeps trying to return/stay there and reissues the order if it drifts or targets elsewhere
+    (without interrupting unload), with a retry cooldown.
 - Important: the API has no ore map and no direct "dock/unload" command. "Safe" is a
   best-effort check (nearby threatening enemies), not a guarantee about all threats. Behavior
   can still be affected by the game/harvester logic and by custom rulesmd.ini/artmd.ini.
@@ -75,8 +82,9 @@ The probe logs, when things change or periodically:
   nearest own refinery and distance (ref, d_ref), nearby enemies and targeters (en, tgt).
 - Events: hp_down/hp_up, targeted/not_targeted, enemies_near/enemies_clear,
   harvest location changes (hl), movement (moved), pulse.
-- Automatic reactions: AUTO/REACT lines showing retreat (ChronoWarpTo/MoveTo) and
-  HarvestAt attempts to a new location, with results.
+- Automatic reactions: AUTO/REACT and RETURN lines showing retreat (ChronoWarpTo/MoveTo) and
+  harvest attempts (ForceHarvestAt/HarvestAt) with results, including hl/pos/d/mis and whether
+  the action was enforce/unstick.
 
 5) Which log lines to send
 --------------------------
@@ -87,5 +95,6 @@ Send LuaAPI.log (from the game folder) or copy lines starting with:
 
 Also mention: map, country, that you had an Allied Ore Refinery and a CMIN, where you
 sent the CMIN to mine (enemy territory / near Soviet miner), whether it was attacked,
-and what you observed (retreated or not, tried/ found another spot or not). If you used
-custom rulesmd.ini/artmd.ini, mention that too.
+and what you observed (retreated or not, returned to old place or not, kept mining there or
+not). Please include whether there is ore at the old place and if a manual harvest order to
+that place works. If you used custom rulesmd.ini/artmd.ini, mention that too.

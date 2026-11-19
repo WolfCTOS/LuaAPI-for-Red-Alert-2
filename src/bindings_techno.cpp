@@ -808,6 +808,48 @@ int Techno_HarvestAt(lua_State* L) {
     return 1;
 }
 
+// obj:ForceHarvestAt(cellX, cellY) -> bool
+// Like HarvestAt, but also sets ArchiveTarget (harvester's remembered ore field)
+// to improve return-to-field behavior when the engine would otherwise retarget.
+// Best-effort; engine harvest logic may still override in some states.
+int Techno_ForceHarvestAt(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    FootClass* pFoot = AsFoot(pTechno);
+    if (!pFoot) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    int cellX = static_cast<int>(luaL_checkinteger(L, 2));
+    int cellY = static_cast<int>(luaL_checkinteger(L, 3));
+    CellStruct cell{ static_cast<short>(cellX), static_cast<short>(cellY) };
+
+    CellClass* pCell = MapClass::Instance.TryGetCellAt(cell);
+    if (!pCell) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    bool ok = false;
+    __try {
+        pTechno->SetArchiveTarget(pCell);
+        pFoot->Destination = pCell;
+        pFoot->QueueMission(Mission::Harvest, true);
+        ok = true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        ok = false;
+    }
+
+    LUA_LOG_INFO("[Nav] {} force-harvest at ({},{})", pTechno->GetType()->get_ID(), cellX, cellY);
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+}
+
 // obj:Hunt() - enter aggressive auto-target mode.
 int Techno_Hunt(lua_State* L) {
     auto* pTechno = CheckTechno(L, 1);
@@ -1548,6 +1590,7 @@ const luaL_Reg kTechnoMethods[] = {
     { "ChronoWarpTo",  Techno_ChronoWarpTo  },
     { "GetHarvestLocation", Techno_GetHarvestLocation },
     { "HarvestAt",     Techno_HarvestAt     },
+    { "ForceHarvestAt", Techno_ForceHarvestAt },
     { "Hunt",          Techno_Hunt          },
     { "Attack",        Techno_Attack        },
     { "Stop",          Techno_Stop          },
