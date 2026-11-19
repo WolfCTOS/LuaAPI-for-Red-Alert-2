@@ -1,0 +1,66 @@
+CMIN Probe (cmin_probe) — how to use
+====================================
+
+This mod is a small Lua-only probe for the Chrono Miner (CMIN) on LuaAPI 0.3.0.
+It does not change the game files or DLL. It only writes [cmin_probe] lines to the log
+when you press a key.
+
+1) Enable the mod in a COPY of your game
+----------------------------------------
+- Use a separate copy of Yuri's Revenge with LuaAPI 0.3.0 installed.
+- Copy the folder "mods/cmin_probe" into the game's "mods" folder (next to LuaAPI.dll).
+- Open the file "mods/active_mods.txt" in that game copy.
+- Put this line on its own line (and remove or comment out other mods if you want a clean test):
+    cmin_probe
+- Save the file. Start the game normally with LuaAPI (the same way you usually start it).
+
+Note: if you also enable the "radiation" mod, F9 may be used by that mod too. For this
+probe, keep only "cmin_probe" active.
+
+2) Which side/map and how to get a Chrono Miner (CMIN)
+------------------------------------------------------
+Based on rulesmd.ini in the installed game (D:\Games\Red Alert 2 LuaAPI\rulesmd.ini):
+- [CMIN] Name=Chrono Miner, Owner/RequiredHouses=Americans,Alliance, Harvester=yes.
+  It docks at NAREFN or GAREFN and needs GAWEAP and PROC.
+- [GAREFN] Allied Ore Refinery gives FreeUnit=CMIN (a free Chrono Miner when built).
+- [GAWEAP] Allied War Factory is needed by CMIN's prerequisite.
+
+Simple way to get a CMIN in a Skirmish:
+- Start a Skirmish game on any standard map.
+- Play as the country "Americans" (USA), Allied side. (CMIN is allowed for Americans/Alliance.)
+- Build a Power Plant, then an Ore Refinery (Allied Ore Refinery). Building the Ore Refinery
+  gives you one free Chrono Miner (CMIN).
+  (Building a War Factory is part of the normal Allied base; the free miner comes from the refinery.)
+
+Wait until your Chrono Miner exists and you can see it on the map.
+
+3) What to press and in what order
+----------------------------------
+The probe uses the F9 key (VK 0x78). Press F9 during the match:
+- Press F9 once (Action 1): the mod finds your CMIN (the selected one, or the first found)
+  and the nearest owned refinery (GAREFN/NAREFN/YAREFN). It orders MoveTo to a cell near that
+  refinery. The log shows the frame, position before, and positions after 120 and 300 frames,
+  and a chrono-jump heuristic (did the miner move more than ~8 cells in a short window?).
+- Press F9 a second time (Action 2): it orders HarvestAt to a cell 16 cells away from the
+  miner's current position. The log shows GetHarvestLocation() and positions before/after.
+- Press F9 a third time (Action 3): danger probe ON. Every 15 frames it logs (one line):
+  enemies within 10 cells of the CMIN, which of them target the CMIN, and the CMIN health.
+- Press F9 a fourth time: turns danger probe OFF (and the cycle continues with Action 1 on the next press).
+
+Tips:
+- You can select your Chrono Miner before pressing F9; otherwise the mod uses the first owned CMIN it finds.
+- Make sure you have at least one Ore Refinery you own for Action 1.
+- If F9 does nothing in your setup, the key may be unavailable/conflicting there; you can change
+  VK_F9 at the top of mods/cmin_probe/main.lua (for example F8=0x77 or F10=0x79) and reload.
+
+4) Which log lines to send
+--------------------------
+Send the game's LuaAPI log file (LuaAPI.log from the game folder) or copy the lines that start with:
+  [cmin_probe] START
+  [cmin_probe] EVIDENCE
+  [cmin_probe] RESULT
+
+Please include all lines from pressing F9 (the action you tested) until the action finishes
+(for Actions 1-2 this includes the observations at +120 and +300 frames; for Action 3 include
+several 15-frame scan lines). Also mention: which country you played, which map, and that you
+built an Ore Refinery / had a CMIN.
