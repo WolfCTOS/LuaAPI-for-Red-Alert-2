@@ -2,8 +2,8 @@
   "id": "cmin_probe",
   "name": "CMIN Probe",
   "version": "0.1.0",
-  "author": "OpenCode",
-  "description": "Lua-only CMIN behavior probe for LuaAPI 0.3.0 (F9 actions: move near refinery, HarvestAt, danger scan). Logs START/EVIDENCE/RESULT with [cmin_probe] prefix.",
+  "author": "LuaAPI contributors",
+  "description": "Lua-only CMIN behavior probe for LuaAPI 0.3.0 (separate keys A1/A2/A3). Logs START/EVIDENCE/RESULT with [cmin_probe] prefix.",
   "dependencies": [],
   "conflicts": []
 }
