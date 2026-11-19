@@ -362,12 +362,20 @@ local function remember_return_target(t, frame, hl_val, pos)
   return false
 end
 
+local function is_unloading_mission(mission)
+  return mission == "Enter" or mission == "Unload"
+end
+
 local function check_return_to_old_place(frame, player, cmin, t, targeters)
   if not t.awaiting_safe_return or not t.return_target then return end
   if targeters > 0 then return end
   if t.pending_harvest then return end
   local safe, info = is_place_safe(player, t.return_target, t.id)
   if safe then
+    local mission = get_mission(cmin)
+    if is_unloading_mission(mission) then
+      return
+    end
     local okH, retH = pcall(function() return cmin:HarvestAt(t.return_target.x, t.return_target.y) end)
     emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
       tostring(t.id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
@@ -542,7 +550,7 @@ local function handle_cmin(frame, player, cmin)
   -- while waiting for old place to become safe, keep mining elsewhere if idle
   if t.awaiting_safe_return and not t.pending_harvest and targeters == 0 then
     local idle = (mission == "Guard" or mission == "Stop" or mission == "Sleep" or mission == "Sticky" or mission == "Ambush" or type(hl_val) ~= "table")
-    if idle and (frame - t.last_harvest_order_frame) >= HARVEST_RETRY_EVERY then
+    if idle and not is_unloading_mission(mission) and (frame - t.last_harvest_order_frame) >= HARVEST_RETRY_EVERY then
       local safe_old, _ = is_place_safe(player, t.return_target, cid)
       if not safe_old then
         local target = pick_new_harvest_target(t, pos, ref_info, hl_val)
@@ -615,16 +623,19 @@ function M.Update(frame)
           if obj and is_alive_techno(obj) then
             local _, cur_targeters = scan_enemies(player, obj, select(1, safe_pos(obj)), id)
             if (cur_targeters or 0) == 0 then
-              local okH, retH = pcall(function() return obj:HarvestAt(t.return_target.x, t.return_target.y) end)
-              emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
-                tostring(id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
-              emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s HarvestAt(%d,%d) ok=%s ret=%s",
-                tostring(id), frame, tostring(info), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
-              t.awaiting_safe_return = false
-              t.return_target = nil
-              t.last_return_order_frame = frame
-              t.pending_harvest = false
-              t.pending_harvest_since = 0
+              local mission = get_mission(obj)
+              if not is_unloading_mission(mission) then
+                local okH, retH = pcall(function() return obj:HarvestAt(t.return_target.x, t.return_target.y) end)
+                emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> return HarvestAt ok=%s ret=%s",
+                  tostring(id), frame, fmt_pos(t.return_target), tostring(okH), tostring(retH)))
+                emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s HarvestAt(%d,%d) ok=%s ret=%s",
+                  tostring(id), frame, tostring(info), t.return_target.x, t.return_target.y, tostring(okH), tostring(retH)))
+                t.awaiting_safe_return = false
+                t.return_target = nil
+                t.last_return_order_frame = frame
+                t.pending_harvest = false
+                t.pending_harvest_since = 0
+              end
             end
           end
         end
