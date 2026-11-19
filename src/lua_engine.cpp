@@ -10,6 +10,7 @@
 #include "hook_profiler.h"
 #include "weapon_override.h"
 #include "barrel_pitch.h"
+#include "harvester_return.h"
 #include "veterancy_bar.h"
 #include "veterancy_xp.h"
 #include "cell_labels.h"
@@ -1155,6 +1156,10 @@ void InstallGameHook() {
     // RUNTIME DIAGNOSTIC PROBE (read-only): Gap create/destroy entry hooks plus
     // a polling cell inspector. Creates no hooks unless LUAAPI_FOG_GAP_PROBE=1.
     LuaAPI::FogGapProbe::Install();
+
+    // Harvester forced-return enforcement (best-effort): keeps a harvester on a
+    // commanded ore field when the engine retargets Mission_Harvest.
+    LuaAPI::HarvesterReturn::Install();
 }
 
 // True only while an actual match is running. Prevents OnTick, HUD messages
@@ -1182,6 +1187,9 @@ void OnGameFrame() {
         return;
 
     LuaAPI::ProcessDisabledObjects(
+        Unsorted::CurrentFrame);
+
+    LuaAPI::HarvesterReturn::EnforceFrame(
         Unsorted::CurrentFrame);
 
     // M16 Gate 1: one-shot diagnostic HVA frame-count scan (first logic frame,
@@ -1463,6 +1471,9 @@ void ResetSession() {
 
     // Drop cell labels: their keys are CellClass* from the previous map.
     LuaAPI::CellLabels::ClearAll();
+
+    // Clear forced harvester return targets (per-session).
+    LuaAPI::HarvesterReturn::ClearAll();
 
     // TEMPORARY diagnostic PoC: a new match starts with vanilla frames and no
     // captured cell, so nothing carries over from the previous session.

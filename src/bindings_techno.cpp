@@ -3,6 +3,7 @@
 #include <LuaAPI/crash_reporter.hpp>
 #include <LuaAPI/logger.hpp>
 #include "barrel_pitch.h"
+#include "harvester_return.h"
 
 extern "C" {
 #include <lua.h>
@@ -810,8 +811,8 @@ int Techno_HarvestAt(lua_State* L) {
 
 // obj:ForceHarvestAt(cellX, cellY) -> bool
 // Like HarvestAt, but also sets ArchiveTarget (harvester's remembered ore field)
-// to improve return-to-field behavior when the engine would otherwise retarget.
-// Best-effort; engine harvest logic may still override in some states.
+// and registers native forced-return enforcement (hook + per-frame) to resist
+// engine retargeting. Best-effort.
 int Techno_ForceHarvestAt(lua_State* L) {
     auto* pTechno = CheckTechno(L, 1);
     if (!ValidateTechno(pTechno)) {
@@ -843,6 +844,12 @@ int Techno_ForceHarvestAt(lua_State* L) {
         ok = true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         ok = false;
+    }
+
+    if (ok) {
+        unsigned int frame = 0;
+        __try { frame = Unsorted::CurrentFrame; } __except (EXCEPTION_EXECUTE_HANDLER) { frame = 0; }
+        LuaAPI::HarvesterReturn::SetForce(pTechno->UniqueID, cellX, cellY, frame);
     }
 
     LUA_LOG_INFO("[Nav] {} force-harvest at ({},{})", pTechno->GetType()->get_ID(), cellX, cellY);
