@@ -323,6 +323,7 @@ local function ensure_tracker(id, frame, pos, hp, hl, ref_d, enemies_n, targeter
     last_move_log_pos = pos,
     last_progress_pos = pos,
     last_progress_frame = frame,
+    last_d_to_return = nil,
     under_attack = false,
     last_attack_frame = -100000,
     last_react_frame = -100000,
@@ -389,6 +390,8 @@ local function remember_return_target(t, frame, hl_val, pos)
   if target then
     t.return_target = target
     t.awaiting_safe_return = true
+    t.last_d_to_return = dist_cells(pos, target)
+    t.last_progress_frame = frame
     emit_evidence(string.format("RETURN id=%s f=%d remember old_place=%s (ask safety every tick)", tostring(t.id), frame, fmt_pos(target)))
     return true
   end
@@ -540,10 +543,28 @@ local function handle_cmin(frame, player, cmin)
     reasons[#reasons + 1] = string.format("moved:%.1f", moved)
     t.last_move_log_pos = pos
     t.last_progress_pos = pos
-    t.last_progress_frame = frame
+    if t.awaiting_safe_return and t.return_target then
+      local d_to = dist_cells(pos, t.return_target)
+      local prev_d = t.last_d_to_return
+      if d_to and ((not prev_d) or d_to <= (prev_d - MOVE_LOG_CELLS) or d_to <= STUCK_DIST) then
+        t.last_progress_frame = frame
+        t.last_d_to_return = d_to
+      elseif d_to and prev_d and d_to < prev_d then
+        t.last_d_to_return = d_to
+      elseif d_to and not prev_d then
+        t.last_d_to_return = d_to
+      end
+    else
+      t.last_progress_frame = frame
+    end
   elseif pos and not t.last_progress_pos then
     t.last_progress_pos = pos
     t.last_progress_frame = frame
+    if t.awaiting_safe_return and t.return_target then
+      t.last_d_to_return = dist_cells(pos, t.return_target)
+    end
+  elseif pos and t.awaiting_safe_return and t.return_target and not t.last_d_to_return then
+    t.last_d_to_return = dist_cells(pos, t.return_target)
   end
 
   local pulse = (frame - t.last_pulse) >= PULSE_EVERY
