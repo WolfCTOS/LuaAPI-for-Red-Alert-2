@@ -1,10 +1,10 @@
-# Changelog — LuaAPI 0.3.0-rc1
+# Changelog — LuaAPI 0.3.0
 
 Baseline: `0.2.0` = `1c8cb04` (the commit that set the version strings to `0.2.0`).
 Scope: `git diff 1c8cb04..HEAD`. Public API names were taken from the function tables in
 `src/bindings_*.cpp` — `kHouseMethods`, `kTechnoMethods`,
 `kProductionFunctions` — and from the `lua_setfield(L, -2, "Name")`
-registrations, comparing `1c8cb04` with the release candidate. Only entries
+registrations, comparing `1c8cb04` with this release. Only entries
 with a basis in that diff are listed.
 
 ## Added
@@ -13,10 +13,12 @@ with a basis in that diff are listed.
   `Engine.SetVeterancyBarMode(mode)`, `Engine.GetVeterancyBarMode()` —
   commit `55dde75` (implementation), `f96c857` (registration). Draw-only,
   client-local per-unit progress bar; four modes of visibility.
-  **Registered, not verified in game.**
+  Smoke 14:43: вызовы и возвращаемые значения проверены программно (241–278),
+  визуально не проверено.
 - `Engine.SetVeterancyXpPopups(enabled)`, `Engine.GetVeterancyXpPopups()` —
   commit `55dde75`, `f96c857`. `+N XP` labels above own units.
-  **Registered, not verified in game.**
+  Smoke 14:43: вызовы и возвращаемые значения проверены программно (287–295),
+  визуально не проверено.
 - `Engine.SetParticipationXp(enabled)`, `Engine.GetParticipationXp()` —
   commit `55dde75`, `f96c857`. Damage-share XP for every attacker except the
   last hitter. **Registered, not verified in game.**
@@ -24,15 +26,23 @@ with a basis in that diff are listed.
   `Engine.ClearCellLabel(x, y)`, `Engine.ClearCellLabels()`,
   `Engine.GetCellLabelCount()` — commit `55dde75`, `f96c857`. Draw-only text
   labels anchored to map cells (e.g. a crate countdown).
-  **Registered, not verified in game.**
+  Smoke 14:43: программно подтверждено на валидных клетках (312–325),
+  отрисовка не проверена.
 - `World.GetCrates()`, `World.RemoveCrate(x, y)` — commit `3c5ac3d`. Crates are
   `CellClass` overlays; the removal call refuses non-crate overlays.
   **Registered, not verified in game.**
 - `unit:GetPassengerCount()`, `unit:GetPassengers()`,
-  `unit:HealPassengers(amount)`, `unit:ChronoWarpTo(x, y)` — commit `3c5ac3d`.
-  **Registered, not verified in game.**
+  `unit:HealPassengers(amount)` — commit `3c5ac3d`.
+  Smoke 14:43: вызываются без ошибок на пустом транспорте (199–216), сценарии с
+  пассажирами не проверены.
+- `unit:ChronoWarpTo(x, y)` — commit `3c5ac3d`.
+  Smoke 14:43: вызов возвращает true, не вызывает сбоев, невалидные координаты
+  отклоняет (false) (190–192, 225–228). Фактическое перемещение не
+  подтверждено: на тесте с не-хроно-юнитом позиция не изменилась (186–187,
+  225–226, 229–230). Не проверено на хроно-юнитах.
 - `house:SpawnInfantry(typeId, count, x, y)` — commit `a65015e`.
-  **Registered, not verified in game.**
+  Smoke 14:43: подтверждено в игре, T01 PASS (180–181; вызовы/свидетельства
+  161–179).
 - `World.GetTechnoType(id)`, `World.GetCell(x, y)` — commit `0c11f1c`.
   Read-only snapshots; `nil` on invalid input. **Registered, not verified in game.**
 - `house:GetSupers()`, `house:GetOwnedCount(typeId)`,
@@ -45,6 +55,7 @@ with a basis in that diff are listed.
   `AnimStage`, `Passengers`, `OccupationFlags`, `RadLevel`, `Name`, `Cost`,
   `Speed`, `Sight`, `Strength`, `x`, `y` and casing variants. These are data
   fields, not new registrations; the full field list is in [API.md](API.md).
+  **Registered, not verified in game.**
 
 ## Changed
 
@@ -102,18 +113,14 @@ with a basis in that diff are listed.
 
 ## Verification status
 
-No fresh in-game verification was performed for this release candidate; the
-human smoke check is still pending. Evidence grades below are honest, not
-runtime-verified claims.
+Smoke run 14:43 (2026-11-19, `D:\Games\RA2-Smoke-0.3.0\LuaAPI.log`, 14:43:04–14:43:39), `LuaAPI.dll` SHA-256 `B0D0B31C98983225F85F4379671E6403D8D4FE574AA60A7E50D48F5048D0FC3A`, active mod `LuaAPI_030_Test` only, `[SUMMARY] PASS=1 FAIL=0 INCONCLUSIVE=7 RUNNING=0 NOT_TESTED=0` (330–331). No crashes or Lua errors observed in the log.
 
-- `unit:GetPassengerCount()`, `unit:GetPassengers()`, `unit:HealPassengers(amount)`
-  (tests T02–T04) — **not verified in game**: the passenger scenario is not
-  created by the harness and is expected to stay INCONCLUSIVE in a normal match.
-- T05 and T06 — **not implemented** in the harness. Since commit `35295e9`
-  they report `NOT_IMPLEMENTED` in the log without a Lua error.
-- `unit:ChronoWarpTo(x, y)` (test T07) — **not verified in game** if not
-  completed; expected INCONCLUSIVE in a normal match without a chrono-capable
-  unit.
-- `house:SpawnInfantry(...)` (T01) and T08–T10 — no fresh in-game evidence in
-  this release; see the human smoke report when available.
-- Every function listed under **Added** is **registered, not verified in game**.
+- `house:SpawnInfantry(...)` (T01): подтверждено в игре, T01 PASS (180–181; 161–179).
+- `Engine.SetCellLabel/ClearCellLabel/ClearCellLabels/GetCellLabelCount` (T10): программно подтверждено на валидных клетках (312–325), отрисовка не проверена.
+- `Engine.SetVeterancyBar/GetVeterancyBar/SetVeterancyBarMode/GetVeterancyBarMode` (T08) и `Engine.SetVeterancyXpPopups/GetVeterancyXpPopups` (T09): вызовы и возвращаемые значения проверены программно (241–278, 287–295), визуально не проверено.
+- `unit:ChronoWarpTo(x, y)` (T07): вызов возвращает true, не вызывает сбоев, невалидные координаты отклоняет (false) (190–192, 225–228). Фактическое перемещение не подтверждено: на тесте с не-хроно-юнитом позиция не изменилась (186–187, 225–226, 229–230). Не проверено на хроно-юнитах.
+- `unit:GetPassengerCount()`, `unit:GetPassengers()`, `unit:HealPassengers(amount)` (T02–T04): вызываются без ошибок на пустом транспорте (199–216), сценарии с пассажирами не проверены.
+- `Engine.SetParticipationXp/GetParticipationXp`, `World.GetCrates/RemoveCrate`, `World.GetTechnoType/GetCell`, `house:GetSupers/GetOwnedCount/GetActiveCount/GetProducedCount`, новые поля снимков: **registered, not verified in game** (без изменений).
+- T05 и T06 — **не реализованы** в harness (219–224, 348–351; с `35295e9` сообщают `NOT_IMPLEMENTED` без Lua-ошибки).
+
+Функции, не упомянутые выше как проверенные в этой smoke-проверке, остаются **registered, not verified in game**. Visual/manual checks are still required where noted.
