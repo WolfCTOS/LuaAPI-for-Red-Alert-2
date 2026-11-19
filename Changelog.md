@@ -13,12 +13,10 @@ with a basis in that diff are listed.
   `Engine.SetVeterancyBarMode(mode)`, `Engine.GetVeterancyBarMode()` —
   commit `55dde75` (implementation), `f96c857` (registration). Draw-only,
   client-local per-unit progress bar; four modes of visibility.
-  Smoke 14:43: вызовы и возвращаемые значения проверены программно (241–278),
-  визуально не проверено.
+  Smoke run 2026-11-19: call results and return values checked programmatically, visual behavior not verified.
 - `Engine.SetVeterancyXpPopups(enabled)`, `Engine.GetVeterancyXpPopups()` —
   commit `55dde75`, `f96c857`. `+N XP` labels above own units.
-  Smoke 14:43: вызовы и возвращаемые значения проверены программно (287–295),
-  визуально не проверено.
+  Smoke run 2026-11-19: call results and return values checked programmatically, visual behavior not verified.
 - `Engine.SetParticipationXp(enabled)`, `Engine.GetParticipationXp()` —
   commit `55dde75`, `f96c857`. Damage-share XP for every attacker except the
   last hitter. **Registered, not verified in game.**
@@ -26,23 +24,17 @@ with a basis in that diff are listed.
   `Engine.ClearCellLabel(x, y)`, `Engine.ClearCellLabels()`,
   `Engine.GetCellLabelCount()` — commit `55dde75`, `f96c857`. Draw-only text
   labels anchored to map cells (e.g. a crate countdown).
-  Smoke 14:43: программно подтверждено на валидных клетках (312–325),
-  отрисовка не проверена.
+  Smoke run 2026-11-19: behavior checked programmatically on valid cells, rendering not verified.
 - `World.GetCrates()`, `World.RemoveCrate(x, y)` — commit `3c5ac3d`. Crates are
   `CellClass` overlays; the removal call refuses non-crate overlays.
   **Registered, not verified in game.**
 - `unit:GetPassengerCount()`, `unit:GetPassengers()`,
   `unit:HealPassengers(amount)` — commit `3c5ac3d`.
-  Smoke 14:43: вызываются без ошибок на пустом транспорте (199–216), сценарии с
-  пассажирами не проверены.
+  Smoke run 2026-11-19: callable without errors on an empty transport; scenarios with passengers not verified.
 - `unit:ChronoWarpTo(x, y)` — commit `3c5ac3d`.
-  Smoke 14:43: вызов возвращает true, не вызывает сбоев, невалидные координаты
-  отклоняет (false) (190–192, 225–228). Фактическое перемещение не
-  подтверждено: на тесте с не-хроно-юнитом позиция не изменилась (186–187,
-  225–226, 229–230). Не проверено на хроно-юнитах.
+  Smoke run 2026-11-19: the call returns true, does not crash, and rejects invalid coordinates (false). Actual movement not confirmed: in a test with a non-chrono unit the position did not change. Not verified on chrono-capable units.
 - `house:SpawnInfantry(typeId, count, x, y)` — commit `a65015e`.
-  Smoke 14:43: подтверждено в игре, T01 PASS (180–181; вызовы/свидетельства
-  161–179).
+  Smoke run 2026-11-19: confirmed in game, T01 PASS.
 - `World.GetTechnoType(id)`, `World.GetCell(x, y)` — commit `0c11f1c`.
   Read-only snapshots; `nil` on invalid input. **Registered, not verified in game.**
 - `house:GetSupers()`, `house:GetOwnedCount(typeId)`,
@@ -113,14 +105,14 @@ with a basis in that diff are listed.
 
 ## Verification status
 
-Smoke run 14:43 (2026-11-19, `D:\Games\RA2-Smoke-0.3.0\LuaAPI.log`, 14:43:04–14:43:39), `LuaAPI.dll` SHA-256 `B0D0B31C98983225F85F4379671E6403D8D4FE574AA60A7E50D48F5048D0FC3A`, active mod `LuaAPI_030_Test` only, `[SUMMARY] PASS=1 FAIL=0 INCONCLUSIVE=7 RUNNING=0 NOT_TESTED=0` (330–331). No crashes or Lua errors observed in the log.
+Smoke run 2026-11-19, `LuaAPI.dll` SHA-256 `B0D0B31C98983225F85F4379671E6403D8D4FE574AA60A7E50D48F5048D0FC3A`, active mod `LuaAPI_030_Test` only, `[SUMMARY] PASS=1 FAIL=0 INCONCLUSIVE=7 RUNNING=0 NOT_TESTED=0`. No crashes or Lua errors observed in the log.
 
-- `house:SpawnInfantry(...)` (T01): подтверждено в игре, T01 PASS (180–181; 161–179).
-- `Engine.SetCellLabel/ClearCellLabel/ClearCellLabels/GetCellLabelCount` (T10): программно подтверждено на валидных клетках (312–325), отрисовка не проверена.
-- `Engine.SetVeterancyBar/GetVeterancyBar/SetVeterancyBarMode/GetVeterancyBarMode` (T08) и `Engine.SetVeterancyXpPopups/GetVeterancyXpPopups` (T09): вызовы и возвращаемые значения проверены программно (241–278, 287–295), визуально не проверено.
-- `unit:ChronoWarpTo(x, y)` (T07): вызов возвращает true, не вызывает сбоев, невалидные координаты отклоняет (false) (190–192, 225–228). Фактическое перемещение не подтверждено: на тесте с не-хроно-юнитом позиция не изменилась (186–187, 225–226, 229–230). Не проверено на хроно-юнитах.
-- `unit:GetPassengerCount()`, `unit:GetPassengers()`, `unit:HealPassengers(amount)` (T02–T04): вызываются без ошибок на пустом транспорте (199–216), сценарии с пассажирами не проверены.
-- `Engine.SetParticipationXp/GetParticipationXp`, `World.GetCrates/RemoveCrate`, `World.GetTechnoType/GetCell`, `house:GetSupers/GetOwnedCount/GetActiveCount/GetProducedCount`, новые поля снимков: **registered, not verified in game** (без изменений).
-- T05 и T06 — **не реализованы** в harness (219–224, 348–351; с `35295e9` сообщают `NOT_IMPLEMENTED` без Lua-ошибки).
+- `house:SpawnInfantry(...)` (T01): confirmed in game, T01 PASS.
+- `Engine.SetCellLabel/ClearCellLabel/ClearCellLabels/GetCellLabelCount` (T10): behavior checked programmatically on valid cells, rendering not verified.
+- `Engine.SetVeterancyBar/GetVeterancyBar/SetVeterancyBarMode/GetVeterancyBarMode` (T08) and `Engine.SetVeterancyXpPopups/GetVeterancyXpPopups` (T09): call results and return values checked programmatically, visual behavior not verified.
+- `unit:ChronoWarpTo(x, y)` (T07): the call returns true, does not crash, and rejects invalid coordinates (false). Actual movement not confirmed: in a test with a non-chrono unit the position did not change. Not verified on chrono-capable units.
+- `unit:GetPassengerCount()`, `unit:GetPassengers()`, `unit:HealPassengers(amount)` (T02–T04): callable without errors on an empty transport; scenarios with passengers not verified.
+- `Engine.SetParticipationXp/GetParticipationXp`, `World.GetCrates/RemoveCrate`, `World.GetTechnoType/GetCell`, `house:GetSupers/GetOwnedCount/GetActiveCount/GetProducedCount`, new snapshot fields: **registered, not verified in game** (unchanged).
+- T05 and T06 — **not implemented** in the harness (since `35295e9` they report `NOT_IMPLEMENTED` without a Lua error).
 
-Функции, не упомянутые выше как проверенные в этой smoke-проверке, остаются **registered, not verified in game**. Visual/manual checks are still required where noted.
+Functions not listed above as checked in this smoke run remain **registered, not verified in game**. Visual/manual checks are still required where noted.
