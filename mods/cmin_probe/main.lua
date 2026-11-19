@@ -418,23 +418,9 @@ local function check_return_to_old_place(frame, player, cmin, t, targeters)
       and (frame - (t.last_progress_frame or frame)) >= STUCK_FRAMES
     local retry_due = (frame - (t.last_return_order_frame or -100000)) >= ENFORCE_RETRY_EVERY
     if (drifted or stuck) and retry_due then
-      local tag = drifted and "enforce" or "unstick"
-      local chrono_ok = false
-      -- if far from old place, try chrono-jump there first (CMIN) to avoid travel/harvest-animation issues
-      if drifted and d_to_target and d_to_target > 12 then
-        local okC, retC = pcall(function()
-          if cmin.ChronoWarpTo then return cmin:ChronoWarpTo(t.return_target.x, t.return_target.y) end
-          return nil
-        end)
-        if okC and retC == true then
-          chrono_ok = true
-          tag = "chrono+enforce"
-        end
-      end
-      if not chrono_ok and (stuck or (drifted and d_to_target and d_to_target <= 12)) then
-        pcall(function() if cmin.Stop then cmin:Stop() end end)
-      end
+      pcall(function() if cmin.Stop then cmin:Stop() end end)
       local okH, retH = pcall(function() return cmin:HarvestAt(t.return_target.x, t.return_target.y) end)
+      local tag = drifted and "enforce" or "unstick"
       emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> %s HarvestAt ok=%s ret=%s",
         tostring(t.id), frame, fmt_pos(t.return_target), tag, tostring(okH), tostring(retH)))
       emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s %s HarvestAt(%d,%d) ok=%s ret=%s hl=%s pos=%s d=%s",
@@ -667,23 +653,9 @@ function M.Update(frame)
                   and (frame - (t.last_progress_frame or frame)) >= STUCK_FRAMES
                 local retry_due = (frame - (t.last_return_order_frame or -100000)) >= ENFORCE_RETRY_EVERY
                 if (drifted or stuck) and retry_due then
-                  local tag = drifted and "enforce" or "unstick"
-                  local chrono_ok = false
-                  -- if far from old place, try chrono-jump there first (CMIN) to avoid travel/harvest-animation issues
-                  if drifted and d_to_target and d_to_target > 12 then
-                    local okC, retC = pcall(function()
-                      if obj.ChronoWarpTo then return obj:ChronoWarpTo(t.return_target.x, t.return_target.y) end
-                      return nil
-                    end)
-                    if okC and retC == true then
-                      chrono_ok = true
-                      tag = "chrono+enforce"
-                    end
-                  end
-                  if not chrono_ok and (stuck or (drifted and d_to_target and d_to_target <= 12)) then
-                    pcall(function() if obj.Stop then obj:Stop() end end)
-                  end
+                  pcall(function() if obj.Stop then obj:Stop() end end)
                   local okH, retH = pcall(function() return obj:HarvestAt(t.return_target.x, t.return_target.y) end)
+                  local tag = drifted and "enforce" or "unstick"
                   emit_result("RETURN", string.format("id=%s f=%d old_place=%s safe -> %s HarvestAt ok=%s ret=%s",
                     tostring(id), frame, fmt_pos(t.return_target), tag, tostring(okH), tostring(retH)))
                   emit_evidence(string.format("RETURN id=%s f=%d safe=true en=%s %s HarvestAt(%d,%d) ok=%s ret=%s hl=%s pos=%s d=%s",
