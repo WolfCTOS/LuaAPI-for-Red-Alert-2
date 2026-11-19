@@ -373,27 +373,37 @@ local function handle_cmin(frame, player, cmin)
   local enemies, targeters, scan_err = scan_enemies(player, cmin, pos, cid)
 
   local t = state.cmins[cid]
+  local fresh_track = false
   if not t then
     t = ensure_tracker(cid, frame, pos, hp, hl_str, ref_d, #enemies, targeters)
+    fresh_track = true
     emit_evidence(string.format("TRACK id=%s seen f=%d pos=%s hp=%s hl=%s ref=%s d_ref=%s mis=%s en=%d tgt=%d",
       tostring(cid), frame, fmt_pos(pos), tostring(hp), tostring(hl_str),
       tostring(ref_tn), ref_d and string.format("%.1f", ref_d) or "?", tostring(mission), #enemies, targeters))
-    return
   end
 
   local reasons = {}
   local attacked = false
-  if hp ~= nil and t.last_hp ~= nil and hp < t.last_hp then
-    reasons[#reasons + 1] = "hp_down:" .. tostring(t.last_hp) .. "->" .. tostring(hp)
-    attacked = true
-  elseif hp ~= nil and t.last_hp ~= nil and hp > t.last_hp then
-    reasons[#reasons + 1] = "hp_up:" .. tostring(t.last_hp) .. "->" .. tostring(hp)
-  end
-  if targeters > 0 and (t.last_targeters or 0) == 0 then
-    reasons[#reasons + 1] = "targeted"
-    attacked = true
-  elseif targeters == 0 and (t.last_targeters or 0) > 0 then
-    reasons[#reasons + 1] = "not_targeted"
+  if not fresh_track then
+    if hp ~= nil and t.last_hp ~= nil and hp < t.last_hp then
+      reasons[#reasons + 1] = "hp_down:" .. tostring(t.last_hp) .. "->" .. tostring(hp)
+      attacked = true
+    elseif hp ~= nil and t.last_hp ~= nil and hp > t.last_hp then
+      reasons[#reasons + 1] = "hp_up:" .. tostring(t.last_hp) .. "->" .. tostring(hp)
+    end
+    if targeters > 0 and (t.last_targeters or 0) == 0 then
+      reasons[#reasons + 1] = "targeted"
+      attacked = true
+    elseif targeters == 0 and (t.last_targeters or 0) > 0 then
+      reasons[#reasons + 1] = "not_targeted"
+    end
+  else
+    if targeters > 0 then
+      reasons[#reasons + 1] = "targeted_on_track"
+      attacked = true
+    elseif #enemies > 0 then
+      reasons[#reasons + 1] = "enemies_on_track"
+    end
   end
   if targeters > 0 then attacked = true end
 
@@ -481,6 +491,12 @@ function M.Update(frame)
       emit_start("INIT", "auto f=" .. tostring(frame) .. " (no hotkeys): monitor+auto-react")
       emit_evidence("INIT scan=" .. tostring(SCAN_EVERY) .. "f pulse=" .. tostring(PULSE_EVERY) .. "f radius=" .. tostring(ENEMY_RADIUS) .. " react: ChronoWarpTo/MoveTo refinery then HarvestAt new spot")
       emit_result("INIT", "OK auto mode: on attack retreat to refinery and try different mine (no user command)")
+    end
+
+    if state.last_scan_frame >= 0 and frame < state.last_scan_frame then
+      state.cmins = {}
+      state.last_scan_frame = -1
+      emit_evidence("STATE reset (frame rollback/load) f=" .. tostring(frame))
     end
 
     if state.last_scan_frame >= 0 and (frame - state.last_scan_frame) < SCAN_EVERY then
