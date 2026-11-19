@@ -27,6 +27,11 @@ static const uint8_t kMissionHarvestSig[8] = {
 // gaps but lets it expire when the mod stops commanding (e.g. under attack).
 constexpr unsigned int kForceTtlFrames = 300;
 
+// When already near the forced field, stop overriding Destination so the
+// harvester can perform normal ore collection/unload cycles; keep ArchiveTarget
+// to remember the field. When far away, force travel toward the field.
+constexpr int kWorkRadius = 10;
+
 struct ForceTarget {
     short x = 0;
     short y = 0;
@@ -88,11 +93,30 @@ bool IsValidHarvesterSafe(UnitClass* pUnit) {
 void ApplyForceToUnit(UnitClass* pUnit, short x, short y) {
     if (!pUnit) return;
     __try {
+        // Do not fight refinery unload/dock flow; mod should stop refreshing, but
+        // be defensive if enforcement is still active.
+        Mission mission = pUnit->CurrentMission;
+        if (mission == Mission::Enter || mission == Mission::Unload) {
+            return;
+        }
+
         CellStruct cell{ x, y };
         CellClass* pCell = MapClass::Instance.TryGetCellAt(cell);
         if (!pCell) return;
+
+        CellStruct cur = pUnit->GetMapCoords();
+        int dx = static_cast<int>(cur.X) - static_cast<int>(cell.X);
+        int dy = static_cast<int>(cur.Y) - static_cast<int>(cell.Y);
+        int d2 = dx * dx + dy * dy;
+
+        // Always keep the harvester's remembered ore field on the forced area.
         pUnit->SetArchiveTarget(pCell);
-        pUnit->Destination = pCell;
+
+        // Only force movement destination while far away. Once in the area, let
+        // Mission_Harvest choose actual ore tiles / collect / head to refinery.
+        if (d2 > kWorkRadius * kWorkRadius) {
+            pUnit->Destination = pCell;
+        }
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         // swallow: best-effort enforcement
     }
@@ -131,17 +155,10 @@ int __fastcall Hooked_MissionHarvest(UnitClass* pThis, void* edx) {
     }
 
     if (id != 0) {
-        // Re-lookup in case state changed; re-assert target/destination after engine logic.
+        // Re-lookup in case state changed; re-assert appropriately after engine logic.
         ft = LookupActive(id, frame);
         if (ft && IsValidHarvesterSafe(pThis)) {
-            __try {
-                CellStruct cell{ ft->x, ft->y };
-                CellClass* pCell = MapClass::Instance.TryGetCellAt(cell);
-                if (pCell) {
-                    pThis->SetArchiveTarget(pCell);
-                    pThis->Destination = pCell;
-                }
-            } __except (EXCEPTION_EXECUTE_HANDLER) { }
+            ApplyForceToUnit(pThis, ft->x, ft->y);
         }
     }
 
