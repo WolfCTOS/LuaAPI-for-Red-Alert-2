@@ -102,14 +102,14 @@ end
 
 function M.get_player_house()
   if not House or not House.GetPlayer then return nil end
-  local ok, h = pcall(House.GetPlayer)
+  local ok, h = pcall(function() return House.GetPlayer() end)
   if not ok then return nil end
   return h
 end
 
 function M.cell_of(obj)
   if not obj or not obj.GetPosition then return nil end
-  local ok, pos = pcall(obj.GetPosition)
+  local ok, pos = pcall(function() return obj:GetPosition() end)
   if not ok or type(pos) ~= "table" then return nil end
   return pos.x, pos.y, pos.z
 end
@@ -128,7 +128,7 @@ function M.find_anchor_cell()
   if not player then return nil, "no player house" end
   -- Prefer a player-owned unit position, then building/techno scan fallback.
   if World and World.GetUnits then
-    local ok, units = pcall(World.GetUnits)
+    local ok, units = pcall(function() return World.GetUnits() end)
     if ok and type(units) == "table" then
       for _, u in ipairs(units) do
         local ok2, owner = pcall(function() return u:GetOwner() end)
@@ -140,7 +140,7 @@ function M.find_anchor_cell()
     end
   end
   if World and World.GetBuildings then
-    local ok, blds = pcall(World.GetBuildings)
+    local ok, blds = pcall(function() return World.GetBuildings() end)
     if ok and type(blds) == "table" then
       for _, b in ipairs(blds) do
         local ok2, owner = pcall(function() return b:GetOwner() end)
@@ -175,7 +175,7 @@ function M.probe_player_unit_with_position()
     info.pos_sample = "World.GetUnits unavailable"
     return nil, info
   end
-  local ok, units = pcall(World.GetUnits)
+  local ok, units = pcall(function() return World.GetUnits() end)
   if not ok or type(units) ~= "table" then
     info.pos_sample = "World.GetUnits failed"
     return nil, info

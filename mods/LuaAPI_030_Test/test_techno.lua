@@ -4,7 +4,7 @@ local M = { fixed_done = false, done = false, t07_state = nil, t07_phase = "wait
 
 local function find_transport_with_passengers()
   if not World or not World.GetUnits then return nil, 0 end
-  local ok, units = pcall(World.GetUnits)
+  local ok, units = pcall(function() return World.GetUnits() end)
   if not ok or type(units) ~= "table" then return nil, 0 end
   local best, bestN = nil, -1
   for _, u in ipairs(units) do
@@ -20,7 +20,7 @@ end
 
 local function find_foot_with_chrono(player)
   if not World or not World.GetUnits then return nil, "World.GetUnits unavailable" end
-  local ok, units = pcall(World.GetUnits)
+  local ok, units = pcall(function() return World.GetUnits() end)
   if not ok or type(units) ~= "table" then return nil, "World.GetUnits failed" end
   for _, u in ipairs(units) do
     local candidate = nil

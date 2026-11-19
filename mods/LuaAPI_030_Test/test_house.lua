@@ -7,7 +7,7 @@ M.next_check = nil
 
 local function count_player_infantry_near(player, typeName, cx, cy, radius, seenIds)
   if not World or not World.GetUnits then return 0, {} end
-  local ok, units = pcall(World.GetUnits)
+  local ok, units = pcall(function() return World.GetUnits() end)
   if not ok or type(units) ~= "table" then return 0, {} end
   local found = {}
   local n = 0

@@ -20,8 +20,8 @@ local function run_t08_t09()
       end
     end
 
-    local okGet, beforeEnabled = pcall(Engine.GetVeterancyBar)
-    local okMode, beforeMode = pcall(Engine.GetVeterancyBarMode)
+    local okGet, beforeEnabled = pcall(function() return Engine.GetVeterancyBar() end)
+    local okMode, beforeMode = pcall(function() return Engine.GetVeterancyBarMode() end)
     C.add_evidence(id, string.format("initial enabled=%s(mode=%s)", tostring(beforeEnabled), tostring(beforeMode)))
 
     local steps_ok = true
@@ -70,13 +70,13 @@ local function run_t08_t09()
         return
       end
     end
-    local ok0, before = pcall(Engine.GetVeterancyXpPopups)
+    local ok0, before = pcall(function() return Engine.GetVeterancyXpPopups() end)
     C.add_evidence(id, string.format("initial value=%s ok=%s", tostring(before), tostring(ok0)))
 
     local ok1, r1 = pcall(Engine.SetVeterancyXpPopups, true)
-    local ok2, g1 = pcall(Engine.GetVeterancyXpPopups)
+    local ok2, g1 = pcall(function() return Engine.GetVeterancyXpPopups() end)
     local ok3, r2 = pcall(Engine.SetVeterancyXpPopups, false)
-    local ok4, g2 = pcall(Engine.GetVeterancyXpPopups)
+    local ok4, g2 = pcall(function() return Engine.GetVeterancyXpPopups() end)
     C.add_evidence(id, string.format("set(true)->%s/%s get->%s/%s; set(false)->%s/%s get->%s/%s",
       tostring(ok1), tostring(r1), tostring(ok2), tostring(g1), tostring(ok3), tostring(r2), tostring(ok4), tostring(g2)))
 
@@ -113,13 +113,13 @@ local function run_t10(frame, ready)
     C.add_evidence(id, string.format("test cells: (%d,%d), (%d,%d)", x1,y1,x2,y2))
 
     local function gcount()
-      local ok, n = pcall(Engine.GetCellLabelCount)
+      local ok, n = pcall(function() return Engine.GetCellLabelCount() end)
       return ok, n
     end
 
     local okC0, c0 = gcount()
     C.add_evidence(id, string.format("initial count ok=%s value=%s", tostring(okC0), tostring(c0)))
-    pcall(Engine.ClearCellLabels)
+    pcall(function() Engine.ClearCellLabels() end)
     local _, cCleared = gcount()
     C.add_evidence(id, string.format("count after ClearCellLabels=%s", tostring(cCleared)))
 
@@ -136,7 +136,7 @@ local function run_t10(frame, ready)
     local okC3, c3 = gcount()
     C.add_evidence(id, string.format("clear A ok=%s ret=%s; count=%s", tostring(okClr1), tostring(rClr1), tostring(c3)))
 
-    local okClrAll, rClrAll = pcall(Engine.ClearCellLabels)
+    local okClrAll, rClrAll = pcall(function() return Engine.ClearCellLabels() end)
     local okC4, c4 = gcount()
     C.add_evidence(id, string.format("ClearCellLabels ok=%s ret=%s; final count=%s", tostring(okClrAll), tostring(rClrAll), tostring(c4)))
 
