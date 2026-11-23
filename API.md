@@ -1031,55 +1031,6 @@ Returns the player's currently selected objects (reads
 (`IsAlive`) — selection contents change with player input at any moment.
 Used live by the `dynamic_objective_defense` showcase (Gate 12.2).
 
-### `World.GetCrates()` → table of `{x, y, typeName}`
-### `World.RemoveCrate(x, y)` → `boolean`
-
-Map power-up crates are **cell overlays** (`CellClass::OverlayTypeIndex`), not
-`TechnoClass` objects, so they never appear in `World.GetUnits()` /
-`GetAllUnits()`. `World.GetCrates()` walks every map cell and returns one entry
-per cell whose overlay type has `Crate=yes`; `x`/`y` are map cell coordinates
-and `typeName` is the `OverlayType` id (e.g. `CRATE`).
-
-`World.RemoveCrate(x, y)` clears the overlay on that cell so the crate
-disappears. It is deliberately crate-only: if the cell holds any other overlay
-(ore, gems, tiberium, wall, ...) the call does nothing and returns `false`.
-`false` also means an off-map cell or an internal error, so a mistaken call can
-never wipe a resource or a wall.
-
-```lua
--- Example: despawn crates 30 seconds after they first appear.
-local tracked = {}
-local lastScan = -1
-local function tickCrates()
-    local now = os.time()
-    if now == lastScan then return end       -- rescan at most once a second
-    lastScan = now
-    local alive = {}
-    for _, c in ipairs(World.GetCrates()) do
-        local key = c.x .. "," .. c.y
-        alive[key] = true
-        tracked[key] = tracked[key] or { x = c.x, y = c.y, expireAt = now + 30 }
-    end
-    for key, c in pairs(tracked) do
-        if not alive[key] then
-            tracked[key] = nil                 -- picked up or gone otherwise
-        elseif now >= c.expireAt then
-            World.RemoveCrate(c.x, c.y)
-            tracked[key] = nil
-        end
-    end
-end
-```
-
-The cell walk is O(map cells); scan on a timer (as above) rather than every
-frame. The frame counter follows render FPS, so a frame-based throttle is not a
-reliable clock. The shipped `Yuris-Echo` timer instead accumulates wall-clock
-deltas clamped to 1 s per tick, so pausing does not fast-forward the lifetime.
-
-Removing an overlay is a direct index write plus `MarkForRedraw()`, so the crate
-is gone for gameplay and rendering, but no crate "object" is destroyed because
-none exists.
-
 > These entries completed the docs-vs-source sweep for Gate 1 (2026-09-20).
 > The 2026-09-21 sweep below reopens the list: it found ~25 further
 > implemented-but-undocumented bindings. If you find an implemented binding

@@ -1895,72 +1895,6 @@ int World_GetSelectedUnits(lua_State* L) {
     return 1;
 }
 
-// World.GetCrates() -> table of {x=number, y=number, typeName=string}
-// Iterates every map cell and reports those whose overlay type has Crate=yes.
-// Used by mods that want to track powerup crates (e.g. apply a lifetime timer).
-int World_GetCrates(lua_State* L) {
-    __try {
-        lua_createtable(L, 0, 0);
-        int n = 0;
-        MapClass::Instance.CellIteratorReset();
-        while (CellClass* cell = MapClass::Instance.CellIteratorNext()) {
-            int idx = cell->OverlayTypeIndex;
-            if (idx < 0 || idx >= OverlayTypeClass::Array.Count)
-                continue;
-            OverlayTypeClass* pType = OverlayTypeClass::Array.GetItem(idx);
-            if (!pType || !pType->Crate)
-                continue;
-            lua_createtable(L, 0, 3);
-            lua_pushinteger(L, cell->MapCoords.X);
-            lua_setfield(L, -2, "x");
-            lua_pushinteger(L, cell->MapCoords.Y);
-            lua_setfield(L, -2, "y");
-            lua_pushstring(L, pType->get_ID() ? pType->get_ID() : "?");
-            lua_setfield(L, -2, "typeName");
-            lua_seti(L, -2, ++n);
-        }
-        return 1;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        lua_pushnil(L);
-        return 1;
-    }
-}
-
-// World.RemoveCrate(x, y) -> boolean
-// Clears the overlay at the given map cell so the crate disappears.
-// Returns true on success, false if the cell is invalid, holds a non-crate
-// overlay (ore, wall, tiberium, ...), or on error. Only a crate is ever
-// removed, so a mistaken call can never wipe a resource or a wall.
-int World_RemoveCrate(lua_State* L) {
-    int x = static_cast<int>(luaL_checkinteger(L, 1));
-    int y = static_cast<int>(luaL_checkinteger(L, 2));
-    __try {
-        CellStruct cs{ static_cast<short>(x), static_cast<short>(y) };
-        CellClass* cell = MapClass::Instance.TryGetCellAt(cs);
-        if (!cell) {
-            lua_pushboolean(L, 0);
-            return 1;
-        }
-        const int idx = cell->OverlayTypeIndex;
-        if (idx < 0 || idx >= OverlayTypeClass::Array.Count) {
-            lua_pushboolean(L, 0);
-            return 1;
-        }
-        OverlayTypeClass* pType = OverlayTypeClass::Array.GetItem(idx);
-        if (!pType || !pType->Crate) {
-            lua_pushboolean(L, 0);
-            return 1;
-        }
-        cell->OverlayTypeIndex = -1;
-        cell->OverlayData = 0;
-        cell->MarkForRedraw();
-        lua_pushboolean(L, 1);
-        return 1;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        lua_pushboolean(L, 0);
-        return 1;
-    }
-}
 
 // World.GetSelectedTechnos() -> table of TechnoClass (Unit + Infantry).
 // Читает текущее выделение движка (ObjectClass::CurrentObjects). В отличие от
@@ -3121,10 +3055,6 @@ void RegisterTechnoBindings(lua_State* L) {
     lua_setfield(L, -2, "GetSelectedUnits");
     lua_pushcfunction(L, World_GetSelectedTechnos);
     lua_setfield(L, -2, "GetSelectedTechnos");
-    lua_pushcfunction(L, World_GetCrates);
-    lua_setfield(L, -2, "GetCrates");
-    lua_pushcfunction(L, World_RemoveCrate);
-    lua_setfield(L, -2, "RemoveCrate");
     lua_pushcfunction(L, World_GetAITeams);
     lua_setfield(L, -2, "GetAITeams");
     lua_pushcfunction(L, World_GetTechnoType);
