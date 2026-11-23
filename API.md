@@ -494,49 +494,6 @@ unit:AttachParticleSystem("DamageSmokeSys")
 
 ---
 
-## `unit:MarkBounty([color [, durationFrames [, label]]])`
-
-Registers a draw-only bounty overlay (rectangle + label) for the unit,
-drawn in the `DrawAsVXL` detour after the original draw call. Keyed by
-`UniqueID`, never by pointer; expires by logical frame, explicit clear, or
-session reset. Simulation state is untouched (CnCNet-safe).
-
-```lua
-unit:MarkBounty()                          -- green "BOUNTY", until cleared
-unit:MarkBounty(0x00FF00, 4500)
-unit:MarkBounty(0xFFD700, 300, "+$1800")   -- gold "+$1800" for 5 seconds
-```
-
-**Parameters:**
-
-- `color` — `COLORREF` (default `0x00FF00`, green); converted internally to
-  raw 5-6-5 for the rectangle, passed as-is to the label text
-- `durationFrames` — `0`/omitted = until cleared
-- `label` — caption text (default `"BOUNTY"`); ASCII, capped at 23
-  characters, longer input is clipped. Non-printable bytes end the caption.
-  Captions starting with `"BOUNTY"` render on a solid black background box
-  (BEFORE style); all other captions render with a 1px black outline
-  (AFTER style, e.g. `"+$1800"`). No style flag on the API by design
-
-**Returns:** `boolean` (`false` for non-`Unit` kinds — the detour covers
-vehicles/ships only — and invalid objects).
-
-> Live consumer: `bounty_hunter` v2.1+ marks the killer unit with a gold
-> `"+$<reward>"` caption so the earner sees the exact payout.
-
----
-
-## `unit:ClearBountyMark()`
-
-Removes the unit's bounty overlay registration.
-
-```lua
-unit:ClearBountyMark()
-```
-
-**Returns:** no value.
-
----
 
 ## `unit:Sell()`
 
@@ -968,31 +925,6 @@ Engine.PrintMessage("Hello, Commander!")
 
 ---
 
-## `Engine.ClearBountyMarks()`
-
-Clears every bounty overlay registration (global reset; also runs
-automatically on session reset).
-
-```lua
-Engine.ClearBountyMarks()
-```
-
-**Returns:** no value.
-
----
-
-## `Engine.SetBountyDrawMode(mode)`
-
-Crash-isolation diagnostic switch: `0`=off (registry live, no pixels),
-`1`=rectangle only, `2`=text only, `3`=full (default).
-
-```lua
-Engine.SetBountyDrawMode(1)
-```
-
-**Returns:** `boolean` (`false` for out-of-range input).
-
----
 
 ## `Engine.SetVeterancyBar(enabled)`
 

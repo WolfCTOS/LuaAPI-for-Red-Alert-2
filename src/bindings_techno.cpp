@@ -1494,54 +1494,6 @@ int Techno_IronCurtain(lua_State* L) {
     return 1;
 }
 
-// --- Bounty mark overlay (Gate 2A, draw-only) --------------------------------
-// The overlay itself lives in the DrawAsVXL detour (barrel_pitch.cpp) and is
-// keyed by UniqueID; these bindings only register/clear the mark. Draw path
-// covers UnitClass (vehicles/ships); other kinds return false (scope limit,
-// not an error in the mark system).
-//
-// obj:MarkBounty([color [, durationFrames [, label]]]) -> bool
-//   color: COLORREF (default green 0x00FF00); the C++ overlay converts it
-//   to raw 5-6-5 for DrawRect and passes it as-is to DrawText.
-//   durationFrames 0/nil = until cleared.
-int Techno_MarkBounty(lua_State* L) {
-    auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno)) { lua_pushboolean(L, 0); return 1; }
-
-    unsigned int id = 0;
-    bool isUnit = false;
-    __try {
-        id = pTechno->UniqueID;
-        isUnit = (pTechno->WhatAmI() == AbstractType::Unit);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        lua_pushboolean(L, 0); return 1;
-    }
-    if (id == 0 || !isUnit) { lua_pushboolean(L, 0); return 1; }
-
-    unsigned int color = static_cast<unsigned int>(luaL_optinteger(L, 2, 0x00FF00));
-    lua_Integer dur = luaL_optinteger(L, 3, 0);
-    if (dur < 0) dur = 0;
-    const char* label = nullptr;
-    if (!lua_isnoneornil(L, 4)) {
-        label = lua_tostring(L, 4); // may be nil on type error; callee tolerates it
-    }
-    LuaAPI::BarrelPitch::MarkBounty(id, color, static_cast<unsigned int>(dur), label);
-    lua_pushboolean(L, 1);
-    return 1;
-}
-
-// obj:ClearBountyMark() -> nil
-int Techno_ClearBountyMark(lua_State* L) {
-    auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno))
-        return 0;
-    unsigned int id = 0;
-    __try { id = pTechno->UniqueID; }
-    __except (EXCEPTION_EXECUTE_HANDLER) { return 0; }
-    LuaAPI::BarrelPitch::ClearBountyMark(id);
-    return 0;
-}
-
 // obj:Sell() -> bool — sells a building through the native
 // ObjectClass::Sell virtual (vtable dispatch, no hardcoded address — the
 // same call the engine makes for the player sell action). Buildings only;
@@ -1622,8 +1574,6 @@ const luaL_Reg kTechnoMethods[] = {
     { "SetHealthRatio", Techno_SetHealthRatio },
     { "AttachParticleSystem", Techno_AttachParticleSystem },
     { "IronCurtain",    Techno_IronCurtain    },
-    { "MarkBounty",     Techno_MarkBounty     },
-    { "ClearBountyMark", Techno_ClearBountyMark },
     { "Sell",           Techno_Sell           },
     { nullptr, nullptr }
 };

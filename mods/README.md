@@ -28,14 +28,10 @@
 Командует только identity-проверенными врагами игрока; жертва только
 читается. Харнес `tools/tmp/target_reselect_test.lua` 18/18, live-proof M14.1.
 
-## 2. bounty_hunter — Bounty Hunter (v2.0.0, NiTeMind) — ACTIVE, РАБОТАЕТ
+## 2. bounty_hunter — УДАЛЁН (api-cleanup)
 
-Раз в цикл выбирает ОДИН вражеский боевой юнит (вес rookie 10 /
-veteran 25 / elite 40), метит `MarkBounty` (draw-only) и платит
-за фраг награду от живого `GetCost` (x1.50 / x1.75 / x2.00) дому
-ближайшего hostile-юнита. Захват цели = снятие без награды.
-Движковых приказов юнитам не отдаёт. Харнес 35/35, live-сессии есть;
-по креш-форензике прямая вина рендера НЕ подтверждена.
+Мод удалён вместе с биндингами `MarkBounty` / `ClearBountyMark` /
+`ClearBountyMarks` / `SetBountyDrawMode`.
 
 ## 3. smart_ai — Smart AI Commander (v1.0.0, NiTeMind) — ACTIVE, РАБОТАЕТ
 

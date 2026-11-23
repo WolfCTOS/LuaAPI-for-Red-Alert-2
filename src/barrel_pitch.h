@@ -54,19 +54,6 @@ void SetAutoAll(bool enabled);
 void SetPersistent(unsigned int unitId, double degrees);
 void ClearPersistent(unsigned int unitId);
 
-// Bounty mark overlay (Gate 2A): draw-only rectangle + "BOUNTY" label for one
-// or more UnitClass objects, keyed by UniqueID (never raw pointers).
-// Diagnostic draw mode (crash isolation A-E): 0=off (registry live, no
-// pixels), 1=rect only, 2=text only, 3=full (default). Checked in the
-// detour; switched live via Engine.SetBountyDrawMode without rebuilds.
-void SetBountyDrawMode(int mode);
-// Drawn inside the existing DrawAsVXL detour AFTER the original draw call;
-// touches no simulation state (no health/mission/money/target writes).
-// Marks die by expiry frame, explicit clear, or ClearAll() on session reset.
-void MarkBounty(unsigned int unitId, unsigned int color, unsigned int durationFrames,
-                const char* labelOrNull = nullptr);
-void ClearBountyMark(unsigned int unitId);
-void ClearBountyMarks();
 
 // Extends the global "Engine" table (must already exist):
 //   Engine.SetBarrelPitchOverride(unitId, pitchDegrees)  -> bool
@@ -78,8 +65,6 @@ void ClearBountyMarks();
 //   Engine.ClearPersistentBarrelPitch(unitId)            -> bool (restored)
 //   Engine.ClearBarrelPitchOverride(unitId)              -> nil (clears all)
 //   Engine.ClearAllBarrelPitchOverrides()                -> nil (clears all)
-//   Engine.ClearBountyMarks()                             -> nil
-//   Engine.SetBountyDrawMode(mode)                        -> bool (0..3)
 void RegisterBindings(lua_State* L);
 
 } // namespace BarrelPitch

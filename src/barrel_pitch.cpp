@@ -7,7 +7,6 @@ using byte = unsigned char;
 
 #include <MinHook.h>
 
-#include <LuaAPI/crash_reporter.hpp>
 #include <LuaAPI/logger.hpp>
 
 #include <cmath>
@@ -53,31 +52,6 @@ bool g_autoAll = false;
 // diagnostic: lets Lua read what AUTO is currently doing.
 std::unordered_map<unsigned int, float> g_lastAutoPitch;
 
-// Bounty marks (Gate 2A): UniqueID -> {draw color, expiry logical frame}.
-// Keyed by ID, never by raw pointer: a destroyed unit simply stops drawing,
-// so a stale entry can never cause invalid memory access. durationFrames == 0
-// means "until explicitly cleared". Written from the Lua game thread, read
-// from the draw detour on the same thread - no locking.
-struct BountyMark {
-    unsigned int color = 0x00FF00;
-    unsigned int untilFrame = 0xFFFFFFFFu;
-    // Custom overlay caption (ASCII, NUL-terminated, borne from the Lua
-    // label arg). POD char array: no destructors, C2712-safe. Empty means
-    // the default "BOUNTY" caption. Kept short: it renders above a ~72px
-    // marker, so long strings would clip against the viewport anyway.
-    static constexpr int kLabelCap = 24;
-    char label[kLabelCap] = {};
-};
-std::unordered_map<unsigned int, BountyMark> g_bountyMarks;
-
-// Crash fix 2026-09-22: last painted logical frame per mark (double-draw
-// ghost guard — one paint per unit per frame). Pruned with the mark.
-std::unordered_map<unsigned int, unsigned int> s_paintedFrame;
-
-// Diagnostic draw mode (crash isolation A-E): 0=off, 1=rect only,
-// 2=text only, 3=full. Read in the detour on the game thread, written
-// from the Lua game thread (same thread) or the debug console - no lock.
-int g_bountyDrawMode = 3;
 
 // Persistent static test (Gate 2B follow-up): one entry per touched type,
 // with the FireAngle captured before the first test write. TechnoTypeClass
@@ -197,278 +171,6 @@ static TechnoTypeClass* GetTypeSafe(UnitClass* pUnit) {
     return pType;
 }
 
-// ---------------------------------------------------------------------------
-// Bounty mark overlay (Gate 2A, draw-only)
-// ---------------------------------------------------------------------------
-
-// Reads the current logical frame without C++ objects (C2712-safe caller).
-static unsigned int CurrentFrameSafe() {
-    unsigned int f = 0;
-    __try { f = Unsorted::CurrentFrame; }
-    __except (EXCEPTION_EXECUTE_HANDLER) { f = 0; }
-    return f;
-}
-
-// SEH-guarded presence probe over UnitClass::Array (tiny helper: no map ops
-// in this frame, so C2712 cannot trigger). On SEH returns true (keep mark;
-// expiry/explicit clear still applies).
-static bool BountyIdPresentSafe(unsigned int unitId) {
-    bool found = false;
-    __try {
-        for (int i = 0; i < UnitClass::Array.Count; ++i) {
-            UnitClass* pObj = UnitClass::Array.GetItem(i);
-            if (pObj && pObj->UniqueID == unitId) { found = true; break; }
-        }
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        found = true;
-    }
-    return found;
-}
-
-// Pure draw work: POD params only, everything engine-touching inside __try,
-// no map/C++-object operations here (C2712).
-//
-// Gate 3A RCA: BoundingRect is the redraw CLIP rectangle (view-sized), NOT
-// the unit's screen box — drawing it produced a screen-sized outline. The
-// marker is therefore constructed around Coords, the unit's screen draw
-// anchor (the voxel is blitted at Coords, so it tracks the unit by
-// construction — the same convention the engine's own health-bar/pip drawing
-// uses: position from pLocation, fixed offsets). Half-extents are a chosen
-// marker size (~Rhino footprint), NOT derived from BoundingRect.
-//
-// Surface topology (probes 2026-09-21): Composite is the live compose path
-// (pointer alternates every frame by double-buffer design); Primary painting
-// was a temporary belt-and-braces supplement. REMOVED 2026-09-22: the double
-// paint rendered TWO rectangles (user-observed at crash time) and the crash
-// session faulted with our Primary surface pointer in EBX — Composite only
-// since, Primary solely as a fallback when Composite is null. One paint per
-// unit per logical frame (double-draw ghost guard in DrawBountyIfMarked).
-
-// Gate 3A ghost RCA: the raw DrawRect/DrawText calls are UNCLIPPED, while
-// the engine clips all its own drawing to the tactical viewport. When the
-// bounty unit sits at the view edge, marker pixels land on the static HUD
-// (sidebar/command bar), which is never repainted on camera moves — stale
-// ghost pixels. Fix: intersect the marker with DSurface::ViewBounds (the
-// engine's own convention, cf. DrawDashed) and skip paint/text outside it.
-static void DrawBountyOverlaySafe(unsigned int unitId, unsigned int color,
-                                   const wchar_t* caption,
-                                   Point2D Coords, RectangleStruct BoundingRect,
-                                   int mode, unsigned* pPaintedMask) {
-    (void)unitId;
-    (void)BoundingRect;
-    constexpr int kHalfW = 36;
-    constexpr int kHalfH = 28;
-    // Color RCA (Gate 3A regression): DrawText honors COLORREF, but DrawRect
-    // consumes a RAW 16-bit 5-6-5 value in the low word — proven by two live
-    // observations sharing low word 0xFF00 and the same yellow-orange:
-    // 0xFFFF00 (old) and 0x00FF00 (green COLORREF, displayed yellow). 565
-    // 0xFF00 = R31/G56/B0 = yellow-orange. Layout per vendored
-    // Color16Struct {B:5, G:6, R:5} (BasicStructures.h). So the COLORREF is
-    // converted for the rect (green 0x00FF00 -> 0x07E0) and passed as-is to
-    // the text. No channel guessing: the conversion is the documented
-    // 565 packing of the Caller-supplied COLORREF.
-    const unsigned int r5 = (GetRValue(color) >> 3) & 0x1Fu;
-    const unsigned int g6 = (GetGValue(color) >> 2) & 0x3Fu;
-    const unsigned int b5 = (GetBValue(color) >> 3) & 0x1Fu;
-    const DWORD rectColor = static_cast<DWORD>((r5 << 11) | (g6 << 5) | b5);
-    __try {
-        const RectangleStruct v = DSurface::ViewBounds;
-        int x1 = Coords.X - kHalfW;
-        int y1 = Coords.Y - kHalfH;
-        int x2 = Coords.X + kHalfW;
-        int y2 = Coords.Y + kHalfH;
-        if (x1 < v.X) x1 = v.X;
-        if (y1 < v.Y) y1 = v.Y;
-        if (x2 > v.X + v.Width) x2 = v.X + v.Width;
-        if (y2 > v.Y + v.Height) y2 = v.Y + v.Height;
-        if (x2 <= x1 || y2 <= y1)
-            return; // marker fully outside the tactical view: paint nothing
-        RectangleStruct r;
-        r.X = x1;
-        r.Y = y1;
-        r.Width = x2 - x1;
-        r.Height = y2 - y1;
-        int tx = Coords.X - 30;
-        int ty = Coords.Y - kHalfH - 16;
-        const bool textInView = (tx >= v.X && tx < v.X + v.Width
-            && ty >= v.Y && ty < v.Y + v.Height);
-        // Crash fix 2026-09-22: paint Composite ONLY (frame-probe verdict —
-        // the live compose path). The former Primary+Composite double paint
-        // rendered TWO rectangles (user-observed at the crash) and doubled
-        // draw-path exposure; the crash session faulted with our Primary
-        // surface pointer in EBX (0x0D5A3570).
-        DSurface* pS = DSurface::Composite;
-        bool onPrimary = false;
-        if (!pS) { pS = DSurface::Primary; onPrimary = true; }
-        const bool doRect = (mode != 2);
-        const bool doText = (mode != 1);
-        unsigned painted = 0;
-        if (pS) {
-            if (doRect)
-                pS->DrawRect(&r, rectColor);
-            if (doText && textInView) {
-                const wchar_t* text = (caption && caption[0] != L'\0')
-                    ? caption : L"BOUNTY";
-                // Style split WITHOUT any API change: BEFORE captions use
-                // the mod convention "BOUNTY ..." and get a solid black
-                // background box; every other caption (e.g. "+$...") keeps
-                // the 1px outline style. The binding carries no style flag.
-                bool boxed = false;
-                if (text[0] == L'B' && text[1] == L'O' && text[2] == L'U'
-                    && text[3] == L'N' && text[4] == L'T' && text[5] == L'Y') {
-                    boxed = true;
-                }
-                if (boxed) {
-                    // Black background box behind the whole caption. The
-                    // engine font exposes no text metrics; live observation
-                    // shows the glyphs narrower than first estimated, so the
-                    // width uses ~6px per glyph + padding (better slightly
-                    // too wide than clipping the text). Height covers one
-                    // text row.
-                    int len = 0;
-                    while (len < 23 && text[len] != L'\0')
-                        ++len;
-                    constexpr int kCharW = 6;
-                    constexpr int kPadX = 6;
-                    constexpr int kPadTop = 3;
-                    constexpr int kBoxH = 20;
-                    int bx1 = tx - kPadX;
-                    int by1 = ty - kPadTop;
-                    int bx2 = tx + len * kCharW + kPadX;
-                    int by2 = ty - kPadTop + kBoxH;
-                    if (bx1 < v.X) bx1 = v.X;
-                    if (by1 < v.Y) by1 = v.Y;
-                    if (bx2 > v.X + v.Width) bx2 = v.X + v.Width;
-                    if (by2 > v.Y + v.Height) by2 = v.Y + v.Height;
-                    if (bx2 > bx1 && by2 > by1) {
-                        RectangleStruct bg;
-                        bg.X = bx1;
-                        bg.Y = by1;
-                        bg.Width = bx2 - bx1;
-                        bg.Height = by2 - by1;
-                        pS->FillRect(&bg, RGB(0, 0, 0));
-                        pS->DrawText(text, tx, ty, static_cast<COLORREF>(color));
-                    }
-                } else {
-                    // Black 1px outline: four 1px-offset black passes + the
-                    // colored pass. Same clip gate (expanded by the offsets).
-                    const bool outlineInView =
-                        (tx - 1 >= v.X && tx + 1 < v.X + v.Width
-                            && ty - 1 >= v.Y && ty + 1 < v.Y + v.Height);
-                    if (outlineInView) {
-                        const COLORREF black = RGB(0, 0, 0);
-                        pS->DrawText(text, tx - 1, ty, black);
-                        pS->DrawText(text, tx + 1, ty, black);
-                        pS->DrawText(text, tx, ty - 1, black);
-                        pS->DrawText(text, tx, ty + 1, black);
-                    }
-                    pS->DrawText(text, tx, ty, static_cast<COLORREF>(color));
-                }
-            }
-            painted |= (onPrimary ? 1u : 2u);
-        }
-        if (pPaintedMask)
-            *pPaintedMask = painted;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        // Overlay is cosmetic; a draw failure must never break the unit draw.
-    }
-}
-
-// TEMPORARY flicker diagnostics (Gate 3A): one line per NEW logical frame
-// while a mark is live. Consecutive frame numbers prove the overlay is
-// invoked every frame (=> flicker is post-draw erasure, not skipped calls);
-// alternating surface pointers prove flipping surfaces. Removed once the
-// RCA is confirmed by a live log.
-static void LogBountyFrameProbe(unsigned int unitId, bool pitched,
-                                Point2D Coords, RectangleStruct BoundingRect,
-                                size_t regSize, unsigned painted) {
-    const unsigned int cur = CurrentFrameSafe();
-    static unsigned int s_lastLoggedFrame = 0xFFFFFFFFu;
-    if (cur == s_lastLoggedFrame || cur == 0)
-        return;
-    s_lastLoggedFrame = cur;
-    uintptr_t pP = 0, pC = 0, pH = 0, pA = 0;
-    __try {
-        if (DSurface::Primary)
-            pP = reinterpret_cast<uintptr_t>(DSurface::Primary);
-        if (DSurface::Composite)
-            pC = reinterpret_cast<uintptr_t>(DSurface::Composite);
-        if (DSurface::Hidden)
-            pH = reinterpret_cast<uintptr_t>(DSurface::Hidden);
-        if (DSurface::Alternate)
-            pA = reinterpret_cast<uintptr_t>(DSurface::Alternate);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-    }
-    // Throttle (2026-09-21): the per-frame flood hid the signal in the crash
-    // session (hundreds of identical lines/sec). Log only transitions
-    // (tracked unit / painted mask / registry size) plus a 300-frame
-    // heartbeat. Surface pointers are DELIBERATELY excluded: Primary/
-    // Composite alternate every frame by design (double buffering), so
-    // comparing them would log every frame anyway. Flicker RCA keeps full
-    // value: every paint transition is still recorded with its frame number.
-    // (2026-09-21 p.m.: first throttle revision compared pP/pC and was a
-    // no-op in live sessions for exactly this reason.)
-    static unsigned int s_unit = 0, s_painted = 0xFFFFFFFFu,
-                        s_reg = 0xFFFFFFFFu, s_heartbeat = 0;
-    const bool changed = (unitId != s_unit) || (painted != s_painted) ||
-        (static_cast<unsigned>(regSize) != s_reg);
-    const bool heartbeat = (cur - s_heartbeat >= 300);
-    if (!changed && !heartbeat)
-        return;
-    s_unit = unitId;
-    s_painted = painted;
-    s_reg = static_cast<unsigned>(regSize);
-    if (heartbeat)
-        s_heartbeat = cur;
-    LUA_LOG_INFO("[Bounty] frame={} id={} path={} coords=({},{}) clip=({},{},{},{}) surfP={:#x} surfC={:#x} surfH={:#x} surfA={:#x} reg={} painted={}",
-                 cur, unitId, pitched ? "pitched" : "vanilla",
-                 Coords.X, Coords.Y,
-                 BoundingRect.X, BoundingRect.Y,
-                 BoundingRect.Width, BoundingRect.Height,
-                 pP, pC, pH, pA, regSize, painted);
-}
-
-// Registry lookup + expiry (map ops OUTSIDE __try), then probe + safe draw.
-// Draw mode 0 suppresses pixels but the probe still logs, so Test B shows
-// a live registry with zero draw operations.
-static void DrawBountyIfMarked(unsigned int unitId, bool pitched,
-                               Point2D Coords, RectangleStruct BoundingRect) {
-    if (unitId == 0)
-        return;
-    auto it = g_bountyMarks.find(unitId);
-    if (it == g_bountyMarks.end())
-        return;
-    const unsigned int color = it->second.color;
-    const unsigned int until = it->second.untilFrame;
-    const unsigned int curFrame = CurrentFrameSafe();
-    if (curFrame >= until) {
-        g_bountyMarks.erase(it); // lazy expiry, no Lua round-trip needed
-        s_paintedFrame.erase(unitId);
-        return;
-    }
-    auto pf = s_paintedFrame.find(unitId);
-    if (pf != s_paintedFrame.end() && pf->second == curFrame)
-        return; // double-draw ghost: one paint per unit per logical frame
-    s_paintedFrame[unitId] = curFrame;
-    const size_t regSize = g_bountyMarks.size();
-    // ASCII registry caption -> wide text for DrawText (stack buffer, POD).
-    // Non-printable bytes terminate the caption; never read past the cap.
-    wchar_t wcaption[BountyMark::kLabelCap] = {};
-    for (int i = 0; i < BountyMark::kLabelCap - 1; ++i) {
-        char c = it->second.label[i];
-        if (c == '\0')
-            break;
-        if (c < 32 || c > 126)
-            break;
-        wcaption[i] = static_cast<wchar_t>(c);
-    }
-    unsigned painted = 0;
-    if (g_bountyDrawMode != 0) {
-        DrawBountyOverlaySafe(unitId, color, wcaption, Coords, BoundingRect,
-                              g_bountyDrawMode, &painted);
-    }
-    LogBountyFrameProbe(unitId, pitched, Coords, BoundingRect, regSize, painted);
-}
 
 // ---------------------------------------------------------------------------
 // Pitch derivation
@@ -590,7 +292,6 @@ void __fastcall Hooked_DrawAsVXL(UnitClass* pThis, void* /*edx*/,
             LUA_LOG_WARN("[BarrelPitch] SEH during vanilla draw (unit {})",
                          info.id);
         }
-        DrawBountyIfMarked(info.id, false, Coords, BoundingRect);
         return;
     }
 
@@ -624,7 +325,6 @@ void __fastcall Hooked_DrawAsVXL(UnitClass* pThis, void* /*edx*/,
     if (swapped)
         WriteFireAngleSafe(pType, originalFireAngle);
 
-    DrawBountyIfMarked(info.id, true, Coords, BoundingRect);
 
     // Rate-limited diagnostic: proves per draw call that the swap actually
     // happened for this unit (the user-facing "is it drawing at all" signal
@@ -687,8 +387,6 @@ void ClearAll() {
     g_autoUnits.clear();
     g_lastAutoPitch.clear();
     g_autoAll = false;
-    g_bountyMarks.clear(); // marks never leak across a session
-    s_paintedFrame.clear();
 
     // Restore every persistent type-field write so the type list never leaks
     // a test FireAngle across a session.
@@ -714,68 +412,6 @@ void SetAutoAll(bool enabled) {
                  enabled ? "ON" : "OFF");
 }
 
-// ---------------------------------------------------------------------------
-// Bounty marks (Gate 2A): UniqueID-keyed overlay registry
-// ---------------------------------------------------------------------------
-
-void MarkBounty(unsigned int unitId, unsigned int color, unsigned int durationFrames,
-const char* labelOrNull) {
-LuaAPI::CrashReporter::Note("MarkBounty");
-if (unitId == 0)
-return;
-    BountyMark m;
-    m.color = color;
-    m.untilFrame = (durationFrames == 0)
-        ? 0xFFFFFFFFu
-        : CurrentFrameSafe() + durationFrames;
-    // Bounded, NUL-safe caption copy (POD loop, no C++ objects harmed).
-    // nullptr/empty keeps the default "BOUNTY" caption at draw time.
-    if (labelOrNull) {
-        for (int i = 0; i < BountyMark::kLabelCap - 1; ++i) {
-            char c = '\0';
-            __try {
-                c = labelOrNull[i];
-            } __except (EXCEPTION_EXECUTE_HANDLER) {
-                break;
-            }
-            m.label[i] = c;
-            if (c == '\0')
-                break;
-        }
-        m.label[BountyMark::kLabelCap - 1] = '\0';
-    }
-    g_bountyMarks[unitId] = m;
-
-    // Opportunistic purge (rare call, tiny map): drop marks whose unit already
-    // left UnitClass::Array, so a kill-then-remark cycle never accumulates.
-    for (auto it = g_bountyMarks.begin(); it != g_bountyMarks.end();) {
-        if (it->first == unitId || BountyIdPresentSafe(it->first)) { ++it; continue; }
-        it = g_bountyMarks.erase(it);
-    }
-    LUA_LOG_INFO("[Bounty] mark id={} color={:#x} dur={} reg={}",
-                 unitId, color, durationFrames, g_bountyMarks.size());
-}
-
-void ClearBountyMark(unsigned int unitId) {
-    g_bountyMarks.erase(unitId);
-    s_paintedFrame.erase(unitId);
-    LUA_LOG_INFO("[Bounty] clear id={} reg={}", unitId, g_bountyMarks.size());
-}
-
-void ClearBountyMarks() {
-    const size_t n = g_bountyMarks.size();
-    g_bountyMarks.clear();
-    s_paintedFrame.clear();
-    if (n > 0)
-        LUA_LOG_INFO("[Bounty] clear-all n={}", n);
-}
-
-void SetBountyDrawMode(int mode) {
-    if (mode < 0 || mode > 3)
-        return;
-    g_bountyDrawMode = mode;
-    LUA_LOG_INFO("[Bounty] draw-mode={} (0=off,1=rect,2=text,3=full)", mode);
-}
 
 // ---------------------------------------------------------------------------
 // Persistent type-field write (static FireAngle test)
@@ -1002,24 +638,6 @@ int BP_ClearAll(lua_State* L) {
     return 0;
 }
 
-// Engine.ClearBountyMarks() -> nil (global bounty overlay reset)
-int BP_ClearBountyMarks(lua_State* L) {
-    (void)L;
-    ClearBountyMarks();
-    return 0;
-}
-
-// Engine.SetBountyDrawMode(mode) -> bool (crash-isolation A-E switch)
-int BP_SetBountyDrawMode(lua_State* L) {
-    const lua_Integer mode = luaL_checkinteger(L, 1);
-    if (mode < 0 || mode > 3) {
-        lua_pushboolean(L, 0);
-        return 1;
-    }
-    SetBountyDrawMode(static_cast<int>(mode));
-    lua_pushboolean(L, 1);
-    return 1;
-}
 
 void RegisterBindings(lua_State* L) {
     lua_getglobal(L, "Engine");
@@ -1058,11 +676,6 @@ void RegisterBindings(lua_State* L) {
     lua_pushcfunction(L, BP_ClearPersistent);
     lua_setfield(L, -2, "ClearPersistentBarrelPitch");
 
-    lua_pushcfunction(L, BP_ClearBountyMarks);
-    lua_setfield(L, -2, "ClearBountyMarks");
-
-    lua_pushcfunction(L, BP_SetBountyDrawMode);
-    lua_setfield(L, -2, "SetBountyDrawMode");
 
     lua_setglobal(L, "Engine");
 }
