@@ -10,7 +10,6 @@
 #include "hook_profiler.h"
 #include "weapon_override.h"
 #include "harvester_return.h"
-#include "veterancy_bar.h"
 #include "veterancy_xp.h"
 #include "cell_labels.h"
 #include "dynamic_fow_poc.h"
@@ -630,7 +629,6 @@ lua_State* CreateEngine() {
     WeaponOverride::RegisterBindings(L);
 
 
-    VeterancyBar::RegisterBindings(L);
 
     CellLabels::RegisterBindings(L);
 
@@ -1134,8 +1132,6 @@ void InstallGameHook() {
     LuaAPI::WeaponOverride::Install();
 
 
-    // TechnoClass::DrawHealthBar (per-unit veterancy progress bar, draw-only)
-    LuaAPI::VeterancyBar::Install();
 
     // CellClass::DrawOverlay (per-cell labels, e.g. crate countdown, draw-only)
     LuaAPI::CellLabels::Install();
@@ -1459,8 +1455,6 @@ void ResetSession() {
     LuaAPI::WeaponOverride::ClearAll();
 
 
-    // Clear per-session veterancy XP tracking/popups.
-    LuaAPI::VeterancyBar::ClearAll();
     LuaAPI::VeterancyXp::ClearAll();
 
     // Drop cell labels: their keys are CellClass* from the previous map.
