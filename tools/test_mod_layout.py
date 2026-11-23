@@ -28,8 +28,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INIT_LUA = os.path.join(REPO, "scripts", "init.lua")
 MODS = os.path.join(REPO, "mods")
 
-# Two mods that load without touching the real engine.
-CASES = ["bounty_hunter", "smart_ai"]
+# Mods that load with the stubbed engine globals.
+# bounty_hunter / smart_ai / barrel_elevation_diag were removed in api-cleanup.
+CASES = ["cmin_probe"]
 
 
 def write_active(dest):

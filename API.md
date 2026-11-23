@@ -3,7 +3,7 @@
 > **Version:** `0.3.0` (Beta)
 > **Milestone:** `11`  
 > **Target:** `gamemd.exe` — Yuri's Revenge 1.001  
-> **Last Updated:** `2026-11-01` (added `Engine.SetCellLabel` / `ClearCellLabel(s)` / `GetCellLabelCount` and `World.GetCrates()` / `World.RemoveCrate(x, y)`; API version now `0.3.0`)
+> **Last Updated:** `2026-11-23` (api-cleanup: removed 43 bindings and their modules; see `PROJECT/BINDINGS_INVENTORY_AND_MOD_IDEAS.md` for the current surface)
 
 This document is the reference for the **currently implemented LuaAPI interface**.
 
@@ -1083,7 +1083,7 @@ end
 #### Global `AI` table — production counts
 
 `AI.CountUnit(house, "APOC")` → integer (factory queue counts).
-`AI.QueueUnit` was removed in api-cleanup (accepted-but-no-output live).
+The production request command was removed in api-cleanup (accepted-but-no-output live).
 
 #### `Engine` extras beyond §Engine API
 
