@@ -14,9 +14,10 @@
 На GitHub лежат 6 модов: `delayed_explosion`, `miner_safety`,
 `smart_ai`, `squad_speed_sync`, `target_reselect`, `tesla_overload`.
 Локально удалены 4 (`delayed_explosion`, `miner_safety`,
-`squad_speed_sync`, `tesla_overload`), добавлены 4
-(`barrel_elevation_diag`, `bounty_hunter`, `command_authority`,
-`heli_repair_test`); изменены `smart_ai`, `target_reselect`.
+`squad_speed_sync`, `tesla_overload`), добавлены 3
+(`command_authority`, `cmin_probe`, `heli_repair_test`);
+`barrel_elevation_diag` и `bounty_hunter` удалены при api-cleanup
+вместе со своими биндингами.
 (`god_mode` удалён 2026-09-21: сломанный стаб, см. п.7.)
 
 ## 1. target_reselect — AA Dodge (v1.1.0, NiTeMind) — ACTIVE, РАБОТАЕТ
@@ -66,14 +67,9 @@ V Sabotage. Директор-ИИ тратит только на repair/reinforc
 Харнесы 44+36+30 PASS; код-верифицирован, live-pending. Сейчас НЕ в
 `active_mods.txt`.
 
-## 5. barrel_elevation_diag — Barrel Elevation Diagnostic (v1.0.0, LuaAPI Research) — INACTIVE, РАБОТАЕТ (live-pending)
+## 5. barrel_elevation_diag — УДАЛЁН (api-cleanup)
 
-M16-диагностика: включает нативный global AUTO (`SetBarrelPitchAutoAll`)
-и раз в секунду пишет heartbeat (счётчик `GetBarrelPitchAutoCount` +
-сэмплы); каждые 2 с крутит HVA-кадры турелей (path C probe). Только
-отрисовка, на симуляцию не влияет, CnCNet-safe. Нативные биндинги
-скомпилированы в Release; smoke (load + тик) OK. Живое визуальное
-подтверждение — pending.
+Мод удалён вместе с модулем `barrel_pitch` и его 10 биндингами.
 
 ## 6. heli_repair_test — Helicopter Repair Diagnostic (v1.0.0, LuaAPI Research) — INACTIVE, РАБОТАЕТ ЧАСТИЧНО
 

@@ -2,7 +2,6 @@
 #include <LuaAPI/bindings_house.hpp>
 #include <LuaAPI/crash_reporter.hpp>
 #include <LuaAPI/logger.hpp>
-#include "barrel_pitch.h"
 #include "harvester_return.h"
 
 extern "C" {

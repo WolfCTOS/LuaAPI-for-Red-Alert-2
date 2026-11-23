@@ -9,7 +9,6 @@
 
 #include "hook_profiler.h"
 #include "weapon_override.h"
-#include "barrel_pitch.h"
 #include "harvester_return.h"
 #include "veterancy_bar.h"
 #include "veterancy_xp.h"
@@ -630,7 +629,6 @@ lua_State* CreateEngine() {
 
     WeaponOverride::RegisterBindings(L);
 
-    BarrelPitch::RegisterBindings(L);
 
     VeterancyBar::RegisterBindings(L);
 
@@ -1135,8 +1133,6 @@ void InstallGameHook() {
     // TechnoClass::GetPrimaryWeapon (weapon override) hook
     LuaAPI::WeaponOverride::Install();
 
-    // UnitClass::DrawAsVXL (M16 path B: barrel pitch probe, draw-only)
-    LuaAPI::BarrelPitch::Install();
 
     // TechnoClass::DrawHealthBar (per-unit veterancy progress bar, draw-only)
     LuaAPI::VeterancyBar::Install();
@@ -1462,8 +1458,6 @@ void ResetSession() {
     // Clear per-session weapon overrides.
     LuaAPI::WeaponOverride::ClearAll();
 
-    // Clear per-unit barrel pitch overrides (M16 path B).
-    LuaAPI::BarrelPitch::ClearAll();
 
     // Clear per-session veterancy XP tracking/popups.
     LuaAPI::VeterancyBar::ClearAll();

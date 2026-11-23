@@ -1406,12 +1406,6 @@ AI.CountUnit(house, "APOC") -- -> integer (factory queue counts)
 #### `Engine` extras beyond §Engine API
 
 ```lua
-Engine.GetBarrelPitchOverride(unitId)   -- -> number | nil (manual pitch read-back)
-Engine.GetBarrelPitchAuto(unitId)       -- -> number, live sample (used by barrel_elevation_diag)
-Engine.ClearBarrelPitchOverride(unitId) -- clear one manual override
-Engine.ClearAllBarrelPitchOverrides()   -- clear all manual overrides
-Engine.SetPersistentBarrelPitch(typeId, deg)   -- persistent type-field path (M16 static experiment)
-Engine.ClearPersistentBarrelPitch(typeId)
 Engine.version -- string field on the Engine table (project version, `"0.3.0"`)
 ```
 
@@ -1575,70 +1569,6 @@ CnCNet may launch `gamemd-spawn.exe`; integrations must therefore resolve the ac
 
 ---
 
-# 🔭 Barrel Elevation (M16, experimental)
-
-Dynamic barrel pitch/elevation for voxel-turret units. The automatic mode is
-always on in the diagnostic mod: every unit with a voxel turret gets a
-distance-based pitch (8° at 4 cells → 55° at 14 cells) via a draw-time
-`FireAngle` swap in a `UnitClass::DrawAsVXL` detour (`src/barrel_pitch.cpp`).
-Draw-only, client-local, simulation untouched — CnCNet-safe.
-
-> ⚠️ **Asset requirement (proven 2026-09-20):** stock YR vehicles fuse turret
-> and barrel into one voxel, and `FireAngle` only rotates a SEPARATE barrel
-> voxel (ModEnc; community-confirmed). On stock units the mechanism applies
-> but cannot show visible movement. Visible elevation requires an asset with
-> a separate barrel voxel and/or a multi-frame turret HVA (pose frames).
-
-## `Engine.SetBarrelPitchOverride(unitId, pitchDegrees)`
-
-Manual pitch for one unit. `0` horizontal, `90` straight up, negative allowed
-(below horizontal), clamped to `[-90, 90]`.
-
-```lua
-Engine.SetBarrelPitchOverride(unitId, 35.0)
-```
-
-**Returns:** `true`.
-
----
-
-## `Engine.SetBarrelPitchAuto(unitId, enabled)`
-
-Per-unit AUTO mode: pitch computed natively each draw call from the live
-target distance; without a target the unit draws vanilla.
-
-```lua
-Engine.SetBarrelPitchAuto(unitId, true)
-```
-
-**Returns:** `true`.
-
----
-
-## `Engine.SetBarrelPitchAutoAll(enabled)`
-
-Global AUTO mode (used by the diagnostic mod, no keys): every voxel-turret
-unit — player and AI alike — pitches by its live target distance.
-
-```lua
-Engine.SetBarrelPitchAutoAll(true)
-```
-
-**Returns:** `true`.
-
----
-
-## `Engine.GetBarrelPitchAutoCount()`
-
-Number of units that drew with an AUTO-computed pitch on recent frames.
-
-```lua
-local n = Engine.GetBarrelPitchAutoCount()
-```
-
-**Returns:** `number`.
-
----
 
 ## `unit:GetTurretAnimFrame()` / `unit:SetTurretAnimFrame(frame)` /
 ## `unit:GetTurretAnimFrameCount()`
