@@ -478,21 +478,6 @@ Examples:
 
 ---
 
-## `unit:AttachParticleSystem(name)`
-
-Attaches a particle system to the object.
-
-```lua
-unit:AttachParticleSystem("DamageSmokeSys")
-```
-
-**Parameters:**
-
-- `name` — particle-system identifier
-
-**Returns:** `boolean`.
-
----
 
 
 ## `unit:Sell()`
@@ -1110,16 +1095,10 @@ if Input.WasKeyPressed(0x54) then -- T, once per press
 end
 ```
 
-#### Global `AI` table — production (BLOCKED live, do not design on it)
+#### Global `AI` table — production counts
 
-Registered in `src/bindings_production.cpp:120-124`; absent from this
-reference until now. `PROJECT/GATES.md` Gate 2 records
-`AI.QueueUnit` as accepted-but-no-output live (2 runs) — BLOCKED.
-
-```lua
-AI.QueueUnit(house, "APOC") -- -> boolean (accepted, not produced live)
-AI.CountUnit(house, "APOC") -- -> integer (factory queue counts)
-```
+`AI.CountUnit(house, "APOC")` → integer (factory queue counts).
+`AI.QueueUnit` was removed in api-cleanup (accepted-but-no-output live).
 
 #### `Engine` extras beyond §Engine API
 

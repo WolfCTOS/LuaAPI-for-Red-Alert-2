@@ -30,53 +30,6 @@ HouseClass* CheckHouse(lua_State* L, int idx)
     return pHouse;
 }
 
-// AI.QueueUnit(house, "DRED") -> boolean
-int AI_QueueUnit(lua_State* L)
-{
-    HouseClass* pHouse = CheckHouse(L, 1);
-    const char* typeName = luaL_checkstring(L, 2);
-
-    if (!pHouse) {
-        lua_pushboolean(L, 0);
-        return 1;
-    }
-
-    TechnoTypeClass* pType = TechnoTypeClass::Find(typeName);
-
-    if (!pType) {
-        return luaL_error(
-            L,
-            "AI.QueueUnit: unknown techno type '%s'",
-            typeName
-        );
-    }
-
-    bool produced = false;
-
-    for (auto* pFactory : FactoryClass::Array) {
-
-        if (!pFactory)
-            continue;
-
-        if (pFactory->Owner != pHouse)
-            continue;
-
-        if (pFactory->DemandProduction(pType, pHouse, true)) {
-            produced = true;
-            break;
-        }
-    }
-
-    LUA_LOG_INFO(
-        "[Production] House={} request={} result={}",
-        pHouse->get_ID(),
-        typeName,
-        produced ? "accepted" : "rejected"
-    );
-
-    lua_pushboolean(L, produced ? 1 : 0);
-    return 1;
-}
 
 
 // AI.CountUnit(house, "DRED") -> integer
@@ -118,7 +71,6 @@ int AI_CountUnit(lua_State* L)
 }
 
 const luaL_Reg kProductionFunctions[] = {
-    { "QueueUnit", AI_QueueUnit },
     { "CountUnit", AI_CountUnit },
     { nullptr, nullptr }
 };

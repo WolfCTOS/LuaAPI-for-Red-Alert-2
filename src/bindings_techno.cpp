@@ -1358,28 +1358,6 @@ int Techno_SetHealthRatio(lua_State* L) {
     return 0;
 }
 
-// techno:AttachParticleSystem(sys_name) -> nil
-// Attaches a particle system to the techno (e.g. "DamageSmokeSys", "DamageFireSys").
-// The engine will render this effect during the next frame cycle.
-int Techno_AttachParticleSystem(lua_State* L) {
-    auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno))
-        return 0;
-
-    const char* sysName = luaL_checkstring(L, 2);
-    if (!sysName || !*sysName) {
-        luaL_error(L, "AttachParticleSystem: invalid system name");
-        return 0;
-    }
-
-    // YRpp: TechnoClass has a particle system queue via AddEffects / RemoveEffects.
-    // We'll store the system name and let the engine's render loop apply it.
-    // For now, log the request and mark the techno for particle re-evaluation.
-    LUA_LOG_INFO("[Effects] Attaching particle system '{}' to {}", sysName, pTechno->GetType()->get_ID());
-    // TODO: integrate with game's effect system when available.
-    (void)sysName; // suppress unused warning for now;
-    return 0;
-}
 
 // === Gate 7.3: Spatial API ===
 
@@ -1571,7 +1549,6 @@ const luaL_Reg kTechnoMethods[] = {
     { "TakeDamage",    Techno_TakeDamage    },
     { "Disable",       Techno_Disable       },
     { "SetHealthRatio", Techno_SetHealthRatio },
-    { "AttachParticleSystem", Techno_AttachParticleSystem },
     { "IronCurtain",    Techno_IronCurtain    },
     { "Sell",           Techno_Sell           },
     { nullptr, nullptr }
@@ -2108,8 +2085,6 @@ void LogGarrisonProbe() {
 }
 
 
-// (Phase-2 spike block removed 2026-09-24 per its REMOVE-ME checklist;
-// production House_SmartAILose bridge lives in bindings_house.cpp.)
 
 
 
