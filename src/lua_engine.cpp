@@ -10,7 +10,6 @@
 #include "hook_profiler.h"
 #include "weapon_override.h"
 #include "harvester_return.h"
-#include "cell_labels.h"
 #include "dynamic_fow_poc.h"
 #include "fog_gap_probe.h"
 
@@ -629,7 +628,6 @@ lua_State* CreateEngine() {
 
 
 
-    CellLabels::RegisterBindings(L);
 
 
     // TEMPORARY diagnostic PoC bridge: lets a Lua mod steer the existing
@@ -1131,8 +1129,6 @@ void InstallGameHook() {
 
 
 
-    // CellClass::DrawOverlay (per-cell labels, e.g. crate countdown, draw-only)
-    LuaAPI::CellLabels::Install();
 
 
     // TEMPORARY diagnostic PoC: DrawFog cell capture + frame-index substitution
@@ -1451,8 +1447,6 @@ void ResetSession() {
     LuaAPI::WeaponOverride::ClearAll();
 
 
-    // Drop cell labels: their keys are CellClass* from the previous map.
-    LuaAPI::CellLabels::ClearAll();
 
     // Clear forced harvester return targets (per-session).
     LuaAPI::HarvesterReturn::ClearAll();
