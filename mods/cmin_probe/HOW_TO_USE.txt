@@ -1,7 +1,7 @@
 CMIN Probe (cmin_probe) — auto mode, how to use
 ================================================
 
-This mod is a small Lua-only probe/controller for the Chrono Miner (CMIN) on LuaAPI 0.3.0.
+This mod is a small Lua-only probe/controller for the Chrono Miner (CMIN) on LuaAPI 0.4.0.
 It does NOT use hotkeys and you do NOT need to give it commands. It watches your own CMIN(s)
 and, when a CMIN is attacked, it automatically tries to send it back toward your own refinery
 and then return it to its old mining place when safe. It also writes [cmin_probe] lines to
@@ -38,7 +38,7 @@ What the mod does automatically (no user commands)
 
 1) Enable the mod in a COPY of your game (disable all other mods)
 ----------------------------------------------------------------
-- Use a separate copy of Yuri's Revenge with LuaAPI 0.3.0 installed.
+- Use a separate copy of Yuri's Revenge with LuaAPI 0.4.0 installed.
 - Copy the folder "mods/cmin_probe" into the game's "mods" folder (next to LuaAPI.dll).
 - Open "mods/active_mods.txt" in that game copy and leave ONLY cmin_probe enabled.
   Comment out every other mod with # (including radiation and smart_ai). Example:

@@ -1,4 +1,4 @@
-# Changelog — LuaAPI 0.3.0
+# Changelog — LuaAPI 0.4.0
 
 Baseline: `0.2.0` = `1c8cb04` (the commit that set the version strings to `0.2.0`).
 Scope: `git diff 1c8cb04..HEAD`. Public API names were taken from the function tables in
@@ -6,6 +6,12 @@ Scope: `git diff 1c8cb04..HEAD`. Public API names were taken from the function t
 `kProductionFunctions` — and from the `lua_setfield(L, -2, "Name")`
 registrations, comparing `1c8cb04` with this release. Only entries
 with a basis in that diff are listed.
+
+## 0.4.0 — BREAKING: API cleanup
+
+`Engine.version` bumped to `0.4.0`. 43 bindings removed: bounty (`MarkBounty`, `ClearBountyMark`, `ClearBountyMarks`, `SetBountyDrawMode`); barrel_pitch (10); veterancy_bar (6); veterancy_xp (2); cell_labels (4); radiation (11 World cell/RadSite bindings); crates (`GetCrates`, `RemoveCrate`); `AttachParticleSystem`; `AI.QueueUnit`; `Engine.__SmartAILose`; `Techno:Disable`.
+
+Current API surface: **111 registered functions plus the `Engine.version` field**. Breaking change — all mods using the removed bindings must be rewritten or retired. Full current inventory: `PROJECT/BINDINGS_INVENTORY_AND_MOD_IDEAS.md`.
 
 ## Added
 

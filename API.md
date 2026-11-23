@@ -1,6 +1,6 @@
 # LuaAPI for Red Alert 2 — API Reference
 
-> **Version:** `0.3.0` (Beta)
+> **Version:** `0.4.0` (Beta)
 > **Milestone:** `11`  
 > **Target:** `gamemd.exe` — Yuri's Revenge 1.001  
 > **Last Updated:** `2026-11-23` (api-cleanup: removed 43 bindings and their modules; see `PROJECT/BINDINGS_INVENTORY_AND_MOD_IDEAS.md` for the current surface)
@@ -8,6 +8,16 @@
 This document is the reference for the **currently implemented LuaAPI interface**.
 
 > ⚠️ **Important:** This file documents implemented bindings. Planned or experimental systems must not be presented as stable API.
+
+---
+
+## 0.4.0 — BREAKING: API cleanup
+
+`Engine.version` is now `0.4.0`. 43 bindings were removed together with their C++ implementations and modules: bounty, barrel_pitch, veterancy_bar, veterancy_xp, cell_labels, radiation (cell RadLevel / RadSite snapshots), crates, `AttachParticleSystem`, `AI.QueueUnit`, `Engine.__SmartAILose`, `Techno:Disable`.
+
+Current surface: **111 registered functions plus the `Engine.version` field**. Removed mods: `bounty_hunter`, `barrel_elevation_diag`. See `PROJECT/BINDINGS_INVENTORY_AND_MOD_IDEAS.md`.
+
+⚠️ Breaking change: Lua mods calling any removed binding will fail to load or error at runtime. This is not compatible with mods written against the previous API line.
 
 ---
 
@@ -1088,7 +1098,7 @@ The production request command was removed in api-cleanup (accepted-but-no-outpu
 #### `Engine` extras beyond §Engine API
 
 ```lua
-Engine.version -- string field on the Engine table (project version, `"0.3.0"`)
+Engine.version -- string field on the Engine table (project version, `"0.4.0"`)
 ```
 
 ---

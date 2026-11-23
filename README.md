@@ -47,10 +47,10 @@ The project follows three core principles:
 - 🎮 **Lua controls gameplay behavior**
 - 🛡️ **Only implemented and tested functionality is documented as verified**
 
-> **Project Stage:** **Beta** (`0.3.0`; Alpha history: see `Yuris-Echo/MODDB_ALPHA_RELEASE.md`)
+> **Project Stage:** **Beta** (`0.4.0`; Alpha history: see `Yuris-Echo/MODDB_ALPHA_RELEASE.md`)
 > **Current Release Tag:** `v0.3.0` — *Beta release (`v0.1.0` was a historical milestone tag, not a production claim)*
 > **Current Focus:** Documentation/gate reset (`PROJECT/GATES.md`); research: Dynamic Unit Behavior
-> **Development API Line:** `0.3.0`
+> **Development API Line:** `0.4.0`
 > **Target:** Yuri's Revenge `1.001`
 > **Primary targets:** Singleplayer and Skirmish  
 > **CnCNet:** compatible environment and tested in practice; active CnCNet development is currently paused
@@ -76,10 +76,10 @@ The project follows three core principles:
 
 | Property | Value |
 |---|---|
-| **Project Stage** | Beta (`0.3.0`) |
+| **Project Stage** | Beta (`0.4.0`) |
 | **Current Release Tag** | `v0.3.0` (tag name predates the `0.3.0` renumber; `v1.0.0` was historical — see `Yuris-Echo/MODDB_ALPHA_RELEASE.md`) |
 | **Current Focus** | Gate reset — `PROJECT/GATES.md` |
-| **Development API Line** | `0.3.0` |
+| **Development API Line** | `0.4.0` |
 | **Game** | Yuri's Revenge `1.001` |
 | **Primary Process** | `gamemd.exe` |
 | **CnCNet Process** | `gamemd-spawn.exe` |
