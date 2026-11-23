@@ -28,14 +28,6 @@ namespace {
 
 constexpr const char* kMetaName = "LuaAPI.Techno";
 
-// Timed-disable registry, processed every frame from OnGameFrame.
-struct DisableEntry {
-    TechnoClass* ptr;
-    bool isBuilding;
-    bool hadPower;        // BuildingClass::HasPower prior to the blackout
-    unsigned int expiryFrame;
-};
-std::vector<DisableEntry> g_disabledEntries;
 
 bool IsValid(TechnoClass* pTechno) {
     return pTechno != nullptr && pTechno->Health > 0;
@@ -488,47 +480,6 @@ int Techno_TakeDamage(lua_State* L) {
     return 1;
 }
 
-// obj:Disable(duration_frames)
-//
-// Real EMP-style lock:
-// - buildings: cut HasPower (drives IsPowerOnline(), so weapons stop firing)
-//   AND call DisableStuff() (switched-off state);
-// - feet: start the game's own ParalysisTimer (giant-squid mechanism)
-//   AND set Deactivated.
-// All state is restored automatically when the timer expires.
-int Techno_Disable(lua_State* L) {
-LuaAPI::CrashReporter::Note("Techno_Disable");
-auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno))
-        return 0;
-
-    lua_Integer frames = luaL_checkinteger(L, 2);
-    if (frames <= 0)
-        return 0;
-
-    DisableEntry entry{};
-    entry.ptr = pTechno;
-    entry.expiryFrame = Unsorted::CurrentFrame + static_cast<unsigned int>(frames);
-
-    if (pTechno->WhatAmI() == AbstractType::Building) {
-        auto* pBuilding = static_cast<BuildingClass*>(pTechno);
-        entry.isBuilding = true;
-        entry.hadPower = pBuilding->HasPower;
-        pBuilding->HasPower = false;      // IsPowerOnline() -> false: no firing
-        pBuilding->DisableStuff();        // official switched-off state
-        pTechno->Deactivated = true;
-    } else {
-        entry.isBuilding = false;
-        entry.hadPower = true;
-        // Units/infantry are always FootClass-derived.
-        static_cast<FootClass*>(pTechno)->ParalysisTimer.Start(static_cast<int>(frames)); // native paralysis
-        pTechno->Deactivated = true;
-    }
-
-    g_disabledEntries.push_back(entry);
-    LUA_LOG_INFO("[Combat] EMP Lock applied to {} for {} frames", pTechno->GetType()->get_ID(), frames);
-    return 0;
-}
 
 // --- navigation (FootClass only: units / infantry / aircraft) ---------------
 
@@ -1547,7 +1498,6 @@ const luaL_Reg kTechnoMethods[] = {
     { "IsUndeploying", Techno_IsUndeploying },
     { "GetTarget",     Techno_GetTarget     },
     { "TakeDamage",    Techno_TakeDamage    },
-    { "Disable",       Techno_Disable       },
     { "SetHealthRatio", Techno_SetHealthRatio },
     { "IronCurtain",    Techno_IronCurtain    },
     { "Sell",           Techno_Sell           },
@@ -1927,54 +1877,6 @@ int Input_WasKeyPressed(lua_State* L) {
 
 } // anonymous namespace
 
-// Checks whether the pointer is still present in the engine's active object
-// arrays. Only compares addresses - never dereferences ptr.
-bool StillExists(TechnoClass* ptr) {
-    if (!ptr)
-        return false;
-
-    for (int i = 0; i < BuildingClass::Array.Count; ++i)
-        if (BuildingClass::Array.GetItem(i) == ptr) return true;
-    for (int i = 0; i < UnitClass::Array.Count; ++i)
-        if (UnitClass::Array.GetItem(i) == ptr) return true;
-    for (int i = 0; i < InfantryClass::Array.Count; ++i)
-        if (InfantryClass::Array.GetItem(i) == ptr) return true;
-    for (int i = 0; i < AircraftClass::Array.Count; ++i)
-        if (AircraftClass::Array.GetItem(i) == ptr) return true;
-
-    return false;
-}
-
-void ProcessDisabledObjects(unsigned int currentFrame) {
-    for (auto it = g_disabledEntries.begin(); it != g_disabledEntries.end();) {        // Validate BEFORE any dereference: objects destroyed by damage/victory
-        // are freed by the engine and must never be touched again.
-        bool alive = StillExists(it->ptr) && it->ptr->Health > 0;
-        if (!alive) {
-            it = g_disabledEntries.erase(it); // dangling or dead: drop silently
-            continue;
-        }
-
-        if (currentFrame >= it->expiryFrame) {
-            if (it->isBuilding) {
-                auto* pBuilding = static_cast<BuildingClass*>(it->ptr);
-                pBuilding->EnableStuff();
-                pBuilding->HasPower = it->hadPower; // restore pre-blackout state
-                if (pBuilding->Deactivated)
-                    pBuilding->Deactivated = false;
-            } else if (it->ptr->Deactivated) {
-                it->ptr->Deactivated = false; // ParalysisTimer expires on its own
-            }
-            LUA_LOG_INFO("[Combat] EMP Lock removed from {}", it->ptr->GetType()->get_ID());
-            it = g_disabledEntries.erase(it);
-        } else {
-            ++it;
-        }
-    }
-}
-
-void ClearDisabledObjects() {
-    g_disabledEntries.clear();
-}
 
 void ClearKeyPrevState() {
     for (int i = 0; i < 256; ++i)

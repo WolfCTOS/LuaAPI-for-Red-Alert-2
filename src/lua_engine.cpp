@@ -1170,8 +1170,6 @@ void OnGameFrame() {
     if (!IsInGameMatch())
         return;
 
-    LuaAPI::ProcessDisabledObjects(
-        Unsorted::CurrentFrame);
 
     LuaAPI::HarvesterReturn::EnforceFrame(
         Unsorted::CurrentFrame);
@@ -1455,10 +1453,6 @@ void ResetSession() {
     // captured cell, so nothing carries over from the previous session.
     LuaAPI::DynamicFowPoc::Disable();
 
-    // Gate 1.3: drop timed-disable entries (raw TechnoClass* + stale expiry
-    // frames from the previous match) and key edge-detect state. Neither
-    // touches the engine — pure native-container clears.
-    LuaAPI::ClearDisabledObjects();
     LuaAPI::ClearKeyPrevState();
 
     // 1b. Сброс состояния дебаг-консоли.

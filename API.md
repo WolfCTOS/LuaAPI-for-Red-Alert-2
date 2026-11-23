@@ -439,21 +439,6 @@ The implementation uses a fallback warhead chain when the requested warhead cann
 
 ---
 
-## `unit:Disable(frames)`
-
-Temporarily disables a techno using native engine mechanisms.
-
-```lua
-unit:Disable(90)
-```
-
-**Parameters:**
-
-- `frames` — duration in logical game frames
-
-Buildings use their power/disabled state; mobile objects use the engine's paralysis mechanism. State is restored when the timer expires.
-
----
 
 ## `unit:SetHealthRatio(percent)`
 
