@@ -963,45 +963,6 @@ if Engine.WeaponExists("ZeusTrail") then
 end
 ```
 
-### `World.SetCellRadLevel(x, y, delta)` → `boolean`
-### `World.GetCellRadLevel(x, y)` → `number` \| `nil`
-### `World.IsCellRadiated(x, y)` → `boolean` \| `nil`
-
-Raise, lower or read the **engine's own per-cell radiation level**
-(`CellClass::RadLevel`, `third_party/YRpp/CellClass.h:444`). The accessors are
-the game's: `RadLevel_Increase` / `RadLevel_Decrease` (`CellClass.h:249,252`)
-and `IsRadiated` (`CellClass.h:243`). `delta > 0` raises, `delta < 0` lowers.
-`nil` from the getters means off-map or an unresolved cell; `false` from the
-setter means the same, or `delta == 0`.
-
-This is **not** a rendering hook, and that is the point. The green irradiated
-ground in RA2/YR is drawn by the engine from this scalar, and the engine decays
-it on its own. The Radiation Control Center and the Prism Tower raise it
-through these same accessors, so a scripted hazard stays consistent with a real
-Rad Site instead of drifting from it. A weather effect that greens the ground
-costs two engine calls per cell and touches no draw path — which matters,
-because a render detour in this codebase has already produced visible
-artefacts (`src/dynamic_fow_poc.cpp`).
-
-```lua
--- Desolator-style irradiated patch, 10x10 cells
-for y = 50, 60 do
-    for x = 50, 60 do
-        World.SetCellRadLevel(x, y, 0.35)
-    end
-end
-if World.IsCellRadiated(55, 55) then ... end
-```
-
-> **Gameplay caveat.** A cell with a high `RadLevel` also makes the **engine**
-> damage infantry standing on it. Raising it therefore adds damage that no
-> Lua-side accounting attributes to anyone, and a mod that refunds "damage it
-> dealt" will under-refund. Treat the level as a tunable and read
-> `GetCellRadLevel` to observe what the engine actually holds rather than
-> assuming. To clear ground, subtract exactly the level the engine reports
-> (`SetCellRadLevel(x, y, -GetCellRadLevel(x, y))`) — a fixed delta cannot
-> cancel a level accumulated over many ticks.
-
 ### `Engine.WarheadExists(id)` → `boolean`
 
 Checks whether a warhead ID exists in the loaded rules

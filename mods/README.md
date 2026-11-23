@@ -6,7 +6,8 @@
 `mods/<id>` имеет приоритет над `scripts/mods/<id>`.
 
 Активный набор задаётся файлом `mods/active_mods.txt` (сейчас:
-`bounty_hunter`, `smart_ai`, `radiation`).
+`smart_ai`). `bounty_hunter` и `radiation` удалены при api-cleanup
+вместе со своими биндингами.
 Загрузчик (`scripts/init.lua`) грузит **только** перечисленные там моды.
 
 Сравнение с GitHub (`origin/main`, commit `ef0ce25`):

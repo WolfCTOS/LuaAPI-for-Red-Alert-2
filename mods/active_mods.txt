@@ -1,3 +1,2 @@
 # LuaAPI active mods - one mod ID per line
 smart_ai
-radiation
