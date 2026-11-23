@@ -10,7 +10,6 @@
 #include "hook_profiler.h"
 #include "weapon_override.h"
 #include "harvester_return.h"
-#include "veterancy_xp.h"
 #include "cell_labels.h"
 #include "dynamic_fow_poc.h"
 #include "fog_gap_probe.h"
@@ -632,7 +631,6 @@ lua_State* CreateEngine() {
 
     CellLabels::RegisterBindings(L);
 
-    VeterancyXp::RegisterBindings(L);
 
     // TEMPORARY diagnostic PoC bridge: lets a Lua mod steer the existing
     // pixel-source override via DynamicFow.SetCell(x, y, true). Never writes
@@ -1136,8 +1134,6 @@ void InstallGameHook() {
     // CellClass::DrawOverlay (per-cell labels, e.g. crate countdown, draw-only)
     LuaAPI::CellLabels::Install();
 
-    // Participation XP: BuildingClass/FootClass::ReceiveDamage wrappers
-    LuaAPI::VeterancyXp::Install();
 
     // TEMPORARY diagnostic PoC: DrawFog cell capture + frame-index substitution
     // at the shape-frame resolver. Opt-in since 2026-09-29 (crash bisection):
@@ -1454,8 +1450,6 @@ void ResetSession() {
     // Clear per-session weapon overrides.
     LuaAPI::WeaponOverride::ClearAll();
 
-
-    LuaAPI::VeterancyXp::ClearAll();
 
     // Drop cell labels: their keys are CellClass* from the previous map.
     LuaAPI::CellLabels::ClearAll();

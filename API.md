@@ -988,43 +988,6 @@ local n = Engine.GetCellLabelCount()
 **Returns:** `number`.
 
 ---
-
-## `Engine.SetParticipationXp(enabled)`
-
-Turns participation XP on or off. When a unit or building is destroyed by
-several attackers, the **last hitter keeps the engine's full kill XP** and
-every other attacker receives a share of the victim's XP proportional to the
-damage it dealt.
-
-The share uses the same normalized scale as the rank system:
-
-```text
-xp = victimCost * (attackerDamage / totalDamage)
-     / (attackerCost * VeteranRatio)
-```
-
-The last hitter is not double-paid. The feature is client-side logic but it
-**writes Veterancy values**, so every participant needs the same LuaAPI
-build for multiplayer synchronization.
-
-```lua
-Engine.SetParticipationXp(true)
-```
-
-**Returns:** `boolean` (the new state).
-
----
-
-## `Engine.GetParticipationXp()`
-
-Returns whether participation XP is enabled.
-
-```lua
-local on = Engine.GetParticipationXp()
-```
-
-**Returns:** `boolean`.
-
 ---
 
 # 🎮 Game API
