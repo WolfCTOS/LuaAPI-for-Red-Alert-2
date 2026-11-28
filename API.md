@@ -805,6 +805,86 @@ local teams = World.GetAITeams()
 > regular `MoveTo`/`Attack` primitives (vanilla may re-task them — no
 > order lease, see CnCNet/Multiplayer notes).
 
+## `World.GetTechnoType(id)`
+
+Returns a read-only snapshot of **vanilla YRpp** `TechnoTypeClass` data, or
+`nil` for an unknown/empty id. No userdata, no engine writes.
+
+```lua
+local t = World.GetTechnoType("APOC")
+-- t.ID, t.Name, t.Cost, t.Strength, t.Speed, t.Sight, t.ROT,
+-- t.Passengers, t.BuildLimit, t.TechLevel
+-- t.Armor, t.MovementZone, t.SpeedType, t.BuildTimeMultiplier
+-- t.OwnerFlags, t.RequiredHouses, t.ForbiddenHouses (bitmasks)
+-- t.Cloakable, t.Crusher, t.OmniCrusher, t.DetectDisguise,
+-- t.ResourceGatherer, t.OpenTopped
+-- t.Weapons[1..18], t.EliteWeapons[1..18] -- weapon IDs, "" for empty slots
+-- t.Prerequisite[1..n] -- base prerequisite list
+-- t.VeteranAbilities[1..18], t.EliteAbilities[1..18] -- vanilla ability bits
+```
+
+> ⚠️ **Vanilla values only.** Ares/Phobos store effective values in their own
+> ext data: Ares can add weapon slots beyond 18, extra prerequisites and new
+> `ArmorTypes`; Phobos adds `ExtraWarheads` and shields that override armour at
+> runtime. Those are **not** reflected here. See
+> `PROJECT/AUDIT_ARES_PHOBOS.md` for the duplication audit.
+
+**Grade:** STATIC VERIFIED (YRpp fields), UNVERIFIED LIVE.
+
+---
+
+## `World.GetWeaponType(id)`
+
+Returns a read-only snapshot of **vanilla** `WeaponTypeClass` data, or `nil`
+for an unknown/empty id. The lookup is case-insensitive and read-only
+(`WeaponTypeClass::Find`; `FindOrAllocate` is deliberately not used).
+
+```lua
+local w = World.GetWeaponType("ApocAP")
+-- w.ID, w.Name, w.Damage, w.ROF, w.Range, w.RangeCells,
+-- w.MinimumRange, w.Burst, w.Speed, w.AmbientDamage
+-- w.Projectile, w.Warhead -- type IDs
+-- w.Flags.OmniFire / IsLaser / IsRailgun / Spawner / AreaFire / IsSonic /
+--   FireWhileMoving / DisguiseFireOnly / InfiniteMindControl / Charges /
+--   IsElectricBolt
+```
+
+`Range` is the raw engine value (`int(256 * ini)`); `RangeCells = Range / 256`.
+
+> ⚠️ **Vanilla values only.** Phobos `ExtraWarheads`, `.DamageOverrides` etc.
+> are ext data and are not included. Ares only declares `[WeaponTypes]` and
+> exposes no read API. See `PROJECT/AUDIT_ARES_PHOBOS.md`.
+
+**Grade:** STATIC VERIFIED (YRpp fields), UNVERIFIED LIVE.
+
+---
+
+## `World.GetWarheadType(id)`
+
+Returns a read-only snapshot of **vanilla** `WarheadTypeClass` data, or `nil`
+for an unknown/empty id. The lookup is case-insensitive and read-only
+(`WarheadTypeClass::Find`).
+
+```lua
+local wh = World.GetWarheadType("NUKE")
+-- wh.ID, wh.Name, wh.InfDeath, wh.ProneDamage, wh.Deform,
+-- wh.CombatLightSize, wh.CellSpread, wh.CellInset, wh.PercentAtMax,
+-- wh.Paralyzes, wh.ShakeXlo/hi, wh.ShakeYlo/hi
+-- wh.Verses[1..11] -- vanilla damage multipliers by armour index
+-- wh.Flags.Radiation / Wall / WallAbsoluteDestroyer / Wood / Tiberium /
+--   MindControl / Psychedelic / AffectsAllies / Bullets / Conventional /
+--   PsychicDamage / IvanBomb / Temporal / Poison / Fire / Sonic /
+--   Culling / BombDisarm / NukeMaker
+```
+
+> ⚠️ **Vanilla values only.** Phobos `Shield.*`, `Crit.*`, `TransactMoney`,
+> `DetonateOnAllMapObjects`, `EffectsRequireVerses` and similar effects are
+> ext data and are not included. See `PROJECT/AUDIT_ARES_PHOBOS.md`.
+
+**Grade:** STATIC VERIFIED (YRpp fields), UNVERIFIED LIVE.
+
+---
+
 ## `World.GetWaypoint(id)`
 
 Returns the coordinates of a map waypoint, read live from the scenario's

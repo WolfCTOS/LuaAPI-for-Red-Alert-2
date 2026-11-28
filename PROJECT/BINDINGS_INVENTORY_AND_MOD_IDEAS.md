@@ -2,12 +2,12 @@
 
 Дата: 2026-11-23. Ветка `api-cleanup`. Грейд: **STATIC VERIFIED** по регистрационным таблицам в `src/*`. Рантайм-поведение без свежего матч-лога — **RUNTIME UNKNOWN**.
 
-**0.3.0 — Breaking change:** удалено 43 функции (bounty, barrel_pitch, veterancy_bar, veterancy_xp, cell_labels, radiation, crates, `AttachParticleSystem`, `AI.QueueUnit`, `Engine.__SmartAILose`, `Techno:Disable`). Текущая поверхность: 111 функций + поле `version`.
+**0.3.0 — Breaking change:** удалено 43 функции (bounty, barrel_pitch, veterancy_bar, veterancy_xp, cell_labels, radiation, crates, `AttachParticleSystem`, `AI.QueueUnit`, `Engine.__SmartAILose`, `Techno:Disable`). Текущая поверхность: 113 функций + поле `version`.
 
 ## Итоговое число
 
-**111 зарегистрированных функций + поле `Engine.version` = 112 публичных имени.**
-До cleanup было 154 функции + version. Удалено 43 функции.
+**113 зарегистрированных функций + поле `Engine.version` = 114 публичных имени.**
+До cleanup было 154 функции + version. Удалено 43, добавлено 2 (`World.GetWeaponType`, `World.GetWarheadType`). `World.GetTechnoType` расширен новыми ключами без нового имени.
 
 ## Глобальные таблицы
 
@@ -25,7 +25,7 @@
 
 ## World (20)
 
-`GetBuildings`, `GetUnits`, `GetAircraft`, `GetAllUnits`, `GetWaypoint`, `GetUnitsInRadius`, `GetSelectedUnits`, `GetSelectedTechnos`, `GetTechnoType`, `GetCell`, `GetAITeams`; FOW: `GetFogState`, `IsLocationShrouded`, `GetFogRegion`, `IsCellLit`, `SetCellShrouded`, `FlushShroudRedraw`, `NativeReshroud`; радиация через движок: `DetonateAt`, `DetonateAtFromUnit` (зависят от хука Phobos `0x469150`).
+`GetBuildings`, `GetUnits`, `GetAircraft`, `GetAllUnits`, `GetWaypoint`, `GetUnitsInRadius`, `GetSelectedUnits`, `GetSelectedTechnos`, `GetTechnoType`, `GetWeaponType`, `GetWarheadType`, `GetCell`, `GetAITeams`; FOW: `GetFogState`, `IsLocationShrouded`, `GetFogRegion`, `IsCellLit`, `SetCellShrouded`, `FlushShroudRedraw`, `NativeReshroud`; радиация через движок: `DetonateAt`, `DetonateAtFromUnit` (зависят от хука Phobos `0x469150`).
 
 ## Input / game
 

@@ -1,0 +1,7 @@
+{
+  "id": "LuaAPI_030_Test",
+  "name": "LuaAPI 0.3.0 P0 smoke test",
+  "version": "0.1.0",
+  "description": "Contract checks for World.GetWeaponType, World.GetWarheadType and extended World.GetTechnoType",
+  "requires": ["LuaAPI 0.3.0"]
+}

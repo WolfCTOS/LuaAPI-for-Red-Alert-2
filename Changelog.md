@@ -11,7 +11,30 @@ with a basis in that diff are listed.
 
 `Engine.version` set to `0.3.0` for this cleanup release. 43 bindings removed: bounty (`MarkBounty`, `ClearBountyMark`, `ClearBountyMarks`, `SetBountyDrawMode`); barrel_pitch (10); veterancy_bar (6); veterancy_xp (2); cell_labels (4); radiation (11 World cell/RadSite bindings); crates (`GetCrates`, `RemoveCrate`); `AttachParticleSystem`; `AI.QueueUnit`; `Engine.__SmartAILose`; `Techno:Disable`.
 
-Current API surface: **111 registered functions plus the `Engine.version` field**. Breaking change — all mods using the removed bindings must be rewritten or retired. Full current inventory: `PROJECT/BINDINGS_INVENTORY_AND_MOD_IDEAS.md`.
+Current API surface: **113 registered functions plus the `Engine.version` field**. Breaking change — all mods using the removed bindings must be rewritten or retired. Full current inventory: `PROJECT/BINDINGS_INVENTORY_AND_MOD_IDEAS.md`.
+
+### Added (P0 — YRpp read-only introspection)
+
+- `World.GetWeaponType(id)` → table | `nil` — read-only **vanilla** `WeaponTypeClass`
+  snapshot (Damage, ROF, Range/RangeCells, MinimumRange, Burst, Speed,
+  Projectile/Warhead IDs and a `Flags` subtable). Lookup uses
+  `WeaponTypeClass::Find`, never `FindOrAllocate`. Grade: STATIC VERIFIED,
+  UNVERIFIED LIVE.
+- `World.GetWarheadType(id)` → table | `nil` — read-only **vanilla**
+  `WarheadTypeClass` snapshot (Verses[1..11], InfDeath, CellSpread,
+  Paralyzes, Shake values and a `Flags` subtable). Grade: STATIC VERIFIED,
+  UNVERIFIED LIVE.
+- `World.GetTechnoType(id)` extended with vanilla-only keys: `Armor`,
+  `Weapons`/`EliteWeapons` (18 slots), `Prerequisite`, `OwnerFlags`,
+  `RequiredHouses`, `ForbiddenHouses`, `Cloakable`, `Crusher`,
+  `OmniCrusher`, `DetectDisguise`, `ResourceGatherer`, `OpenTopped`,
+  `MovementZone`, `SpeedType`, `BuildTimeMultiplier`,
+  `VeteranAbilities`/`EliteAbilities`. No new function name; backwards
+  compatible.
+- All three bindings are documented as **vanilla YRpp values only**: Ares/Phobos
+  ext data (Ares weapon slots >18 / extra prerequisites; Phobos
+  `ExtraWarheads`, shields, `Crit.*`, `TransactMoney`) is not exposed.
+  Duplication audit: `PROJECT/AUDIT_ARES_PHOBOS.md`.
 
 ## Added
 

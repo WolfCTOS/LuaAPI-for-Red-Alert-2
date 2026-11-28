@@ -2569,6 +2569,214 @@ static int World_GetCell(lua_State* L) {
     }
 }
 
+// World.GetWeaponType(id) -> table|nil (read-only vanilla WeaponType snapshot).
+// Ares/Phobos ext data (ExtraWarheads, .DamageOverrides, ...) is NOT included.
+// See PROJECT/AUDIT_ARES_PHOBOS.md for the duplication audit.
+static int World_GetWeaponType(lua_State* L) {
+    const char* id = luaL_checkstring(L, 1);
+    if (!id || id[0] == '\0') {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    struct Fields {
+        int damage, rof, range, minRange, burst, speed, ambientDamage;
+        const char* projectileId;
+        const char* warheadId;
+        const char* typeId;
+        const char* typeName;
+        bool omniFire, isLaser, isRailgun, spawner, areaFire, isSonic;
+        bool fireWhileMoving, disguiseFireOnly, infiniteMindControl;
+        bool charges, isElectricBolt;
+    } f{};
+    bool ok = false;
+
+    __try {
+        WeaponTypeClass* p = WeaponTypeClass::Find(id); // read-only; NEVER FindOrAllocate
+        if (p) {
+            f.typeId = p->ID;
+            f.typeName = p->Name;
+            f.damage = p->Damage;
+            f.rof = p->ROF;
+            f.range = p->Range;
+            f.minRange = p->MinimumRange;
+            f.burst = p->Burst;
+            f.speed = p->Speed;
+            f.ambientDamage = p->AmbientDamage;
+            f.projectileId = p->Projectile ? p->Projectile->ID : nullptr;
+            f.warheadId = p->Warhead ? p->Warhead->ID : nullptr;
+            f.omniFire = p->OmniFire;
+            f.isLaser = p->IsLaser;
+            f.isRailgun = p->IsRailgun;
+            f.spawner = p->Spawner;
+            f.areaFire = p->AreaFire;
+            f.isSonic = p->IsSonic;
+            f.fireWhileMoving = p->FireWhileMoving;
+            f.disguiseFireOnly = p->DisguiseFireOnly;
+            f.infiniteMindControl = p->InfiniteMindControl;
+            f.charges = p->Charges;
+            f.isElectricBolt = p->IsElectricBolt;
+            ok = true;
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        ok = false;
+    }
+
+    if (!ok) {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    lua_newtable(L);
+    lua_pushinteger(L, f.damage);        lua_setfield(L, -2, "Damage");
+    lua_pushinteger(L, f.rof);           lua_setfield(L, -2, "ROF");
+    lua_pushinteger(L, f.range);         lua_setfield(L, -2, "Range");
+    lua_pushnumber(L, (lua_Number)f.range / 256.0); lua_setfield(L, -2, "RangeCells");
+    lua_pushinteger(L, f.minRange);      lua_setfield(L, -2, "MinimumRange");
+    lua_pushinteger(L, f.burst);         lua_setfield(L, -2, "Burst");
+    lua_pushinteger(L, f.speed);         lua_setfield(L, -2, "Speed");
+    lua_pushinteger(L, f.ambientDamage); lua_setfield(L, -2, "AmbientDamage");
+    if (f.typeId)    { lua_pushstring(L, f.typeId);    lua_setfield(L, -2, "ID"); }
+    if (f.typeName)  { lua_pushstring(L, f.typeName);  lua_setfield(L, -2, "Name"); }
+    if (f.projectileId) { lua_pushstring(L, f.projectileId); lua_setfield(L, -2, "Projectile"); }
+    if (f.warheadId) { lua_pushstring(L, f.warheadId); lua_setfield(L, -2, "Warhead"); }
+
+    lua_createtable(L, 0, 11);
+    lua_pushboolean(L, f.omniFire);             lua_setfield(L, -2, "OmniFire");
+    lua_pushboolean(L, f.isLaser);              lua_setfield(L, -2, "IsLaser");
+    lua_pushboolean(L, f.isRailgun);            lua_setfield(L, -2, "IsRailgun");
+    lua_pushboolean(L, f.spawner);              lua_setfield(L, -2, "Spawner");
+    lua_pushboolean(L, f.areaFire);             lua_setfield(L, -2, "AreaFire");
+    lua_pushboolean(L, f.isSonic);              lua_setfield(L, -2, "IsSonic");
+    lua_pushboolean(L, f.fireWhileMoving);      lua_setfield(L, -2, "FireWhileMoving");
+    lua_pushboolean(L, f.disguiseFireOnly);     lua_setfield(L, -2, "DisguiseFireOnly");
+    lua_pushboolean(L, f.infiniteMindControl);  lua_setfield(L, -2, "InfiniteMindControl");
+    lua_pushboolean(L, f.charges);              lua_setfield(L, -2, "Charges");
+    lua_pushboolean(L, f.isElectricBolt);       lua_setfield(L, -2, "IsElectricBolt");
+    lua_setfield(L, -2, "Flags");
+
+    return 1;
+}
+
+// World.GetWarheadType(id) -> table|nil (read-only vanilla WarheadType snapshot).
+// Phobos ext effects (Shield.*, Crit.*, TransactMoney, ...) are NOT included.
+static int World_GetWarheadType(lua_State* L) {
+    const char* id = luaL_checkstring(L, 1);
+    if (!id || id[0] == '\0') {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    struct Fields {
+        double verses[0xB];
+        double proneDamage, deform, combatLightSize;
+        int infDeath, paralyzes, shakeXlo, shakeXhi, shakeYlo, shakeYhi;
+        float cellSpread, cellInset, percentAtMax;
+        const char* typeId;
+        const char* typeName;
+        bool radiation, wall, wallAbsoluteDestroyer, wood, tiberium;
+        bool mindControl, psychedelic, affectsAllies, bullets, conventional;
+        bool psychicDamage, ivanBomb, temporal, poison, fire, sonic;
+        bool culling, bombDisarm, nukeMaker;
+    } f{};
+    bool ok = false;
+
+    __try {
+        WarheadTypeClass* p = WarheadTypeClass::Find(id); // read-only; NEVER FindOrAllocate
+        if (p) {
+            f.typeId = p->ID;
+            f.typeName = p->Name;
+            for (size_t i = 0; i < 0xB; ++i) f.verses[i] = p->Verses[i];
+            f.proneDamage = p->ProneDamage;
+            f.deform = p->Deform;
+            f.combatLightSize = p->CombatLightSize;
+            f.infDeath = static_cast<int>(p->InfDeath);
+            f.paralyzes = p->Paralyzes;
+            f.shakeXlo = p->ShakeXlo; f.shakeXhi = p->ShakeXhi;
+            f.shakeYlo = p->ShakeYlo; f.shakeYhi = p->ShakeYhi;
+            f.cellSpread = p->CellSpread;
+            f.cellInset = p->CellInset;
+            f.percentAtMax = p->PercentAtMax;
+            f.radiation = p->Radiation;
+            f.wall = p->Wall;
+            f.wallAbsoluteDestroyer = p->WallAbsoluteDestroyer;
+            f.wood = p->Wood;
+            f.tiberium = p->Tiberium;
+            f.mindControl = p->MindControl;
+            f.psychedelic = p->Psychedelic;
+            f.affectsAllies = p->AffectsAllies;
+            f.bullets = p->Bullets;
+            f.conventional = p->Conventional;
+            f.psychicDamage = p->PsychicDamage;
+            f.ivanBomb = p->IvanBomb;
+            f.temporal = p->Temporal;
+            f.poison = p->Poison;
+            f.fire = p->Fire;
+            f.sonic = p->Sonic;
+            f.culling = p->Culling;
+            f.bombDisarm = p->BombDisarm;
+            f.nukeMaker = p->NukeMaker;
+            ok = true;
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER) {
+        ok = false;
+    }
+
+    if (!ok) {
+        lua_pushnil(L);
+        return 1;
+    }
+
+    lua_newtable(L);
+    lua_pushinteger(L, f.infDeath);  lua_setfield(L, -2, "InfDeath");
+    lua_pushinteger(L, f.paralyzes); lua_setfield(L, -2, "Paralyzes");
+    lua_pushnumber(L, f.proneDamage);     lua_setfield(L, -2, "ProneDamage");
+    lua_pushnumber(L, f.deform);          lua_setfield(L, -2, "Deform");
+    lua_pushnumber(L, f.combatLightSize); lua_setfield(L, -2, "CombatLightSize");
+    lua_pushnumber(L, f.cellSpread);      lua_setfield(L, -2, "CellSpread");
+    lua_pushnumber(L, f.cellInset);       lua_setfield(L, -2, "CellInset");
+    lua_pushnumber(L, f.percentAtMax);    lua_setfield(L, -2, "PercentAtMax");
+    lua_pushinteger(L, f.shakeXlo); lua_setfield(L, -2, "ShakeXlo");
+    lua_pushinteger(L, f.shakeXhi); lua_setfield(L, -2, "ShakeXhi");
+    lua_pushinteger(L, f.shakeYlo); lua_setfield(L, -2, "ShakeYlo");
+    lua_pushinteger(L, f.shakeYhi); lua_setfield(L, -2, "ShakeYhi");
+    if (f.typeId)   { lua_pushstring(L, f.typeId);   lua_setfield(L, -2, "ID"); }
+    if (f.typeName) { lua_pushstring(L, f.typeName); lua_setfield(L, -2, "Name"); }
+
+    lua_createtable(L, 0xB, 0);
+    for (size_t i = 0; i < 0xB; ++i) {
+        lua_pushnumber(L, f.verses[i]);
+        lua_rawseti(L, -2, static_cast<int>(i) + 1);
+    }
+    lua_setfield(L, -2, "Verses");
+
+    lua_createtable(L, 0, 19);
+    lua_pushboolean(L, f.radiation);              lua_setfield(L, -2, "Radiation");
+    lua_pushboolean(L, f.wall);                   lua_setfield(L, -2, "Wall");
+    lua_pushboolean(L, f.wallAbsoluteDestroyer);  lua_setfield(L, -2, "WallAbsoluteDestroyer");
+    lua_pushboolean(L, f.wood);                   lua_setfield(L, -2, "Wood");
+    lua_pushboolean(L, f.tiberium);               lua_setfield(L, -2, "Tiberium");
+    lua_pushboolean(L, f.mindControl);            lua_setfield(L, -2, "MindControl");
+    lua_pushboolean(L, f.psychedelic);            lua_setfield(L, -2, "Psychedelic");
+    lua_pushboolean(L, f.affectsAllies);          lua_setfield(L, -2, "AffectsAllies");
+    lua_pushboolean(L, f.bullets);                lua_setfield(L, -2, "Bullets");
+    lua_pushboolean(L, f.conventional);           lua_setfield(L, -2, "Conventional");
+    lua_pushboolean(L, f.psychicDamage);          lua_setfield(L, -2, "PsychicDamage");
+    lua_pushboolean(L, f.ivanBomb);               lua_setfield(L, -2, "IvanBomb");
+    lua_pushboolean(L, f.temporal);               lua_setfield(L, -2, "Temporal");
+    lua_pushboolean(L, f.poison);                 lua_setfield(L, -2, "Poison");
+    lua_pushboolean(L, f.fire);                   lua_setfield(L, -2, "Fire");
+    lua_pushboolean(L, f.sonic);                  lua_setfield(L, -2, "Sonic");
+    lua_pushboolean(L, f.culling);                lua_setfield(L, -2, "Culling");
+    lua_pushboolean(L, f.bombDisarm);             lua_setfield(L, -2, "BombDisarm");
+    lua_pushboolean(L, f.nukeMaker);              lua_setfield(L, -2, "NukeMaker");
+    lua_setfield(L, -2, "Flags");
+
+    return 1;
+}
+
 // World.GetTechnoType(id) -> table|nil (read-only TechnoType lookup/properties, Phase 8 #1)
 static int World_GetTechnoType(lua_State* L) {
     const char* id = luaL_checkstring(L, 1);
@@ -2581,6 +2789,18 @@ static int World_GetTechnoType(lua_State* L) {
     int cost = 0, strength = 0, speed = 0, sight = 0, rot = 0, passengers = 0, buildLimit = 0, techLevel = 0;
     const char* typeName = nullptr;
     const char* typeId = nullptr;
+    // P0 extension: vanilla YRpp values only. Ares/Phobos ext data is not read.
+    int armor = 0, movementZone = 0, speedType = 0;
+    float buildTimeMultiplier = 0.0f;
+    DWORD ownerFlags = 0, requiredHouses = 0, forbiddenHouses = 0;
+    bool cloakable = false, crusher = false, omniCrusher = false;
+    bool detectDisguise = false, resourceGatherer = false, openTopped = false;
+    const char* weaponIds[TechnoTypeClass::MaxWeapons] = {};
+    const char* eliteWeaponIds[TechnoTypeClass::MaxWeapons] = {};
+    int prerequisite[64] = {};
+    int prerequisiteCount = 0;
+    bool veteranAbilities[18] = {};
+    bool eliteAbilities[18] = {};
     bool ok = false;
 
     __try {
@@ -2596,6 +2816,39 @@ static int World_GetTechnoType(lua_State* L) {
             passengers = pType->Passengers;
             buildLimit = pType->BuildLimit;
             techLevel = pType->TechLevel;
+
+            armor = static_cast<int>(pType->Armor);
+            movementZone = static_cast<int>(pType->MovementZone);
+            speedType = static_cast<int>(pType->SpeedType);
+            buildTimeMultiplier = pType->BuildTimeMultiplier;
+            ownerFlags = pType->OwnerFlags;
+            requiredHouses = pType->RequiredHouses;
+            forbiddenHouses = pType->ForbiddenHouses;
+            cloakable = pType->Cloakable;
+            crusher = pType->Crusher;
+            omniCrusher = pType->OmniCrusher;
+            detectDisguise = pType->DetectDisguise;
+            resourceGatherer = pType->ResourceGatherer;
+            openTopped = pType->OpenTopped;
+
+            for (size_t i = 0; i < TechnoTypeClass::MaxWeapons; ++i) {
+                if (pType->Weapon[i].WeaponType)
+                    weaponIds[i] = pType->Weapon[i].WeaponType->ID;
+                if (pType->EliteWeapon[i].WeaponType)
+                    eliteWeaponIds[i] = pType->EliteWeapon[i].WeaponType->ID;
+            }
+
+            int count = pType->Prerequisite.Count;
+            if (count > 64) count = 64;
+            if (count < 0) count = 0;
+            for (int i = 0; i < count; ++i)
+                prerequisite[i] = pType->Prerequisite.Items[i];
+            prerequisiteCount = count;
+
+            for (int i = 0; i < 18; ++i) {
+                veteranAbilities[i] = pType->VeteranAbilities[static_cast<Ability>(i)];
+                eliteAbilities[i] = pType->EliteAbilities[static_cast<Ability>(i)];
+            }
             ok = true;
         }
     }
@@ -2637,6 +2890,57 @@ static int World_GetTechnoType(lua_State* L) {
         lua_setfield(L, -2, "Name");
     }
 
+    // P0 additions — all vanilla YRpp values. Do not treat them as effective
+    // Ares/Phobos values (see PROJECT/AUDIT_ARES_PHOBOS.md).
+    lua_pushinteger(L, armor);                lua_setfield(L, -2, "Armor");
+    lua_pushinteger(L, movementZone);         lua_setfield(L, -2, "MovementZone");
+    lua_pushinteger(L, speedType);            lua_setfield(L, -2, "SpeedType");
+    lua_pushnumber(L, buildTimeMultiplier);   lua_setfield(L, -2, "BuildTimeMultiplier");
+    lua_pushinteger(L, static_cast<lua_Integer>(ownerFlags));        lua_setfield(L, -2, "OwnerFlags");
+    lua_pushinteger(L, static_cast<lua_Integer>(requiredHouses));    lua_setfield(L, -2, "RequiredHouses");
+    lua_pushinteger(L, static_cast<lua_Integer>(forbiddenHouses));   lua_setfield(L, -2, "ForbiddenHouses");
+    lua_pushboolean(L, cloakable);            lua_setfield(L, -2, "Cloakable");
+    lua_pushboolean(L, crusher);              lua_setfield(L, -2, "Crusher");
+    lua_pushboolean(L, omniCrusher);          lua_setfield(L, -2, "OmniCrusher");
+    lua_pushboolean(L, detectDisguise);       lua_setfield(L, -2, "DetectDisguise");
+    lua_pushboolean(L, resourceGatherer);     lua_setfield(L, -2, "ResourceGatherer");
+    lua_pushboolean(L, openTopped);           lua_setfield(L, -2, "OpenTopped");
+
+    lua_createtable(L, TechnoTypeClass::MaxWeapons, 0);
+    for (size_t i = 0; i < TechnoTypeClass::MaxWeapons; ++i) {
+        lua_pushstring(L, weaponIds[i] ? weaponIds[i] : "");
+        lua_rawseti(L, -2, static_cast<int>(i) + 1);
+    }
+    lua_setfield(L, -2, "Weapons");
+
+    lua_createtable(L, TechnoTypeClass::MaxWeapons, 0);
+    for (size_t i = 0; i < TechnoTypeClass::MaxWeapons; ++i) {
+        lua_pushstring(L, eliteWeaponIds[i] ? eliteWeaponIds[i] : "");
+        lua_rawseti(L, -2, static_cast<int>(i) + 1);
+    }
+    lua_setfield(L, -2, "EliteWeapons");
+
+    lua_createtable(L, prerequisiteCount, 0);
+    for (int i = 0; i < prerequisiteCount; ++i) {
+        lua_pushinteger(L, prerequisite[i]);
+        lua_rawseti(L, -2, i + 1);
+    }
+    lua_setfield(L, -2, "Prerequisite");
+
+    lua_createtable(L, 18, 0);
+    for (int i = 0; i < 18; ++i) {
+        lua_pushboolean(L, veteranAbilities[i]);
+        lua_rawseti(L, -2, i + 1);
+    }
+    lua_setfield(L, -2, "VeteranAbilities");
+
+    lua_createtable(L, 18, 0);
+    for (int i = 0; i < 18; ++i) {
+        lua_pushboolean(L, eliteAbilities[i]);
+        lua_rawseti(L, -2, i + 1);
+    }
+    lua_setfield(L, -2, "EliteAbilities");
+
     return 1;
 }
 
@@ -2672,6 +2976,10 @@ void RegisterTechnoBindings(lua_State* L) {
     lua_setfield(L, -2, "GetAITeams");
     lua_pushcfunction(L, World_GetTechnoType);
     lua_setfield(L, -2, "GetTechnoType");
+    lua_pushcfunction(L, World_GetWeaponType);
+    lua_setfield(L, -2, "GetWeaponType");
+    lua_pushcfunction(L, World_GetWarheadType);
+    lua_setfield(L, -2, "GetWarheadType");
     lua_pushcfunction(L, World_GetCell);
     lua_setfield(L, -2, "GetCell");
     // Fog-of-war / shroud, READ-ONLY (FOW track 2026-09-26).
