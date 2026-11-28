@@ -79,12 +79,19 @@ local function run_tests()
       "BuildTimeMultiplier", "OwnerFlags", "RequiredHouses",
       "ForbiddenHouses", "Cloakable", "Crusher", "OmniCrusher",
       "DetectDisguise", "ResourceGatherer", "OpenTopped",
+      "ValidWeaponCount", "ValidEliteWeaponCount",
       "Weapons", "EliteWeapons", "Prerequisite",
       "VeteranAbilities", "EliteAbilities",
     })
     if not good then error(detail) end
-    if #t.Weapons ~= 18 or #t.EliteWeapons ~= 18 then
-      error("Weapons/EliteWeapons must contain 18 slots")
+    if #t.Weapons ~= t.ValidWeaponCount or #t.EliteWeapons ~= t.ValidEliteWeaponCount then
+      error("Weapons/EliteWeapons must contain exactly Valid*WeaponCount entries")
+    end
+    if t.ValidWeaponCount > 18 or t.ValidEliteWeaponCount > 18 then
+      error("vanilla arrays have at most 18 slots")
+    end
+    for _, w in ipairs(t.Weapons) do
+      if type(w) ~= "string" or w == "" then error("empty weapon slot returned") end
     end
     if #t.VeteranAbilities ~= 18 or #t.EliteAbilities ~= 18 then
       error("VeteranAbilities/EliteAbilities must contain 18 bits")
@@ -94,6 +101,36 @@ local function run_tests()
     end
   end)
   record("T13", "World.GetTechnoType (extended)", ok, err)
+
+  -- T14: 100 deterministic invalid/empty IDs — no AV, no Lua error, all nil.
+  -- Deterministic on purpose: math.random()/os.time() would break CnCNet sync.
+  ok, err = pcall(function()
+    for i = 1, 100 do
+      local bad = string.format("LUAAPI_INVALID_ID_%03d", i)
+      if World.GetWeaponType(bad) ~= nil then error("weapon " .. bad .. " not nil") end
+      if World.GetWarheadType(bad) ~= nil then error("warhead " .. bad .. " not nil") end
+      if World.GetTechnoType(bad) ~= nil then error("techno " .. bad .. " not nil") end
+    end
+    for _, f in ipairs({ World.GetWeaponType, World.GetWarheadType, World.GetTechnoType }) do
+      if f("") ~= nil then error("empty id must return nil") end
+    end
+  end)
+  record("T14", "100 invalid IDs (nil, no AV)", ok, err)
+
+  -- T15: Verses are fractional multipliers (1.0 = 100%).
+  ok, err = pcall(function()
+    local wh = World.GetWarheadType("HollowPoint")
+    if type(wh) ~= "table" or type(wh.Verses) ~= "table" or #wh.Verses ~= 11 then
+      error("HollowPoint.Verses must have 11 entries")
+    end
+    if math.abs(wh.Verses[1] - 2.0) > 0.0001 then
+      error("expected Verses[1] = 2.0 (200%), got " .. tostring(wh.Verses[1]))
+    end
+    if math.abs(wh.Verses[4] - 0.01) > 0.0001 then
+      error("expected Verses[4] = 0.01 (1%), got " .. tostring(wh.Verses[4]))
+    end
+  end)
+  record("T15", "Verses fractional format", ok, err)
 
   local pass, fail = 0, 0
   for _, r in pairs(results) do

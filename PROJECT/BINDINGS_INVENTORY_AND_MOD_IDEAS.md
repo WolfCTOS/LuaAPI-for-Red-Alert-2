@@ -23,9 +23,13 @@
 
 `GetDebugHudText`, `SetModHudText`, `GetModHudText`.
 
-## World (20)
+## World (22)
 
 `GetBuildings`, `GetUnits`, `GetAircraft`, `GetAllUnits`, `GetWaypoint`, `GetUnitsInRadius`, `GetSelectedUnits`, `GetSelectedTechnos`, `GetTechnoType`, `GetWeaponType`, `GetWarheadType`, `GetCell`, `GetAITeams`; FOW: `GetFogState`, `IsLocationShrouded`, `GetFogRegion`, `IsCellLit`, `SetCellShrouded`, `FlushShroudRedraw`, `NativeReshroud`; радиация через движок: `DetonateAt`, `DetonateAtFromUnit` (зависят от хука Phobos `0x469150`).
+
+## Input / game
+
+P0-ключи `World.GetTechnoType`: `Armor`, `MovementZone`, `SpeedType`, `BuildTimeMultiplier`, `OwnerFlags`, `RequiredHouses`, `ForbiddenHouses`, `Cloakable`, `Crusher`, `OmniCrusher`, `DetectDisguise`, `ResourceGatherer`, `OpenTopped`, `Prerequisite`, `VeteranAbilities`, `EliteAbilities`, `ValidWeaponCount`, `ValidEliteWeaponCount`, `Weapons`, `EliteWeapons`. `Weapons`/`EliteWeapons` содержат только непустые слоты; счётчики `Valid…` — не Ares `WeaponCount`.
 
 ## Input / game
 

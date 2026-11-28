@@ -818,10 +818,19 @@ local t = World.GetTechnoType("APOC")
 -- t.OwnerFlags, t.RequiredHouses, t.ForbiddenHouses (bitmasks)
 -- t.Cloakable, t.Crusher, t.OmniCrusher, t.DetectDisguise,
 -- t.ResourceGatherer, t.OpenTopped
--- t.Weapons[1..18], t.EliteWeapons[1..18] -- weapon IDs, "" for empty slots
+-- t.ValidWeaponCount, t.ValidEliteWeaponCount -- number of NON-EMPTY slots
+-- t.Weapons[1..ValidWeaponCount], t.EliteWeapons[1..ValidEliteWeaponCount]
 -- t.Prerequisite[1..n] -- base prerequisite list
 -- t.VeteranAbilities[1..18], t.EliteAbilities[1..18] -- vanilla ability bits
 ```
+
+`Weapon[18]`/`EliteWeapon[18]` are the physical YRpp arrays
+(`TechnoTypeClass.h:99,390-392`), but vanilla parsing only fills
+`Weapon1..Weapon17` for Gunner/IFV/Gattling types (ModEnc `WeaponX`; local
+`rulesmd.ini:6805-6834` shows `Weapon1..Weapon15` in use). Empty slots are
+**omitted**, not returned as `""`/zero: the two tables contain exactly
+`ValidWeaponCount` / `ValidEliteWeaponCount` non-empty entries. The count is
+named `Valid…` on purpose — it is **not** Ares' `WeaponCount` INI field.
 
 > ⚠️ **Vanilla values only.** Ares/Phobos store effective values in their own
 > ext data: Ares can add weapon slots beyond 18, extra prerequisites and new
@@ -870,12 +879,20 @@ local wh = World.GetWarheadType("NUKE")
 -- wh.ID, wh.Name, wh.InfDeath, wh.ProneDamage, wh.Deform,
 -- wh.CombatLightSize, wh.CellSpread, wh.CellInset, wh.PercentAtMax,
 -- wh.Paralyzes, wh.ShakeXlo/hi, wh.ShakeYlo/hi
--- wh.Verses[1..11] -- vanilla damage multipliers by armour index
+-- wh.Verses[1..11] -- vanilla damage multipliers by armour index;
+--   1.0 = 100%, 0.5 = 50%, 2.0 = 200% (can exceed 1.0)
 -- wh.Flags.Radiation / Wall / WallAbsoluteDestroyer / Wood / Tiberium /
 --   MindControl / Psychedelic / AffectsAllies / Bullets / Conventional /
 --   PsychicDamage / IvanBomb / Temporal / Poison / Fire / Sonic /
 --   Culling / BombDisarm / NukeMaker
 ```
+
+**`Verses` format:** YRpp stores `double Verses[0xB]`
+(`WarheadTypeClass.h:67`); `CCINIClass::ReadDouble` multiplies a `%`-suffixed
+value by `0.01` when parsing (native RE: `vera20k/tools/rules_oracle/read_double_percent.md`).
+So values are **fractional multipliers**, not percent integers: `1.0` = 100%,
+`0.5` = 50%, `0.01` = 1%, `2.0` = 200%. Known example: local `rulesmd.ini:27515`
+`[HollowPoint] Verses=200%,...,1%,...` → `Verses[1] == 2.0`, `Verses[4] == 0.01`.
 
 > ⚠️ **Vanilla values only.** Phobos `Shield.*`, `Crit.*`, `TransactMoney`,
 > `DetonateOnAllMapObjects`, `EffectsRequireVerses` and similar effects are

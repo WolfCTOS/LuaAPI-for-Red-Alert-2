@@ -31,10 +31,23 @@ Current API surface: **113 registered functions plus the `Engine.version` field*
   `MovementZone`, `SpeedType`, `BuildTimeMultiplier`,
   `VeteranAbilities`/`EliteAbilities`. No new function name; backwards
   compatible.
+- `World.GetTechnoType` weapon tables changed to return **only non-empty slots**
+  plus `ValidWeaponCount` / `ValidEliteWeaponCount` (vanilla YR populates
+  `Weapon1..Weapon17`; YRpp has 18 physical slots). Empty entries are not
+  returned. These counters are not the Ares `WeaponCount` INI field.
+- `World.GetWarheadType.Verses` documented as fractional multipliers
+  (`1.0` = 100%, `2.0` = 200%, `0.01` = 1%); verified against
+  `rulesmd.ini:27515` (`[HollowPoint] Verses=200%,...`) and native percent
+  parsing (`CCINIClass::ReadDouble` × 0.01).
 - All three bindings are documented as **vanilla YRpp values only**: Ares/Phobos
   ext data (Ares weapon slots >18 / extra prerequisites; Phobos
   `ExtraWarheads`, shields, `Crit.*`, `TransactMoney`) is not exposed.
-  Duplication audit: `PROJECT/AUDIT_ARES_PHOBOS.md`.
+  Duplication audit: `PROJECT/AUDIT_ARES_PHOBOS.md` — revised 2026-11-28:
+  Ares 3.0p1 source is closed (UNKNOWN at source level); Phobos v0.5-alpha2
+  **has** a public C ABI Interop API but it does not duplicate these reads;
+  all doc-only `нет/нет` grades downgraded to INFERRED.
+- Smoke mod `mods/LuaAPI_030_Test` now has T14 (100 deterministic invalid IDs)
+  and T15 (Verses format). T14/T15 are UNVERIFIED LIVE until a match run.
 
 ## Added
 

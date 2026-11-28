@@ -2797,6 +2797,8 @@ static int World_GetTechnoType(lua_State* L) {
     bool detectDisguise = false, resourceGatherer = false, openTopped = false;
     const char* weaponIds[TechnoTypeClass::MaxWeapons] = {};
     const char* eliteWeaponIds[TechnoTypeClass::MaxWeapons] = {};
+    int weaponCount = 0;
+    int eliteWeaponCount = 0;
     int prerequisite[64] = {};
     int prerequisiteCount = 0;
     bool veteranAbilities[18] = {};
@@ -2832,10 +2834,14 @@ static int World_GetTechnoType(lua_State* L) {
             openTopped = pType->OpenTopped;
 
             for (size_t i = 0; i < TechnoTypeClass::MaxWeapons; ++i) {
-                if (pType->Weapon[i].WeaponType)
-                    weaponIds[i] = pType->Weapon[i].WeaponType->ID;
-                if (pType->EliteWeapon[i].WeaponType)
-                    eliteWeaponIds[i] = pType->EliteWeapon[i].WeaponType->ID;
+                if (pType->Weapon[i].WeaponType) {
+                    weaponIds[weaponCount] = pType->Weapon[i].WeaponType->ID;
+                    ++weaponCount;
+                }
+                if (pType->EliteWeapon[i].WeaponType) {
+                    eliteWeaponIds[eliteWeaponCount] = pType->EliteWeapon[i].WeaponType->ID;
+                    ++eliteWeaponCount;
+                }
             }
 
             int count = pType->Prerequisite.Count;
@@ -2906,17 +2912,22 @@ static int World_GetTechnoType(lua_State* L) {
     lua_pushboolean(L, resourceGatherer);     lua_setfield(L, -2, "ResourceGatherer");
     lua_pushboolean(L, openTopped);           lua_setfield(L, -2, "OpenTopped");
 
-    lua_createtable(L, TechnoTypeClass::MaxWeapons, 0);
-    for (size_t i = 0; i < TechnoTypeClass::MaxWeapons; ++i) {
-        lua_pushstring(L, weaponIds[i] ? weaponIds[i] : "");
-        lua_rawseti(L, -2, static_cast<int>(i) + 1);
+    // Only slots that actually contain a weapon are returned. Vanilla YR
+    // populates Weapon1..Weapon17 for IFV/Gunner/Gattling types; Ares can add
+    // more via WeaponCount, which we do not read (vanilla-only contract).
+    lua_pushinteger(L, weaponCount); lua_setfield(L, -2, "ValidWeaponCount");
+    lua_createtable(L, weaponCount, 0);
+    for (int i = 0; i < weaponCount; ++i) {
+        lua_pushstring(L, weaponIds[i]);
+        lua_rawseti(L, -2, i + 1);
     }
     lua_setfield(L, -2, "Weapons");
 
-    lua_createtable(L, TechnoTypeClass::MaxWeapons, 0);
-    for (size_t i = 0; i < TechnoTypeClass::MaxWeapons; ++i) {
-        lua_pushstring(L, eliteWeaponIds[i] ? eliteWeaponIds[i] : "");
-        lua_rawseti(L, -2, static_cast<int>(i) + 1);
+    lua_pushinteger(L, eliteWeaponCount); lua_setfield(L, -2, "ValidEliteWeaponCount");
+    lua_createtable(L, eliteWeaponCount, 0);
+    for (int i = 0; i < eliteWeaponCount; ++i) {
+        lua_pushstring(L, eliteWeaponIds[i]);
+        lua_rawseti(L, -2, i + 1);
     }
     lua_setfield(L, -2, "EliteWeapons");
 
