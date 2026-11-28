@@ -30,7 +30,6 @@ extern "C" {
 
 namespace LuaAPI {
 
-
 bool IsInGameMatch();
 void ResetSession();
 
@@ -196,7 +195,7 @@ const wchar_t* __fastcall Hooked_LoadString(
 
         g_versionBuffer =
             std::wstring(original ? original : L"") +
-            L" | LuaAPI v0.4.0";
+            L" | LuaAPI v0.3.0";
 
         return g_versionBuffer.c_str();
     }
@@ -512,36 +511,6 @@ int Engine_GetDebugHudText(lua_State* L) {
     return 1;
 }
 
-// Lua-side persistent HUD line (mod scoreboards etc). Drawn by DrawDebugHud
-// under the debug-console indicator; empty string hides it. Engine writes
-// happen on the game thread only (this cfunction runs there), so the string
-// swap is a plain assignment - no locking needed. Client-local display only:
-// never enters the simulation, MP-safe by construction.
-std::string g_modHudText;
-
-// Game.SetModHudText(text) -> nil  (empty string clears the line)
-int Engine_SetModHudText(lua_State* L) {
-    size_t len = 0;
-    const char* msg = luaL_optlstring(L, 1, "", &len);
-
-    g_modHudText.assign(msg ? msg : "", msg ? len : 0);
-
-    if (g_modHudText.size() > 120)
-        g_modHudText.resize(120); // keep the corner line one row
-
-    return 0;
-}
-
-// Game.GetModHudText() -> string (symmetric read-back, diagnostics)
-int Engine_GetModHudText(lua_State* L) {
-    lua_pushlstring(
-        L,
-        g_modHudText.c_str(),
-        g_modHudText.size());
-
-    return 1;
-}
-
 // Engine.WeaponExists(id) -> bool
 // Проверяет существование оружия в rules: WeaponTypeClass::Find(id) != null.
 // SEH-обёртка; возвращает false при ошибке или если id пуст.
@@ -583,7 +552,7 @@ lua_State* CreateEngine() {
 
     lua_newtable(L);
 
-    lua_pushliteral(L, "0.4.0");
+    lua_pushliteral(L, "0.3.0");
     lua_setfield(L, -2, "version");
 
     lua_pushcfunction(L, Engine_PrintMessage);
@@ -604,19 +573,12 @@ lua_State* CreateEngine() {
     lua_pushcfunction(L, Engine_IsHudMuted);
     lua_setfield(L, -2, "IsHudMuted");
 
-
-
     lua_setglobal(L, "Engine");
 
-    // Global "Game" table: Game.GetDebugHudText() / SetModHudText / GetModHudText
     lua_newtable(L);
 
     lua_pushcfunction(L, Engine_GetDebugHudText);
     lua_setfield(L, -2, "GetDebugHudText");
-    lua_pushcfunction(L, Engine_SetModHudText);
-    lua_setfield(L, -2, "SetModHudText");
-    lua_pushcfunction(L, Engine_GetModHudText);
-    lua_setfield(L, -2, "GetModHudText");
 
     lua_setglobal(L, "Game");
 
@@ -625,10 +587,6 @@ lua_State* CreateEngine() {
     RegisterProductionBindings(L);
 
     WeaponOverride::RegisterBindings(L);
-
-
-
-
 
     // TEMPORARY diagnostic PoC bridge: lets a Lua mod steer the existing
     // pixel-source override via DynamicFow.SetCell(x, y, true). Never writes
@@ -762,34 +720,9 @@ static void DrawHudText(const wchar_t* wtext) {
     }
 }
 
-// Модовая HUD-строка (счётчики модов). Тот же SEH-паттерн: leaf-функция без
-// C++-объектов, иначе C2712. Координаты/цвет фиксированы: вторая строка под
-// дебаг-индикатором, зелёная.
-static void DrawModHudText(const wchar_t* wtext) {
-    __try {
-        DSurface* pSurface = DSurface::Primary;
-
-        if (pSurface)
-            pSurface->DrawText(
-                wtext,
-                12,
-                62,
-                0x00FF00);
-    }
-    __except (EXCEPTION_EXECUTE_HANDLER) {
-        // Not fatal for a scoreboard; silently skip.
-    }
-}
-
 // Рисует g_debugHudText на видимом кадре каждый логический кадр
 // (TextPrint-механизм через DSurface::DrawText).
 static void DrawDebugHud() {
-    // Модовая строка HUD (счётчики модов) под дебаг-индикатором.
-    if (!g_modHudText.empty()) {
-        std::wstring wmod = ToWide(g_modHudText);
-        if (!wmod.empty())
-            DrawModHudText(wmod.c_str());
-    }
 
     if (g_debugHudText.empty())
         return;
@@ -1127,10 +1060,6 @@ void InstallGameHook() {
     // TechnoClass::GetPrimaryWeapon (weapon override) hook
     LuaAPI::WeaponOverride::Install();
 
-
-
-
-
     // TEMPORARY diagnostic PoC: DrawFog cell capture + frame-index substitution
     // at the shape-frame resolver. Opt-in since 2026-09-29 (crash bisection):
     // Install() attaches hooks only with LUAAPI_DFOW_HOOKS=1, otherwise it
@@ -1169,7 +1098,6 @@ void OnGameFrame() {
     // Do nothing outside an active battle - keeps the main menu responsive.
     if (!IsInGameMatch())
         return;
-
 
     LuaAPI::HarvesterReturn::EnforceFrame(
         Unsorted::CurrentFrame);
@@ -1443,8 +1371,6 @@ void ResetSession() {
 
     // Clear per-session weapon overrides.
     LuaAPI::WeaponOverride::ClearAll();
-
-
 
     // Clear forced harvester return targets (per-session).
     LuaAPI::HarvesterReturn::ClearAll();

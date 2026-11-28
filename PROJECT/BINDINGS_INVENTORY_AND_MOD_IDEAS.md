@@ -2,7 +2,7 @@
 
 Дата: 2026-11-23. Ветка `api-cleanup`. Грейд: **STATIC VERIFIED** по регистрационным таблицам в `src/*`. Рантайм-поведение без свежего матч-лога — **RUNTIME UNKNOWN**.
 
-**0.4.0 — Breaking change:** удалено 43 функции (bounty, barrel_pitch, veterancy_bar, veterancy_xp, cell_labels, radiation, crates, `AttachParticleSystem`, `AI.QueueUnit`, `Engine.__SmartAILose`, `Techno:Disable`). Текущая поверхность: 111 функций + поле `version`.
+**0.3.0 — Breaking change:** удалено 43 функции (bounty, barrel_pitch, veterancy_bar, veterancy_xp, cell_labels, radiation, crates, `AttachParticleSystem`, `AI.QueueUnit`, `Engine.__SmartAILose`, `Techno:Disable`). Текущая поверхность: 111 функций + поле `version`.
 
 ## Итоговое число
 
@@ -17,7 +17,7 @@
 
 ## Engine (6 + version)
 
-`version` (поле `"0.4.0"`), `PrintMessage`, `WeaponExists`, `WarheadExists`, `ListOverlayTypes`, `SetHudMuted`, `IsHudMuted`.
+`version` (поле `"0.3.0"`), `PrintMessage`, `WeaponExists`, `WarheadExists`, `ListOverlayTypes`, `SetHudMuted`, `IsHudMuted`.
 
 ## Game (3)
 

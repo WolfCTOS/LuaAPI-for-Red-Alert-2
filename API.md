@@ -1,6 +1,6 @@
 # LuaAPI for Red Alert 2 — API Reference
 
-> **Version:** `0.4.0` (Beta)
+> **Version:** `0.3.0` (Beta)
 > **Milestone:** `11`  
 > **Target:** `gamemd.exe` — Yuri's Revenge 1.001  
 > **Last Updated:** `2026-11-23` (api-cleanup: removed 43 bindings and their modules; see `PROJECT/BINDINGS_INVENTORY_AND_MOD_IDEAS.md` for the current surface)
@@ -11,9 +11,9 @@ This document is the reference for the **currently implemented LuaAPI interface*
 
 ---
 
-## 0.4.0 — BREAKING: API cleanup
+## 0.3.0 — BREAKING: API cleanup
 
-`Engine.version` is now `0.4.0`. 43 bindings were removed together with their C++ implementations and modules: bounty, barrel_pitch, veterancy_bar, veterancy_xp, cell_labels, radiation (cell RadLevel / RadSite snapshots), crates, `AttachParticleSystem`, `AI.QueueUnit`, `Engine.__SmartAILose`, `Techno:Disable`.
+`Engine.version` is `0.3.0`. 43 bindings were removed together with their C++ implementations and modules: bounty, barrel_pitch, veterancy_bar, veterancy_xp, cell_labels, radiation (cell RadLevel / RadSite snapshots), crates, `AttachParticleSystem`, `AI.QueueUnit`, `Engine.__SmartAILose`, `Techno:Disable`.
 
 Current surface: **111 registered functions plus the `Engine.version` field**. Removed mods: `bounty_hunter`, `barrel_elevation_diag`. See `PROJECT/BINDINGS_INVENTORY_AND_MOD_IDEAS.md`.
 
@@ -1020,7 +1020,7 @@ Used live by the `dynamic_objective_defense` showcase (Gate 12.2).
 
 Source of truth: `src/bindings_techno.cpp` (`kTechnoMethods`,
 `RegisterTechnoBindings`), `src/lua_engine.cpp` (`CreateEngine`),
-`src/barrel_pitch.cpp` (`RegisterBindings`), `src/bindings_production.cpp`.
+`src/bindings_production.cpp`.
 Grading: implemented + source-verified; UNVERIFIED LIVE unless a live
 consumer is named. Dev/diagnostic framing — stability not promised.
 
@@ -1057,7 +1057,7 @@ local loc = unit:GetHarvestLocation() -- harvest anchor query
 unit:HarvestAt(x, y)                  -- harvest order primitive
 ```
 
-#### `Techno` deploy family (consumer: `heli_repair_test` diagnostic)
+#### `Techno` deploy family (consumer: Smart AI `IsDeployed`; heli diagnostic removed)
 
 ```lua
 unit:Deploy()          -- returns boolean
@@ -1080,7 +1080,7 @@ unit:IronCurtain(frames)    -- invulnerability primitive (standalone, kept)
 > (`AddSubTurret` / `SetSplitTargets` / `FireSplitSalvo` / …) removed
 > the same day — see §Sub-Turret API.
 
-#### `Input.WasKeyPressed(vk)` → `boolean` (live consumers: `command_authority` hotkeys, `tesla_mcv` T)
+#### `Input.WasKeyPressed(vk)` -> `boolean` (live consumer: Yuris-Echo deploy key)
 
 Edge-triggered (pressed-now AND not-pressed-before), per
 `src/bindings_techno.cpp:1678`. State in `g_keyPrevState[256]`.
@@ -1098,7 +1098,7 @@ The production request command was removed in api-cleanup (accepted-but-no-outpu
 #### `Engine` extras beyond §Engine API
 
 ```lua
-Engine.version -- string field on the Engine table (project version, `"0.4.0"`)
+Engine.version -- string field on the Engine table (project version, `"0.3.0"`)
 ```
 
 ---
@@ -1261,23 +1261,6 @@ CnCNet may launch `gamemd-spawn.exe`; integrations must therefore resolve the ac
 
 ---
 
-
-## `unit:GetTurretAnimFrame()` / `unit:SetTurretAnimFrame(frame)` /
-## `unit:GetTurretAnimFrameCount()`
-
-HVA pose-frame access on the turret voxel (the TS elevation mechanism).
-`SetTurretAnimFrame` writes `TurretAnimFrame`; the engine wraps by
-`FrameCount`. `GetTurretAnimFrameCount` reads
-`Type->TurretVoxel.HVA->FrameCount` (0 for SHP turrets / no turret).
-
-```lua
-local count = unit:GetTurretAnimFrameCount()
-if count > 1 then
-    unit:SetTurretAnimFrame(count - 1) -- high pitch pose
-end
-```
-
-**Returns:** frame `number` / applied frame `number` / frame-count `number`.
 
 ---
 

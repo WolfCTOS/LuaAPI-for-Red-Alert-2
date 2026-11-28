@@ -15,8 +15,8 @@
 На GitHub лежат 6 модов: `delayed_explosion`, `miner_safety`,
 `smart_ai`, `squad_speed_sync`, `target_reselect`, `tesla_overload`.
 Локально удалены 4 (`delayed_explosion`, `miner_safety`,
-`squad_speed_sync`, `tesla_overload`), добавлены 3
-(`command_authority`, `cmin_probe`, `heli_repair_test`);
+`squad_speed_sync`, `tesla_overload`), добавлены 2
+(`cmin_probe`);
 `barrel_elevation_diag` и `bounty_hunter` удалены при api-cleanup
 вместе со своими биндингами.
 (`god_mode` удалён 2026-09-21: сломанный стаб, см. п.7.)
@@ -59,25 +59,20 @@ Civilian исключены (фикс 2026-09-21 против команд иг�
 23/23 (включая mirror-country регрессию T10–T12 и координацию
 T8–T10). Офицеры живьём: UNVERIFIED.
 
-## 4. command_authority — Command Authority (v0.3.0, LuaAPI Research) — INACTIVE, РАБОТАЕТ
+## 4. command_authority — УДАЛЁН
 
-CP-дуэль поверх RTS: очки за киллы/урон/директивы HUNT (+8) / DEFEND (+8);
-траты Z Reinforce (на фронт, с валидацией точки) / X Repair / C Blitz /
-V Sabotage. Директор-ИИ тратит только на repair/reinforce + анонсированную
-реталиацию (5 с). При 2+ human-домах силы блокируются (детерминизм).
-Харнесы 44+36+30 PASS; код-верифицирован, live-pending. Сейчас НЕ в
-`active_mods.txt`.
+Мод удалён вместе с биндингами HUD-счёта (`Game.SetModHudText` /
+`Game.GetModHudText`); биндинги `MarkBounty` / `unit:Disable` были убраны
+ранее.
 
 ## 5. barrel_elevation_diag — УДАЛЁН (api-cleanup)
 
 Мод удалён вместе с модулем `barrel_pitch` и его 10 биндингами.
 
-## 6. heli_repair_test — Helicopter Repair Diagnostic (v1.0.0, LuaAPI Research) — INACTIVE, РАБОТАЕТ ЧАСТИЧНО
+## 6. heli_repair_test — УДАЛЁН
 
-M16 Gate 2B прототип: ищет воздушный SCHP, дёргает Deploy/Undeploy,
-логирует состояния (`IsOnFloor`/`IsInAir`/`CanDeployNow`/миссия/HP).
-Smoke (load + тик) OK; поведение требует живого SCHP в матче —
-полевых доказательств нет. Только диагностика.
+Мод-диагностика удалена вместе с папкой. Биндинги Deploy/Undeploy/IsOnFloor
+и т.п. остались в общем API и используются другими модами.
 
 ## 7. god_mode — УДАЛЁН 2026-09-21
 

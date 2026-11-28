@@ -160,67 +160,8 @@ int Techno_SetAmmo(lua_State* L) {
 
 // --- M16 Gate 1: runtime turret HVA frame control --------------------------
 
-// obj:GetTurretAnimFrame() -> int
-// Reads TechnoClass::TurretAnimFrame - the HVA frame index the engine feeds
-// into MinorVoxelIndexKey.TurretFrameIndex when drawing the turret/barrel
-// voxel (Drawing.h: key = key | ((TurretAnimFrame % HVA->FrameCount) << 16)).
-// SEH-guarded; returns 0 for invalid technos.
-int Techno_GetTurretAnimFrame(lua_State* L) {
-    auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno)) { lua_pushinteger(L, 0); return 1; }
 
-    int frame = 0;
-    __try {
-        frame = pTechno->TurretAnimFrame;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        frame = 0;
-    }
-    lua_pushinteger(L, frame);
-    return 1;
-}
 
-// obj:SetTurretAnimFrame(frame) -> int (new frame value)
-// Writes TechnoClass::TurretAnimFrame. The engine applies % FrameCount when
-// building the draw key, so values >= FrameCount are safe (they wrap).
-// The engine rewrites this field whenever the turret rotates - holding a
-// value requires rewriting it every frame from Lua (barrel_elevation_diag
-// does exactly that). SEH-guarded.
-int Techno_SetTurretAnimFrame(lua_State* L) {
-    auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno)) { lua_pushinteger(L, 0); return 1; }
-
-    int value = static_cast<int>(luaL_checkinteger(L, 2));
-    if (value < 0) value = 0;
-    __try {
-        pTechno->TurretAnimFrame = value;
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        value = 0;
-    }
-    lua_pushinteger(L, value);
-    return 1;
-}
-
-// obj:GetTurretAnimFrameCount() -> int (0 = no voxel turret / HVA not loaded)
-// Returns MotLib::FrameCount of the unit type's turret voxel
-// (Type->TurretVoxel.HVA->FrameCount). This is the number of turret
-// orientation matrices available to the renderer; 1 means "single matrix -
-// pitch cannot be changed by frame selection". SHP turrets report 0.
-int Techno_GetTurretAnimFrameCount(lua_State* L) {
-    auto* pTechno = CheckTechno(L, 1);
-    if (!ValidateTechno(pTechno)) { lua_pushinteger(L, 0); return 1; }
-
-    int count = 0;
-    __try {
-        auto* pType = static_cast<TechnoTypeClass*>(pTechno->GetType());
-        if (pType && pType->TurretVoxel.VXL && pType->TurretVoxel.HVA) {
-            count = pType->TurretVoxel.HVA->FrameCount;
-        }
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        count = 0;
-    }
-    lua_pushinteger(L, count);
-    return 1;
-}
 
 // obj:GetCost() -> int
 // Стоимость постройки юнита (TechnoTypeClass::Cost), напр. Rhino (HTNK) = 700.
@@ -1456,9 +1397,6 @@ const luaL_Reg kTechnoMethods[] = {
     { "GetVeterancy",  Techno_GetVeterancy  },
     { "GetAmmo",       Techno_GetAmmo       },
     { "SetAmmo",       Techno_SetAmmo       },
-    { "GetTurretAnimFrame", Techno_GetTurretAnimFrame },
-    { "SetTurretAnimFrame", Techno_SetTurretAnimFrame },
-    { "GetTurretAnimFrameCount", Techno_GetTurretAnimFrameCount },
     { "GetCost",       Techno_GetCost       },
     { "GetBaseSpeed",  Techno_GetBaseSpeed  },
     { "GetSight",      Techno_GetSight      },
@@ -2350,209 +2288,7 @@ static int World_FlushShroudRedraw(lua_State* L) {
     }
 }
 
-  // Bullet.DetonateAt(weaponId, x, y, ownerUnit) -> boolean, message
-  //
-  // The one capability this API was missing. Every attempt to lay green tiles
-  // in the radiation mod failed because nothing could make the engine build a
-  // RadSiteClass - and the engine builds a correct, fully initialised, green one
-  // on ANY radiation-bullet detonation. Phobos routes it here:
-  //
-  //   DEFINE_HOOK(0x469150, BulletClass_Detonate_ApplyRadiation) {
-  //       const auto pWeapon = pThis->GetWeaponType();
-  //       if (pWeapon && pWeapon->RadLevel > 0 && IsWithinUsableArea(*pCoords)) {
-  //           const auto pExt = BulletExt::ExtMap.Find(pThis);
-  //           const auto pWH  = pThis->WH;
-  //           pExt->ApplyRadiationToCell(Coord2Cell(*pCoords),
-  //                                       Game::F2I(pWH->CellSpread),
-  //                                       pWeapon->RadLevel);
-  //       }
-  //   }
-  //
-  // Four conditions, all of which this binding must satisfy or the call is a
-  // silent no-op - which is exactly how the previous attempts failed:
-  //   1. GetWeaponType() must return a weapon, so SetWeaponType is mandatory.
-  //      CreateBullet takes a warhead, not a weapon, so without this the hook
-  //      sees nullptr and does nothing.
-  //   2. RadLevel > 0 on that weapon. Checked and reported, never assumed.
-  //   3. The coords must be inside the usable map area.
-  //   4. The bullet needs its Phobos BulletExt, which the ctor hook allocates.
-  //      CreateBullet runs the real engine ctor, so this comes for free - the
-  //      same argument that proved RadSiteClass_CTOR at 0x65B28D is not skipped.
-  //
-  // Lifecycle: Explode(true), NOT a bare Detonate. Disassembled in gamemd 1.001,
-  // Explode (0x468D80) contains `call 0x4690B0` (Detonate) at 0x469033 and then
-  // continues into the removal path, so Explode IS the wrapper that detonates and
-  // destroys. A bare Detonate would leave the bullet in the engine's array, one
-  // leak per call. There is no double-detonation risk: the call order is
-  // Explode -> Detonate, never the reverse.
-  //
-  // Location must be set before Explode, because Explode detonates "with the
-  // appropriate coords" - the bullet's own. This is the same sequence Ares and
-  // Phobos use for manual detonation: Limbo, SetLocation, Explode(true).
-  static bool SehDetonateRadiationWith(WeaponTypeClass* pWeapon, CellStruct cs,
-                                       TechnoClass* pOwner, int spreadOverride) {
-      bool ok = false;
-      __try {
-          if (!pWeapon) {
-              LUA_LOG_WARN("[Bullet] DetonateAt: null weapon");
-              return false;
-          }
-          const char* const wname = pWeapon->ID;
-          if (pWeapon->RadLevel <= 0) {
-              LUA_LOG_WARN("[Bullet] DetonateAt: weapon '{}' has RadLevel={}."
-                  " Phobos only builds a site when RadLevel > 0, so this would"
-                  " do nothing. Use a radiation weapon.",
-                  wname, pWeapon->RadLevel);
-              return false;
-          }
-          BulletTypeClass* const pProj = pWeapon->Projectile;
-          if (!pProj) {
-              LUA_LOG_WARN("[Bullet] DetonateAt: weapon '{}' has no Projectile", wname);
-              return false;
-          }
-          WarheadTypeClass* const pWH = pWeapon->Warhead;
-          if (!pWH) {
-              LUA_LOG_WARN("[Bullet] DetonateAt: weapon '{}' has no Warhead", wname);
-              return false;
-          }
-          CellClass* const cell = MapClass::Instance.GetCellAt(cs);
-          if (!cell) {
-              LUA_LOG_WARN("[Bullet] DetonateAt: no cell at ({},{})", cs.X, cs.Y);
-              return false;
-          }
-          // Z matters: the cell carries the terrain height and the engine's own
-          // blasts use the cell's coords. A zero Z detonates under the ground.
-          const CoordStruct coords = cell->GetCoords();
-          if (!MapClass::Instance.IsWithinUsableArea(coords)) {
-              LUA_LOG_WARN("[Bullet] DetonateAt: ({},{}) is outside the usable area",
-                  cs.X, cs.Y);
-              return false;
-          }
-          BulletClass* const pBullet =
-              pProj->CreateBullet(nullptr, pOwner, 0, pWH, -1, true);
-          if (!pBullet) {
-              LUA_LOG_WARN("[Bullet] DetonateAt: CreateBullet returned null for '{}'", wname);
-              return false;
-          }
-          // Condition 1 of Phobos' hook. CreateBullet takes a warhead, not a
-          // weapon, so without this the hook sees nullptr and does nothing.
-          pBullet->SetWeaponType(pWeapon);
-          pBullet->Limbo();
-          pBullet->SetLocation(coords);
-          // CellSpread is what sizes the site Phobos builds, and it is read
-          // straight off the warhead: `Game::F2I(pWH->CellSpread)`. The
-          // Desolator's is 10, i.e. about a 7 cell radius - one small patch.
-          // Overriding it for the duration of this one detonation sizes the site
-          // instead, which is how a single blast can cover the map. Restored
-          // immediately afterwards, because this is a shared rules object and
-          // every weapon using this warhead must see it unchanged.
-          const float savedSpread = pWH->CellSpread;
-          const bool widened = (spreadOverride > 0)
-              && (static_cast<float>(spreadOverride) != pWH->CellSpread);
-          if (widened) {
-              pWH->CellSpread = static_cast<float>(spreadOverride);
-          }
-          pBullet->Explode(true);
-          if (widened) {
-              pWH->CellSpread = savedSpread;
-          }
-          ok = true;
-          LUA_LOG_INFO("[Bullet] DetonateAt: '{}' rad={} spread={} at ({},{}) z={}",
-              wname, pWeapon->RadLevel, pWH->CellSpread, cs.X, cs.Y, coords.Z);
-          if (widened) {
-              LUA_LOG_INFO("[Bullet] DetonateAt: CellSpread temporarily set {} -> {}"
-                  " and restored to {}", savedSpread, pWH->CellSpread, savedSpread);
-          }
-      } __except (EXCEPTION_EXECUTE_HANDLER) {
-          LUA_LOG_WARN("[Bullet] DetonateAt: SEH (error {})", GetLastError());
-          ok = false;
-      }
-      return ok;
-  }
-
-  static bool SehDetonateRadiation(const char* weaponId, CellStruct cs, TechnoClass* pOwner) {
-      __try {
-          WeaponTypeClass* const pWeapon = WeaponTypeClass::Find(weaponId);
-          if (!pWeapon) {
-              LUA_LOG_WARN("[Bullet] DetonateAt: unknown weaponId '{}'", weaponId);
-              return false;
-          }
-          return SehDetonateRadiationWith(pWeapon, cs, pOwner, 0);
-      } __except (EXCEPTION_EXECUTE_HANDLER) {
-          LUA_LOG_WARN("[Bullet] DetonateAt: lookup SEH (error {})", GetLastError());
-          return false;
-      }
-  }
-
-  // World.DetonateAtFromUnit(unit, x, y) -> boolean, message
-  //
-  // Same effect, but the weapon is taken from a live unit's DEPLOY weapon
-  // instead of being looked up by id. This exists because every type lookup in
-  // this YRpp is unreliable: WeaponTypeClass::Find("Desolator") returned null,
-  // and House:SpawnUnit had never resolved a single typeId in this project's
-  // history either, not even plain ones like "E1". Reading the weapon off a unit
-  // the player actually owns sidesteps the lookup entirely, and a Desolator's
-  // deploy weapon is by definition the radiation weapon.
-  static bool SehDetonateRadiationFromUnit(TechnoClass* pTech, CellStruct cs,
-                                                int spreadOverride) {
-      if (!pTech) {
-          LUA_LOG_WARN("[Bullet] DetonateAtFromUnit: null unit");
-          return false;
-      }
-      WeaponStruct* ws = nullptr;
-      __try {
-          ws = pTech->GetDeployWeapon();
-      } __except (EXCEPTION_EXECUTE_HANDLER) {
-          LUA_LOG_WARN("[Bullet] DetonateAtFromUnit: GetDeployWeapon SEH");
-          return false;
-      }
-      if (!ws) {
-          LUA_LOG_WARN("[Bullet] DetonateAtFromUnit: unit has no deploy weapon");
-          return false;
-      }
-      return SehDetonateRadiationWith(ws->WeaponType, cs, pTech, spreadOverride);
-  }
-
-  static int Bullet_DetonateAtFromUnit(lua_State* L) {
-      TechnoClass* const pTech = CheckTechno(L, 1);
-      const int x = static_cast<int>(luaL_checkinteger(L, 2));
-      const int y = static_cast<int>(luaL_checkinteger(L, 3));
-      const int spread = static_cast<int>(luaL_optinteger(L, 4, 0));
-      if (x < 0 || y < 0 || x >= kFogMapSide || y >= kFogMapSide) {
-          lua_pushboolean(L, 0);
-          lua_pushstring(L, "out of bounds");
-          return 2;
-      }
-      CellStruct cs{ static_cast<short>(x), static_cast<short>(y) };
-      const bool ok = SehDetonateRadiationFromUnit(pTech, cs, spread);
-      lua_pushboolean(L, ok ? 1 : 0);
-      lua_pushstring(L, ok ? "" : "see LuaAPI.log for the reason");
-      return 2;
-  }
-
-  static int Bullet_DetonateAt(lua_State* L) {
-      const char* const weaponId = luaL_checkstring(L, 1);
-      const int x = static_cast<int>(luaL_checkinteger(L, 2));
-      const int y = static_cast<int>(luaL_checkinteger(L, 3));
-      if (x < 0 || y < 0 || x >= kFogMapSide || y >= kFogMapSide) {
-          lua_pushboolean(L, 0);
-          lua_pushstring(L, "out of bounds");
-          return 2;
-      }
-      // Owner is optional but should be a real unit: Phobos attributes the
-      // site to the invoker and to the invoker's house, so a null owner costs
-      // attribution, not the effect.
-      TechnoClass* pOwner = nullptr;
-      if (!lua_isnoneornil(L, 4)) {
-          pOwner = CheckTechno(L, 4);
-      }
-      CellStruct cs{ static_cast<short>(x), static_cast<short>(y) };
-      const bool ok = SehDetonateRadiation(weaponId, cs, pOwner);
-      lua_pushboolean(L, ok ? 1 : 0);
-      lua_pushstring(L, ok ? "" : "see LuaAPI.log for the reason");
-      return 2;
-  }
-
+  
 
 // True when the cell's shroud frame is -1.
 //
@@ -2956,14 +2692,6 @@ void RegisterTechnoBindings(lua_State* L) {
     lua_pushcfunction(L, World_NativeReshroud);
     lua_setfield(L, -2, "NativeReshroud");
 
-
-      // Bullet.DetonateAt: the only way to make the engine build a RadSiteClass
-      // without a Desolator. Registered on World for convenience (it affects a
-      // map cell) even though it belongs to a bullet.
-      lua_pushcfunction(L, Bullet_DetonateAt);
-      lua_setfield(L, -2, "DetonateAt");
-      lua_pushcfunction(L, Bullet_DetonateAtFromUnit);
-      lua_setfield(L, -2, "DetonateAtFromUnit");
 
     lua_setglobal(L, "World");
 
