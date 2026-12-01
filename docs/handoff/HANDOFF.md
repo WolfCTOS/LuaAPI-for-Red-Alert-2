@@ -20,7 +20,7 @@
 
 | Что | Путь | Состояние |
 |---|---|---|
-| Основной репозиторий | `D:\Projects\LuaAPI` | ветка `pilot/trigger-tag`, HEAD `c05ec31` (2026-12-01 13:57) |
+| Основной репозиторий | `D:\Projects\LuaAPI` | ветка `feature/yrpp-bindings`; HEAD см. `git log --oneline -5` |
 | Ветки локальные | — | `main`, `api-cleanup`, `pilot/trigger-tag`, `showcase/cmin`, `release/0.3.0`, `Yuris-Echo` |
 | Ветки remote | — | `origin/main` (владелец SmartAI), `origin/lmm-0.4.1`, `origin/docs/*`, `origin/Yuris-Echo` |
 | Сабмодули | `third_party/{YRpp,lua,sol2,spdlog,minhook}` | подключены через `.gitmodules` |
@@ -88,7 +88,7 @@ Phobos определяет Ares по `OriginalFilename` + секции `.syhks0
 
 ## 4. Ветка и коммиты (что уже в истории)
 
-[ФАКТ] `git log --oneline` на `pilot/trigger-tag`:
+[ФАКТ] `git log --oneline` на `feature/yrpp-bindings`:
 `c05ec31` docs(pilot) tighten README · `e9a0ac4` docs(pilot) design/offset/run log ·
 `1cf9c14` diag(weapon) живые байты `0x70E1A0` · `77655fe` feat(bindings) read-only Tag/Trigger ·
 `65f1fff` fix(api) valid weapon slots · `3546a6e` feat(api) P0 YRpp read-only snapshots ·
