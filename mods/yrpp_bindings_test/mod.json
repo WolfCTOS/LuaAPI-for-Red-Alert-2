@@ -1,0 +1,7 @@
+{
+  "id": "yrpp_bindings_test",
+  "name": "Generated YRpp bindings smoke test",
+  "version": "0.1.0",
+  "description": "Walks the YRpp table: object count per class and every field/method of the first element, each call in pcall",
+  "requires": ["LuaAPI feature/yrpp-bindings"]
+}
