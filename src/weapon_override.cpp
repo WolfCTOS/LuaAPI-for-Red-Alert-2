@@ -127,8 +127,17 @@ static WeaponStruct* ResolveOverride(TechnoClass* pThis, WeaponStruct* pOriginal
     return pScratch;
 }
 
+// One-shot per process: confirms the detour is actually reached. Probe only,
+// no behaviour change.
+static bool g_firstHitLogged = false;
+
 // __fastcall detour for a __thiscall member function (this in ECX).
 WeaponStruct* __fastcall Hooked_GetPrimaryWeapon(TechnoClass* pThis, void* /*edx*/) {
+    if (!g_firstHitLogged) {
+        g_firstHitLogged = true;
+        LUA_LOG_INFO("[WeaponOverride] GetPrimaryWeapon hook fired! (first execution)");
+    }
+
     // Run the vanilla resolver first so it is ALWAYS the source of truth.
     WeaponStruct* pOriginal = g_original ? g_original(pThis) : nullptr;
     if (!pOriginal || g_overrides.empty())
@@ -244,6 +253,23 @@ bool Install() {
                         PAGE_EXECUTE_READWRITE, &oldProtect)) {
         LUA_LOG_WARN("[WeaponOverride] VirtualProtect(GetPrimaryWeapon 0x{:X}) failed (error {})",
                      kGetPrimaryWeaponAddr, GetLastError());
+    }
+
+    // Diagnostic probe: print the live prologue before installing the detour.
+    // Phobos hooks 0x70E1A0 too, so the bytes are expected to be `E9 <rel32>`
+    // instead of vanilla `56 8B F1 8B 06`. Logging only, no behaviour change.
+    {
+        unsigned char live[8] = {};
+        __try {
+            std::memcpy(live, reinterpret_cast<const void*>(kGetPrimaryWeaponAddr), sizeof(live));
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            for (auto& b : live)
+                b = 0;
+        }
+        LUA_LOG_INFO(
+            "[WeaponOverride] live bytes at 0x{:X}: {:02X} {:02X} {:02X} {:02X} {:02X} {:02X} {:02X} {:02X} (vanilla 56 8B F1 8B 06)",
+            kGetPrimaryWeaponAddr, live[0], live[1], live[2], live[3],
+            live[4], live[5], live[6], live[7]);
     }
 
     MH_STATUS st = MH_CreateHook(
