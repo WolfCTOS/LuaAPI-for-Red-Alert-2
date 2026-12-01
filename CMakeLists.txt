@@ -34,7 +34,10 @@ add_library(minhook STATIC ${MINHOOK_SOURCES})
 target_include_directories(minhook PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party/minhook/include)
 
 # LuaAPI DLL
-file(GLOB LUAAPI_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
+file(GLOB LUAAPI_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/generated/*.cpp)
+list(FILTER LUAAPI_SOURCES EXCLUDE REGEX "\\.bak$")
 add_library(LuaAPI SHARED ${LUAAPI_SOURCES})
 target_include_directories(LuaAPI PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -65,12 +68,17 @@ set_target_properties(injector PROPERTIES OUTPUT_NAME "LMM")
 target_compile_definitions(injector PRIVATE UNICODE _UNICODE)
 target_link_libraries(injector PRIVATE user32 gdi32 shell32 dwmapi uxtheme)
 
-# Auto-deploy binaries to the game directory (repo root) after a successful build
-foreach(_target LuaAPI injector)
-    add_custom_command(TARGET ${_target} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:${_target}>
-            ${CMAKE_SOURCE_DIR}
-        COMMENT "Deploying ${_target} to game directory"
-    )
-endforeach()
+# Auto-deploy binaries to the game directory (repo root) after a successful build.
+# Turn it off (-DLUAAPI_COPY_TO_ROOT=OFF) to keep every build artifact in build\:
+# nothing is written outside the build tree, so the game files stay untouched.
+option(LUAAPI_COPY_TO_ROOT "Copy LuaAPI.dll/LMM.exe to the source root after build" ON)
+if (LUAAPI_COPY_TO_ROOT)
+    foreach(_target LuaAPI injector)
+        add_custom_command(TARGET ${_target} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_FILE:${_target}>
+                ${CMAKE_SOURCE_DIR}
+            COMMENT "Deploying ${_target} to game directory"
+        )
+    endforeach()
+endif()

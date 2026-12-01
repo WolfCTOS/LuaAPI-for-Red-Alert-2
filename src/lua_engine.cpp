@@ -5,10 +5,12 @@
 #include <LuaAPI/bindings_techno.hpp>
 #include <LuaAPI/bindings_production.hpp>
 #include <LuaAPI/bindings_tag_trigger.hpp>
+#include <LuaAPI/generated/bindings_generated.hpp>
 
 #include <MinHook.h>
 
 #include "hook_profiler.h"
+#include "hook_safety.h"
 #include "weapon_override.h"
 #include "harvester_return.h"
 #include "dynamic_fow_poc.h"
@@ -159,7 +161,7 @@ bool LogByteSignature(
     if (memcmp(actual, expected, sizeof(actual)) != 0) {
         LUA_LOG_WARN(
             "Signature MISMATCH for {} @ 0x{:08X}: expected=[{}] live=[{}] "
-            "(non-blocking, hooking anyway)",
+            "(informational; hook safety decides whether to attach)",
             name,
             addr,
             BytesToHex(expected, 8),
@@ -588,6 +590,10 @@ lua_State* CreateEngine() {
     RegisterProductionBindings(L);
     RegisterTagTriggerBindings(L);
 
+    // Generated read-only YRpp surface (fields + SAFE_READ functions), see
+    // docs/yrpp-bindings/README.md. Never hooks, never state changes.
+    LuaAPI::gen::RegisterGeneratedBindings(L);
+
     WeaponOverride::RegisterBindings(L);
 
     // TEMPORARY diagnostic PoC bridge: lets a Lua mod steer the existing
@@ -962,7 +968,23 @@ void InstallGameHook() {
         kMainLoopSig,
         "MainLoop");
 
-    {
+    const bool skipMainLoop = HookSafety::EnvFlag("LUAAPI_SKIP_MAINLOOP");
+    const auto mainSafety = HookSafety::Inspect(kScenarioUpdateAddr);
+    const bool chainMainLoop =
+        mainSafety.state == HookSafety::State::Detoured;
+
+    if (skipMainLoop) {
+        LUA_LOG_WARN("MainLoop hook disabled by LUAAPI_SKIP_MAINLOOP");
+    } else if (chainMainLoop) {
+        LUA_LOG_WARN(
+            "MainLoop @ 0x{:08X} is already detoured to 0x{:08X}. "
+            "MinHook cannot copy a relative JMP into a trampoline at a "
+            "different address, so chaining through the foreign hook.",
+            kScenarioUpdateAddr,
+            mainSafety.detourTarget);
+    }
+
+    if (!skipMainLoop) {
         // Force PAGE_EXECUTE_READWRITE BEFORE MH_CreateHook.
         DWORD oldProtect = 0;
 
@@ -995,6 +1017,19 @@ void InstallGameHook() {
                 "MH_CreateHook returned {}",
                 static_cast<int>(status));
         } else {
+            if (chainMainLoop) {
+                // The trampoline holds a verbatim copy of the foreign E9,
+                // which jumps to the wrong place from a different address.
+                // Point "original" straight at the real detour target so
+                // Hooked_MainLoop -> foreign hook -> vanilla stays intact.
+                g_originalMainLoop =
+                    reinterpret_cast<MainLoop_t>(mainSafety.detourTarget);
+
+                LUA_LOG_INFO(
+                    "MainLoop original rewired to foreign detour target 0x{:08X}",
+                    mainSafety.detourTarget);
+            }
+
             MH_STATUS enableStatus =
                 MH_EnableHook(
                     reinterpret_cast<LPVOID>(kScenarioUpdateAddr));
@@ -1012,7 +1047,21 @@ void InstallGameHook() {
         kLoadStringSig,
         "LoadString");
 
-    {
+    const bool skipLoadString = HookSafety::EnvFlag("LUAAPI_SKIP_LOADSTRING");
+    const auto loadSafety = HookSafety::Inspect(kLoadStringAddr);
+    const bool chainLoadString =
+        loadSafety.state == HookSafety::State::Detoured;
+
+    if (skipLoadString) {
+        LUA_LOG_WARN("LoadString hook disabled by LUAAPI_SKIP_LOADSTRING");
+    } else if (chainLoadString) {
+        LUA_LOG_WARN(
+            "LoadString @ 0x{:08X} is already detoured to 0x{:08X}, chaining",
+            kLoadStringAddr,
+            loadSafety.detourTarget);
+    }
+
+    if (!skipLoadString) {
         DWORD oldProtect = 0;
 
         if (!VirtualProtect(
@@ -1044,6 +1093,16 @@ void InstallGameHook() {
                 "MH_CreateHook returned {}",
                 static_cast<int>(status));
         } else {
+            if (chainLoadString) {
+                g_originalLoadString =
+                    reinterpret_cast<decltype(g_originalLoadString)>(
+                        loadSafety.detourTarget);
+
+                LUA_LOG_INFO(
+                    "LoadString original rewired to foreign detour target 0x{:08X}",
+                    loadSafety.detourTarget);
+            }
+
             MH_STATUS enableStatus =
                 MH_EnableHook(
                     reinterpret_cast<LPVOID>(kLoadStringAddr));
@@ -1390,6 +1449,7 @@ void ResetSession() {
     if (g_L) {
         LuaAPI::ClearHouseCache(g_L);
         LuaAPI::ClearTagTriggerCache(g_L);
+        LuaAPI::gen::ClearGeneratedCache(g_L);
 
         lua_close(g_L);
         g_L = nullptr;
