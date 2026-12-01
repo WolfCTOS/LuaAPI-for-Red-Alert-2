@@ -30,6 +30,8 @@ except.txt
 # Local tools / environments
 .cache/
 .config/
+tools/__pycache__/
+tools/tmp/
 .copilot/
 .dotnet/
 .lmstudio-home-pointer/
