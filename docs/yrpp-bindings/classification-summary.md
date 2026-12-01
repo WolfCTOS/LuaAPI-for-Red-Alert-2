@@ -1,0 +1,165 @@
+# classification: сводка по классам
+
+Сгенерировано `tools/classify_ra2_functions.py` (`--json docs/ra2-classes-all.json`).
+
+[ФАКТ] Всего функций в каталоге: **1360**; вердиктов: HOOK_REACHABLE 634, SAFE_READ 91, STATE_CHANGE 524, UNKNOWN 111.
+
+[ФАКТ] Хуков в наборе: 2721 уникальных адресов из `.syhks00` Ares.dll, Phobos.dll, CnCNet-Spawner.dll.
+
+| класс | всего | SAFE_READ | STATE_CHANGE | HOOK_REACHABLE | UNKNOWN |
+|---|---|---|---|---|---|
+| ABuffer | 9 | 0 | 6 | 0 | 3 |
+| AITriggerTypeClass | 12 | 0 | 5 | 6 | 1 |
+| AStarClass | 2 | 0 | 1 | 1 | 0 |
+| AbstractClass | 7 | 1 | 3 | 3 | 0 |
+| AbstractTypeClass | 1 | 0 | 0 | 1 | 0 |
+| AircraftClass | 2 | 0 | 0 | 2 | 0 |
+| AircraftTrackerClass | 8 | 0 | 5 | 1 | 2 |
+| AirstrikeClass | 5 | 0 | 3 | 2 | 0 |
+| AlphaShapeClass | 1 | 0 | 0 | 1 | 0 |
+| AnimClass | 5 | 0 | 0 | 5 | 0 |
+| AnimTypeClass | 2 | 0 | 0 | 2 | 0 |
+| AudioController | 11 | 2 | 9 | 0 | 0 |
+| AudioIDXData | 7 | 2 | 2 | 2 | 1 |
+| BaseClass | 2 | 0 | 2 | 0 | 0 |
+| BasePlanningCellContainer | 2 | 0 | 1 | 0 | 1 |
+| BitText | 3 | 0 | 2 | 1 | 0 |
+| BombClass | 6 | 1 | 2 | 2 | 1 |
+| BombListClass | 5 | 0 | 4 | 1 | 0 |
+| BrainClass | 1 | 0 | 1 | 0 | 0 |
+| BufferIOFileClass | 12 | 1 | 11 | 0 | 0 |
+| BuildType | 1 | 0 | 0 | 1 | 0 |
+| BuildingClass | 41 | 1 | 7 | 30 | 3 |
+| BuildingTypeClass | 7 | 0 | 1 | 6 | 0 |
+| BulletClass | 9 | 0 | 2 | 7 | 0 |
+| BulletTypeClass | 3 | 0 | 0 | 3 | 0 |
+| CCFileClass | 14 | 1 | 4 | 7 | 2 |
+| CCINIClass | 5 | 0 | 1 | 4 | 0 |
+| CDFileClass | 4 | 0 | 3 | 1 | 0 |
+| CaptureManagerClass | 14 | 4 | 2 | 7 | 1 |
+| CellClass | 62 | 1 | 24 | 29 | 8 |
+| ColorScheme | 6 | 0 | 3 | 3 | 0 |
+| ConvertClass | 4 | 0 | 3 | 1 | 0 |
+| DirectDrawWrap | 3 | 0 | 2 | 1 | 0 |
+| DiskLaserClass | 3 | 0 | 3 | 0 | 0 |
+| DisplayClass | 8 | 0 | 3 | 5 | 0 |
+| DropshipStruct | 2 | 0 | 2 | 0 | 0 |
+| EBolt | 6 | 0 | 5 | 1 | 0 |
+| EditClass | 1 | 0 | 1 | 0 | 0 |
+| EventClass | 17 | 0 | 3 | 14 | 0 |
+| FactoryClass | 16 | 4 | 5 | 6 | 1 |
+| FieldClass | 11 | 0 | 11 | 0 | 0 |
+| FileClass | 3 | 1 | 2 | 0 | 0 |
+| FlashData | 1 | 0 | 1 | 0 | 0 |
+| FootClass | 19 | 0 | 8 | 9 | 2 |
+| GScreenClass | 3 | 0 | 0 | 3 | 0 |
+| GadgetClass | 32 | 5 | 18 | 1 | 8 |
+| GroundType | 1 | 0 | 1 | 0 | 0 |
+| HouseClass | 86 | 2 | 21 | 50 | 13 |
+| HouseTypeClass | 2 | 0 | 1 | 1 | 0 |
+| INIClass | 34 | 0 | 2 | 32 | 0 |
+| IPXManagerClass | 5 | 0 | 1 | 3 | 1 |
+| InfantryTypeClass | 2 | 0 | 0 | 2 | 0 |
+| IsometricTileClass | 1 | 0 | 1 | 0 | 0 |
+| Kamikaze | 7 | 0 | 6 | 1 | 0 |
+| LCWPipe | 2 | 0 | 2 | 0 | 0 |
+| LCWStraw | 1 | 0 | 1 | 0 | 0 |
+| LayerClass | 4 | 0 | 1 | 3 | 0 |
+| LightConvertClass | 3 | 0 | 1 | 2 | 0 |
+| LineTrail | 4 | 0 | 4 | 0 | 0 |
+| LoadOptionsClass | 11 | 0 | 2 | 8 | 1 |
+| LoadProgressManager | 3 | 0 | 2 | 1 | 0 |
+| LogicClass | 4 | 0 | 2 | 2 | 0 |
+| MPBattleClass | 2 | 0 | 1 | 1 | 0 |
+| MPFreeForAllClass | 6 | 0 | 5 | 1 | 0 |
+| MPGameModeClass | 20 | 1 | 9 | 9 | 1 |
+| MPManBattleClass | 2 | 0 | 1 | 1 | 0 |
+| MPMegawealthClass | 3 | 0 | 1 | 2 | 0 |
+| MPObserverTeam | 1 | 0 | 0 | 1 | 0 |
+| MPSiegeAttackerTeam | 1 | 0 | 0 | 1 | 0 |
+| MPSiegeClass | 8 | 0 | 2 | 4 | 2 |
+| MPSiegeDefenderTeam | 1 | 0 | 0 | 1 | 0 |
+| MPTeam | 2 | 0 | 2 | 0 | 0 |
+| MPUnholyAllianceClass | 6 | 0 | 3 | 2 | 1 |
+| MapClass | 58 | 2 | 25 | 28 | 3 |
+| MapSeedClass | 10 | 0 | 1 | 9 | 0 |
+| Matrix3D | 22 | 0 | 22 | 0 | 0 |
+| MessageListClass | 20 | 1 | 11 | 4 | 4 |
+| MissionClass | 5 | 1 | 4 | 0 | 0 |
+| MissionControlClass | 6 | 1 | 3 | 1 | 1 |
+| MixFileClass | 5 | 0 | 1 | 4 | 0 |
+| MotLib | 4 | 0 | 4 | 0 | 0 |
+| ObjectClass | 17 | 0 | 8 | 2 | 7 |
+| ObjectTypeClass | 5 | 0 | 0 | 2 | 3 |
+| OverlayTypeClass | 1 | 0 | 0 | 1 | 0 |
+| OwnerDrawDialogElement | 2 | 0 | 2 | 0 | 0 |
+| ParasiteClass | 7 | 0 | 2 | 3 | 2 |
+| ParticleClass | 1 | 0 | 0 | 1 | 0 |
+| ParticleSystemTypeClass | 2 | 0 | 0 | 2 | 0 |
+| ParticleTypeClass | 1 | 0 | 0 | 1 | 0 |
+| PassengersClass | 5 | 0 | 4 | 0 | 1 |
+| PreviewClass | 11 | 0 | 2 | 9 | 0 |
+| PriorityQueueClassNode | 2 | 0 | 0 | 0 | 2 |
+| Quaternion | 3 | 0 | 3 | 0 | 0 |
+| RadBeam | 1 | 0 | 1 | 0 | 0 |
+| RadSiteClass | 13 | 2 | 4 | 7 | 0 |
+| RadarClass | 4 | 0 | 2 | 2 | 0 |
+| RadioClass | 7 | 4 | 2 | 0 | 1 |
+| RawFileClass | 18 | 2 | 12 | 0 | 4 |
+| RecoilData | 2 | 0 | 2 | 0 | 0 |
+| RulesClass | 43 | 0 | 1 | 42 | 0 |
+| SHPReference | 1 | 0 | 0 | 1 | 0 |
+| SHPStruct | 8 | 0 | 2 | 6 | 0 |
+| SavegameInformation | 4 | 0 | 3 | 1 | 0 |
+| ScenarioClass | 16 | 0 | 3 | 13 | 0 |
+| ScriptTypeClass | 3 | 0 | 0 | 3 | 0 |
+| SelectClass | 1 | 0 | 1 | 0 | 0 |
+| SessionClass | 5 | 0 | 1 | 4 | 0 |
+| ShapeButtonClass | 12 | 2 | 9 | 0 | 1 |
+| SidebarClass | 11 | 2 | 4 | 5 | 0 |
+| SlaveManagerClass | 8 | 0 | 5 | 3 | 0 |
+| SpawnManagerClass | 9 | 0 | 3 | 4 | 2 |
+| StorageClass | 5 | 0 | 5 | 0 | 0 |
+| StripClass | 5 | 0 | 0 | 5 | 0 |
+| SuperClass | 20 | 3 | 6 | 10 | 1 |
+| SuperWeaponTypeClass | 2 | 0 | 0 | 2 | 0 |
+| SwizzleManagerClass | 1 | 0 | 1 | 0 | 0 |
+| TActionClass | 7 | 0 | 2 | 4 | 1 |
+| TEventClass | 7 | 0 | 1 | 5 | 1 |
+| TacticalClass | 15 | 0 | 13 | 2 | 0 |
+| TagClass | 18 | 7 | 4 | 7 | 0 |
+| TagTypeClass | 12 | 5 | 3 | 4 | 0 |
+| TargetClass | 3 | 0 | 3 | 0 | 0 |
+| TaskForceClass | 1 | 0 | 0 | 1 | 0 |
+| TeamClass | 7 | 0 | 4 | 2 | 1 |
+| TeamTypeClass | 13 | 1 | 4 | 5 | 3 |
+| TechnoClass | 59 | 3 | 15 | 38 | 3 |
+| TechnoTypeClass | 5 | 0 | 1 | 3 | 1 |
+| TemporalClass | 7 | 0 | 1 | 6 | 0 |
+| ThemeClass | 15 | 5 | 3 | 7 | 0 |
+| TiberiumClass | 4 | 0 | 0 | 4 | 0 |
+| ToolTipManager | 17 | 4 | 9 | 2 | 2 |
+| TriggerClass | 13 | 4 | 1 | 8 | 0 |
+| TriggerTypeClass | 13 | 4 | 3 | 6 | 0 |
+| UnitClass | 31 | 1 | 7 | 23 | 0 |
+| UnitTrackerClass | 9 | 2 | 6 | 1 | 0 |
+| UnitTypeClass | 2 | 0 | 0 | 2 | 0 |
+| VeinholeMonsterClass | 31 | 2 | 13 | 13 | 3 |
+| VersionClass | 12 | 0 | 8 | 1 | 3 |
+| VocClass | 4 | 0 | 4 | 0 | 0 |
+| VoxLib | 5 | 0 | 3 | 0 | 2 |
+| VoxelAnimClass | 1 | 0 | 0 | 1 | 0 |
+| VoxelAnimTypeClass | 1 | 0 | 0 | 1 | 0 |
+| WWMouseClass | 17 | 5 | 4 | 7 | 1 |
+| WarheadTypeClass | 2 | 0 | 0 | 2 | 0 |
+| WaveClass | 5 | 0 | 2 | 3 | 0 |
+| WaypointPathClass | 4 | 1 | 2 | 0 | 1 |
+| WeaponTypeClass | 4 | 0 | 0 | 4 | 0 |
+| XSurface | 1 | 0 | 1 | 0 | 0 |
+| ZBuffer | 9 | 0 | 5 | 0 | 4 |
+
+## Что не проверено
+
+- Косвенные вызовы (`call [reg]`, vtable) не разворачиваются: функция с ними помечена UNKNOWN, но её собственные чистые ветки не оценены.
+- Линейный дизассемблер по границам функций из `functions.csv`: данные внутри тела могут дать ложные «инструкции».
+- Достижимость считается только по прямым `call`/`jmp` и не учитывает переходы через указатели в таблицах.

@@ -1,0 +1,1361 @@
+class,function,address,verdict,reason
+ABuffer,ABuffer::ABuffer,0x00410CE0,STATE_CHANGE,constructor/operator: ABuffer::ABuffer
+ABuffer,ABuffer::BlitTo,0x00410DC0,STATE_CHANGE,writes field: mov [edi+0x0]
+ABuffer,ABuffer::ReleaseSurface,0x00410E50,STATE_CHANGE,writes field: mov [esi+0x14]
+ABuffer,ABuffer::Blitter,0x00410E70,STATE_CHANGE,writes field: mov [edx+0x0]
+ABuffer,ABuffer::BlitAt,0x00410ED0,STATE_CHANGE,writes field: mov [esi+0x10]
+ABuffer,ABuffer::Fill,0x004112D0,UNKNOWN,name is not a getter/predicate
+ABuffer,ABuffer::FillRect,0x00411310,UNKNOWN,name is not a getter/predicate
+ABuffer,ABuffer::BlitRect,0x00411330,STATE_CHANGE,writes field: mov [edx+0x0]
+ABuffer,ABuffer::GetBuffer,0x004114B0,UNKNOWN,impure body: indirect call/jump
+AITriggerTypeClass,AITriggerTypeClass::AITriggerTypeClass,0x0041E350,HOOK_REACHABLE,"reaches hook 0x0041088D (Ares.dll) through direct calls, also constructor/operator: AITriggerTypeClass::AITriggerTypeClass"
+AITriggerTypeClass,AITriggerTypeClass::ConditionMet,0x0041E720,HOOK_REACHABLE,"hook 0x0041E893 (Ares.dll, 0 bytes) inside own body, also calls STATE_CHANGE 0x0041FEE0"
+AITriggerTypeClass,AITriggerTypeClass::EnemyHouseOwns,0x0041EAF0,HOOK_REACHABLE,"hook 0x0041EB43 (Phobos.dll, 7 bytes) inside own body"
+AITriggerTypeClass,AITriggerTypeClass::CivilianHouseOwns,0x0041EC90,STATE_CHANGE,calls STATE_CHANGE 0x006A46D0
+AITriggerTypeClass,AITriggerTypeClass::OwnerHouseOwns,0x0041EE90,HOOK_REACHABLE,"hook 0x0041EEE3 (Phobos.dll, 7 bytes) inside own body"
+AITriggerTypeClass,AITriggerTypeClass::IronCurtainCharged,0x0041F0D0,STATE_CHANGE,writes field: fsub [eax+0xD70]
+AITriggerTypeClass,AITriggerTypeClass::ChronoSphereCharged,0x0041F180,STATE_CHANGE,writes field: fsub [eax+0xD70]
+AITriggerTypeClass,AITriggerTypeClass::HouseCredits,0x0041F230,UNKNOWN,name is not a getter/predicate
+AITriggerTypeClass,AITriggerTypeClass::LoadFromINIList,0x0041F2E0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: AITriggerTypeClass::LoadFromINIList"
+AITriggerTypeClass,AITriggerTypeClass::SaveToINIList,0x0041F490,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: AITriggerTypeClass::SaveToINIList"
+AITriggerTypeClass,AITriggerTypeClass::RegisterSuccess,0x0041FD60,STATE_CHANGE,name: AITriggerTypeClass::RegisterSuccess
+AITriggerTypeClass,AITriggerTypeClass::RegisterFailure,0x0041FE20,STATE_CHANGE,name: AITriggerTypeClass::RegisterFailure
+AStarClass,AStarClass::FindPath,0x0042C900,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00429A90"
+AStarClass,AStarClass::AttemptPath,0x0042D170,STATE_CHANGE,writes field: mov [ebx+0x38]
+AbstractClass,AbstractClass::GetRTTIName,0x0040DCB0,SAFE_READ,"getter/predicate, pure body, no hooks"
+AbstractClass,AbstractClass::GetTargetDirection,0x005F3DB0,STATE_CHANGE,writes field: fild [eax+0x4]
+AbstractClass,AbstractClass::DistanceFrom3D,0x005F6360,HOOK_REACHABLE,"reaches hook 0x0045ECA0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x004CAC40"
+AbstractClass,AbstractClass::DistanceFrom,0x005F6440,HOOK_REACHABLE,"reaches hook 0x0045ECA0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x004CAC40"
+AbstractClass,AbstractClass::BecomeUntargetable,0x0070D4A0,STATE_CHANGE,writes field: mov [esi+0xBC]
+AbstractClass,AbstractClass::AnnounceExpiredPointer,0x007258D0,HOOK_REACHABLE,"hook 0x007258D0 (Ares.dll, 6 bytes) inside own body, also writes global: mov [0x0088098C]"
+AbstractClass,AbstractClass::RemoveAllInactive,0x00725C70,STATE_CHANGE,name: AbstractClass::RemoveAllInactive
+AbstractTypeClass,AbstractTypeClass::AbstractTypeClass,0x00410800,HOOK_REACHABLE,"hook 0x0041088D (Ares.dll, 6 bytes) inside own body, also constructor/operator: AbstractTypeClass::AbstractTypeClass"
+AircraftClass,AircraftClass::AircraftClass,0x00413D20,HOOK_REACHABLE,"reaches hook 0x00413FD2 (Ares.dll) through direct calls, also constructor/operator: AircraftClass::AircraftClass"
+AircraftClass,AircraftClass::FindFireLocation,0x004197C0,HOOK_REACHABLE,"hook 0x004197F3 (Phobos.dll, 5 bytes) inside own body, also writes global: fmul [0x007E2810]"
+AircraftTrackerClass,AircraftTrackerClass::GetVectorIndex,0x00412AC0,UNKNOWN,impure body: jmp outside analysed code 0x00412AD1
+AircraftTrackerClass,AircraftTrackerClass::FillCurrentVector,0x00412B40,HOOK_REACHABLE,"hook 0x00412B40 (Phobos.dll, 5 bytes) inside own body, also writes global: imul [0x0087F914]"
+AircraftTrackerClass,AircraftTrackerClass::Add,0x004134A0,STATE_CHANGE,name: AircraftTrackerClass::Add
+AircraftTrackerClass,AircraftTrackerClass::IsJumpjet,0x004135A0,UNKNOWN,impure body: indirect call/jump
+AircraftTrackerClass,AircraftTrackerClass::Remove,0x004135D0,STATE_CHANGE,name: AircraftTrackerClass::Remove
+AircraftTrackerClass,AircraftTrackerClass::Get,0x004137A0,STATE_CHANGE,writes field: mov [esi+0x10]
+AircraftTrackerClass,AircraftTrackerClass::Clear,0x00413800,STATE_CHANGE,name: AircraftTrackerClass::Clear
+AircraftTrackerClass,AircraftTrackerClass::Update,0x004138C0,STATE_CHANGE,name: AircraftTrackerClass::Update
+AirstrikeClass,AirstrikeClass::AirstrikeClass,0x0041D380,STATE_CHANGE,constructor/operator: AirstrikeClass::AirstrikeClass
+AirstrikeClass,AirstrikeClass::InvalidatePointer,0x0041D540,HOOK_REACHABLE,"hook 0x0041D5AE (Ares.dll, 9 bytes) inside own body, also writes field: mov [eax+0x294]"
+AirstrikeClass,AirstrikeClass::StartMission,0x0041D830,HOOK_REACHABLE,"reaches hook 0x0041D940 (Ares.dll) through direct calls, also name: AirstrikeClass::StartMission"
+AirstrikeClass,AirstrikeClass::ResetTarget,0x0041DA20,STATE_CHANGE,name: AirstrikeClass::ResetTarget
+AirstrikeClass,AirstrikeClass::ClearTarget,0x0041DB40,STATE_CHANGE,name: AirstrikeClass::ClearTarget
+AlphaShapeClass,AlphaShapeClass::AlphaShapeClass,0x00420960,HOOK_REACHABLE,"hook 0x00420960 (Ares.dll, 5 bytes) inside own body, also constructor/operator: AlphaShapeClass::AlphaShapeClass"
+AnimClass,AnimClass::AnimClass,0x00421EA0,HOOK_REACHABLE,"hook 0x00421EA0 (Phobos.dll, 6 bytes) inside own body, also constructor/operator: AnimClass::AnimClass"
+AnimClass,AnimClass::SetOwnerObject,0x00424B50,HOOK_REACHABLE,"hook 0x00424C3D (Phobos.dll, 6 bytes) inside own body, also name: AnimClass::SetOwnerObject"
+AnimClass,AnimClass::Start,0x00424CE0,HOOK_REACHABLE,"hook 0x00424DD3 (Ares.dll, 6 bytes) inside own body, also name: AnimClass::Start"
+AnimClass,AnimClass::Middle,0x00424F00,HOOK_REACHABLE,"hook 0x0042511B (Ares.dll, 7 bytes) inside own body, also writes field: mov [edx+0x29C]"
+AnimClass,AnimClass::PointerExpired,0x00425150,HOOK_REACHABLE,"hook 0x00425174 (Phobos.dll, 6 bytes) inside own body, also writes field: mov [esi+0xCC]"
+AnimTypeClass,AnimTypeClass::AnimTypeClass,0x00427530,HOOK_REACHABLE,"hook 0x0042784B (Ares.dll, 5 bytes) inside own body, also constructor/operator: AnimTypeClass::AnimTypeClass"
+AnimTypeClass,AnimTypeClass::FindOrAllocate,0x00428B80,HOOK_REACHABLE,"reaches hook 0x0042784B (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00427530"
+AudioController,AudioController::~AudioController,0x00405C00,STATE_CHANGE,constructor/operator: AudioController::~AudioController
+AudioController,AudioController::Stop,0x00405D40,STATE_CHANGE,name: AudioController::Stop
+AudioController,AudioController::StopLooping,0x00405E80,STATE_CHANGE,name: AudioController::StopLooping
+AudioController,AudioController::End,0x00405FD0,STATE_CHANGE,writes field: mov [esi+0x18]
+AudioController,AudioController::EndLooping,0x00406060,STATE_CHANGE,writes field: mov [edi+0x18]
+AudioController,AudioController::SetEvent,0x004060F0,STATE_CHANGE,name: AudioController::SetEvent
+AudioController,AudioController::GetEvent,0x00406130,STATE_CHANGE,writes field: mov [ecx+0x0]
+AudioController,AudioController::GetEventType,0x00406170,SAFE_READ,"getter/predicate, pure body, no hooks"
+AudioController,AudioController::AdjustAudioEventVolume,0x004061D0,STATE_CHANGE,calls STATE_CHANGE 0x00407150
+AudioController,AudioController::AdjustAudioEventPanning,0x00406270,STATE_CHANGE,calls STATE_CHANGE 0x00407150
+AudioController,AudioController::GetEventType,0x00406310,SAFE_READ,"getter/predicate, pure body, no hooks"
+AudioIDXData,AudioIDXData::Create,0x004011C0,HOOK_REACHABLE,"hook 0x004011C0 (Ares.dll, 6 bytes) inside own body, also name: AudioIDXData::Create"
+AudioIDXData,AudioIDXData::~AudioIDXData,0x00401580,STATE_CHANGE,constructor/operator: AudioIDXData::~AudioIDXData
+AudioIDXData,AudioIDXData::FindSampleIndex,0x004015C0,UNKNOWN,name is not a getter/predicate
+AudioIDXData,AudioIDXData::GetSampleName,0x00401600,SAFE_READ,"getter/predicate, pure body, no hooks"
+AudioIDXData,AudioIDXData::GetSampleSize,0x00401620,SAFE_READ,"getter/predicate, pure body, no hooks"
+AudioIDXData,AudioIDXData::GetSampleInformation,0x00401640,HOOK_REACHABLE,"hook 0x00401640 (Ares.dll, 5 bytes) inside own body, also writes field: mov [eax+0x0]"
+AudioIDXData,AudioIDXData::ClearCurrentSample,0x00401910,STATE_CHANGE,name: AudioIDXData::ClearCurrentSample
+BaseClass,BaseClass::BaseClass,0x0042E6F0,STATE_CHANGE,constructor/operator: BaseClass::BaseClass
+BaseClass,BaseClass::FailedToPlaceNode,0x0042F380,STATE_CHANGE,writes field: mov [eax+0xC]
+BasePlanningCellContainer,BasePlanningCellContainer::AddCapacity,0x00510860,STATE_CHANGE,name: BasePlanningCellContainer::AddCapacity
+BasePlanningCellContainer,BasePlanningCellContainer::Comparator,0x005108F0,UNKNOWN,name is not a getter/predicate
+BitText,BitText::BitText,0x00434AD0,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also constructor/operator: BitText::BitText"
+BitText,BitText::Print,0x00434B90,STATE_CHANGE,calls STATE_CHANGE 0x00434110
+BitText,BitText::DrawText,0x00434CD0,STATE_CHANGE,calls STATE_CHANGE 0x00434110
+BombClass,BombClass::BombClass,0x004385D0,STATE_CHANGE,constructor/operator: BombClass::BombClass
+BombClass,BombClass::Detonate,0x00438720,HOOK_REACHABLE,"hook 0x00438799 (Ares.dll, 6 bytes) inside own body, also writes field: mov [eax+0x38]"
+BombClass,BombClass::Disarm,0x004389B0,STATE_CHANGE,writes field: mov [eax+0x38]
+BombClass,BombClass::IsDeathBomb,0x004389F0,SAFE_READ,"getter/predicate, pure body, no hooks"
+BombClass,BombClass::GetCurrentFlickerFrame,0x00438A00,HOOK_REACHABLE,"hook 0x00438A00 (Ares.dll, 6 bytes) inside own body"
+BombClass,BombClass::TimeToExplode,0x00438A70,UNKNOWN,name is not a getter/predicate
+BombListClass,BombListClass::Update,0x00438BF0,STATE_CHANGE,name: BombListClass::Update
+BombListClass,BombListClass::Plant,0x00438E70,HOOK_REACHABLE,"hook 0x00438E86 (Ares.dll, 5 bytes) inside own body, also writes field: mov [esi+0x54]"
+BombListClass,BombListClass::AddDetector,0x00439080,STATE_CHANGE,name: BombListClass::AddDetector
+BombListClass,BombListClass::RemoveDetector,0x004390D0,STATE_CHANGE,name: BombListClass::RemoveDetector
+BombListClass,BombListClass::PointerGotInvalid,0x00439150,STATE_CHANGE,writes field: mov [esi+0x10]
+BrainClass,BrainClass::BrainClass,0x0043A600,STATE_CHANGE,constructor/operator: BrainClass::BrainClass
+BufferIOFileClass,BufferIOFileClass::BufferIOFileClass,0x00431B20,STATE_CHANGE,constructor/operator: BufferIOFileClass::BufferIOFileClass
+BufferIOFileClass,BufferIOFileClass::~BufferIOFileClass,0x00431B80,STATE_CHANGE,constructor/operator: BufferIOFileClass::~BufferIOFileClass
+BufferIOFileClass,BufferIOFileClass::SetFileName,0x00431E80,STATE_CHANGE,name: BufferIOFileClass::SetFileName
+BufferIOFileClass,BufferIOFileClass::Exists,0x00431F10,STATE_CHANGE,calls STATE_CHANGE 0x0065CBF0
+BufferIOFileClass,BufferIOFileClass::HasHandle,0x00431F30,SAFE_READ,"getter/predicate, pure body, no hooks"
+BufferIOFileClass,BufferIOFileClass::OpenEx,0x00431F50,STATE_CHANGE,calls STATE_CHANGE 0x00431F70
+BufferIOFileClass,BufferIOFileClass::Open,0x00431F70,STATE_CHANGE,writes field: mov [esi+0x29]
+BufferIOFileClass,BufferIOFileClass::WriteBytes,0x00432050,STATE_CHANGE,name: BufferIOFileClass::WriteBytes
+BufferIOFileClass,BufferIOFileClass::ReadBytes,0x004322A0,STATE_CHANGE,name: BufferIOFileClass::ReadBytes
+BufferIOFileClass,BufferIOFileClass::Seek,0x004324B0,STATE_CHANGE,writes field: mov [esi+0x4C]
+BufferIOFileClass,BufferIOFileClass::GetFileSize,0x004325A0,STATE_CHANGE,calls STATE_CHANGE 0x0065D0D0
+BufferIOFileClass,BufferIOFileClass::Close,0x004325C0,STATE_CHANGE,writes field: mov [esi+0x29]
+BuildType,BuildType::SortsBefore,0x006A8420,HOOK_REACHABLE,"hook 0x006A8463 (Phobos.dll, 5 bytes) inside own body, also name: BuildType::SortsBefore"
+BuildingClass,BuildingClass::BuildingClass,0x0043B740,HOOK_REACHABLE,"hook 0x0043BCBD (Ares.dll, 6 bytes) inside own body, also constructor/operator: BuildingClass::BuildingClass"
+BuildingClass,BuildingClass::DrawInfoTipAndSpiedSelection,0x0043E7B0,HOOK_REACHABLE,"hook 0x0043E7B0 (Ares.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x004AED70"
+BuildingClass,BuildingClass::GetCurrentFrame,0x0043EF90,HOOK_REACHABLE,"hook 0x0043EFB3 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x005F5C60"
+BuildingClass,BuildingClass::GetShapeNumber,0x0043EF90,HOOK_REACHABLE,"hook 0x0043EFB3 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x005F5C60"
+BuildingClass,BuildingClass::AfterDestruction,0x00441F60,HOOK_REACHABLE,"reaches hook 0x00483D94 (Ares.dll) through direct calls, also writes field: mov [esi+0x44]"
+BuildingClass,BuildingClass::SetRallypoint,0x00443860,HOOK_REACHABLE,"hook 0x004438B4 (Phobos.dll, 6 bytes) inside own body, also name: BuildingClass::SetRallypoint"
+BuildingClass,BuildingClass::BeginMode,0x00447780,HOOK_REACHABLE,"hook 0x00447A63 (Ares.dll, 3 bytes) inside own body, also writes field: mov [esi+0x538]"
+BuildingClass,BuildingClass::FireLaser,0x0044ABD0,HOOK_REACHABLE,"hook 0x0044ABD0 (Ares.dll, 5 bytes) inside own body, also name: BuildingClass::FireLaser"
+BuildingClass,BuildingClass::GetPowerOutput,0x0044E7B0,HOOK_REACHABLE,"hook 0x0044E855 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x005F5C60"
+BuildingClass,BuildingClass::GetPowerDrain,0x0044E880,UNKNOWN,impure body: indirect call/jump
+BuildingClass,BuildingClass::UpdateAnimations,0x004509D0,HOOK_REACHABLE,"hook 0x00450F9E (Ares.dll, 6 bytes) inside own body, also name: BuildingClass::UpdateAnimations"
+BuildingClass,BuildingClass::GetCrewCount,0x00451330,HOOK_REACHABLE,"hook 0x00451330 (Ares.dll, 10 bytes) inside own body"
+BuildingClass,BuildingClass::PlayNthAnim,0x00451750,HOOK_REACHABLE,"reaches hook 0x00451A54 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00451890"
+BuildingClass,BuildingClass::PlayAnim,0x00451890,HOOK_REACHABLE,"hook 0x00451A54 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x6E6]"
+BuildingClass,BuildingClass::DestroyNthAnim,0x00451E40,HOOK_REACHABLE,"hook 0x00451E40 (Ares.dll, 7 bytes) inside own body, also name: BuildingClass::DestroyNthAnim"
+BuildingClass,BuildingClass::ToggleDamagedAnims,0x00451EE0,HOOK_REACHABLE,"reaches hook 0x00451A54 (Ares.dll) through direct calls, also name: BuildingClass::ToggleDamagedAnims"
+BuildingClass,BuildingClass::DisableTemporal,0x004521C0,HOOK_REACHABLE,"hook 0x004521C8 (Ares.dll, 6 bytes) inside own body, also name: BuildingClass::DisableTemporal"
+BuildingClass,BuildingClass::EnableTemporal,0x00452210,HOOK_REACHABLE,"hook 0x00452210 (Ares.dll, 7 bytes) inside own body, also name: BuildingClass::EnableTemporal"
+BuildingClass,BuildingClass::GoOnline,0x00452260,HOOK_REACHABLE,"hook 0x00452287 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x660]"
+BuildingClass,BuildingClass::GoOffline,0x00452360,HOOK_REACHABLE,"hook 0x00452393 (Ares.dll, 7 bytes) inside own body, also writes field: mov [esi+0x660]"
+BuildingClass,BuildingClass::EnableStuff,0x00452410,HOOK_REACHABLE,"reaches hook 0x00554D0A (CnCNet-Spawner.dll) through direct calls, also name: BuildingClass::EnableStuff"
+BuildingClass,BuildingClass::DisableStuff,0x00452480,HOOK_REACHABLE,"hook 0x004524A3 (Ares.dll, 6 bytes) inside own body, also name: BuildingClass::DisableStuff"
+BuildingClass,BuildingClass::MakeTraversable,0x00452540,UNKNOWN,name is not a getter/predicate
+BuildingClass,BuildingClass::IsTraversable,0x004525F0,UNKNOWN,impure body: indirect call/jump
+BuildingClass,BuildingClass::CreateEndPost,0x004533A0,STATE_CHANGE,name: BuildingClass::CreateEndPost
+BuildingClass,BuildingClass::GetFWFlags,0x00455B90,STATE_CHANGE,calls STATE_CHANGE 0x00565730
+BuildingClass,BuildingClass::GetRadialIndicatorRange,0x004566B0,HOOK_REACHABLE,"hook 0x004566F9 (Ares.dll, 6 bytes) inside own body"
+BuildingClass,BuildingClass::Flash,0x00456E00,HOOK_REACHABLE,"reaches hook 0x0070E380 (Phobos.dll) through direct calls, also writes field: mov [esi+0x80]"
+BuildingClass,BuildingClass::FirstActiveSWIdx,0x00457630,HOOK_REACHABLE,"hook 0x00457630 (Ares.dll, 9 bytes) inside own body, also calls STATE_CHANGE 0x0049FAE0"
+BuildingClass,BuildingClass::SecondActiveSWIdx,0x00457690,HOOK_REACHABLE,"hook 0x00457690 (Ares.dll, 9 bytes) inside own body, also calls STATE_CHANGE 0x0049FAE0"
+BuildingClass,BuildingClass::CheckFog,0x00457A10,STATE_CHANGE,calls STATE_CHANGE 0x005657A0
+BuildingClass,BuildingClass::IsAllFogged,0x00457A10,STATE_CHANGE,calls STATE_CHANGE 0x005657A0
+BuildingClass,BuildingClass::FreezeInFog,0x00457AA0,HOOK_REACHABLE,"reaches hook 0x0043EFB3 (Ares.dll) through direct calls, also name: BuildingClass::FreezeInFog"
+BuildingClass,BuildingClass::CanBeOccupiedBy,0x00457CE0,HOOK_REACHABLE,"hook 0x00457D58 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x005F5CD0"
+BuildingClass,BuildingClass::KillOccupants,0x004585C0,HOOK_REACHABLE,"hook 0x004586CA (Ares.dll, 6 bytes) inside own body, also name: BuildingClass::KillOccupants"
+BuildingClass,BuildingClass::GetVoxelBarrelOffsetMatrix,0x00458810,STATE_CHANGE,writes field: fild [eax+0x1748]
+BuildingClass,BuildingClass::UpdateBunker,0x00458E50,STATE_CHANGE,name: BuildingClass::UpdateBunker
+BuildingClass,BuildingClass::UnloadBunker,0x004593A0,STATE_CHANGE,name: BuildingClass::UnloadBunker
+BuildingClass,BuildingClass::ClearBunker,0x00459470,HOOK_REACHABLE,"reaches hook 0x00451E40 (Ares.dll) through direct calls, also name: BuildingClass::ClearBunker"
+BuildingClass,BuildingClass::EmptyBunker,0x004595C0,HOOK_REACHABLE,"reaches hook 0x00451E40 (Ares.dll) through direct calls, also writes field: mov [edi+0x718]"
+BuildingClass,BuildingClass::IsBeingDrained,0x0070FEC0,SAFE_READ,"getter/predicate, pure body, no hooks"
+BuildingTypeClass,BuildingTypeClass::BuildingTypeClass,0x0045DD90,HOOK_REACHABLE,"hook 0x0045E50C (Ares.dll, 6 bytes) inside own body, also constructor/operator: BuildingTypeClass::BuildingTypeClass"
+BuildingTypeClass,BuildingTypeClass::GetFoundationWidth,0x0045EC90,HOOK_REACHABLE,"hook 0x0045EC90 (Ares.dll, 6 bytes) inside own body"
+BuildingTypeClass,BuildingTypeClass::GetFoundationHeight,0x0045ECA0,HOOK_REACHABLE,"hook 0x0045ECA0 (Ares.dll, 6 bytes) inside own body"
+BuildingTypeClass,BuildingTypeClass::CanPlaceHere,0x00464AC0,HOOK_REACHABLE,"reaches hook 0x0047C8AB (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00716150"
+BuildingTypeClass,BuildingTypeClass::FindOrAllocate,0x004653C0,HOOK_REACHABLE,"reaches hook 0x0045E50C (Ares.dll) through direct calls, also calls STATE_CHANGE 0x0045DD90"
+BuildingTypeClass,BuildingTypeClass::ClearBuildUp,0x00465AF0,STATE_CHANGE,name: BuildingTypeClass::ClearBuildUp
+BuildingTypeClass,BuildingTypeClass::IsVehicle,0x00465D40,HOOK_REACHABLE,"hook 0x00465D4A (Ares.dll, 6 bytes) inside own body"
+BulletClass,BulletClass::BulletClass,0x00466380,HOOK_REACHABLE,"hook 0x004664BA (Ares.dll, 5 bytes) inside own body, also constructor/operator: BulletClass::BulletClass"
+BulletClass,BulletClass::Construct,0x004664C0,HOOK_REACHABLE,"hook 0x004664FB (Ares.dll, 6 bytes) inside own body, also writes field: mov [ecx+0x10C]"
+BulletClass,BulletClass::LoseTarget,0x00468430,STATE_CHANGE,writes field: mov [esi+0x10C]
+BulletClass,BulletClass::Explode,0x00468D80,HOOK_REACHABLE,"hook 0x00468EB9 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x0041C230"
+BulletClass,BulletClass::Detonate,0x004690B0,HOOK_REACHABLE,"hook 0x00469EBA (Ares.dll, 6 bytes) inside own body, also writes field: fld [eax+0x124]"
+BulletClass,BulletClass::Shrapnel,0x0046A310,HOOK_REACHABLE,"hook 0x0046A5B2 (Ares.dll, 6 bytes) inside own body, also writes field: fild [esi+0xA8]"
+BulletClass,BulletClass::ApplyRadiationToCell,0x0046ADE0,HOOK_REACHABLE,"hook 0x0046ADE0 (Phobos.dll, 5 bytes) inside own body, also name: BulletClass::ApplyRadiationToCell"
+BulletClass,BulletClass::InitScalable,0x0046B280,STATE_CHANGE,name: BulletClass::InitScalable
+BulletClass,BulletClass::NukeMaker,0x0046B310,HOOK_REACHABLE,"hook 0x0046B371 (Ares.dll, 5 bytes) inside own body, also writes field: mov [edi+0x130]"
+BulletTypeClass,BulletTypeClass::CreateBullet,0x0046B050,HOOK_REACHABLE,"reaches hook 0x004664FB (Ares.dll) through direct calls, also name: BulletTypeClass::CreateBullet"
+BulletTypeClass,BulletTypeClass::BulletTypeClass,0x0046BBC0,HOOK_REACHABLE,"hook 0x0046BDD9 (Ares.dll, 5 bytes) inside own body, also constructor/operator: BulletTypeClass::BulletTypeClass"
+BulletTypeClass,BulletTypeClass::FindOrAllocate,0x0046C790,HOOK_REACHABLE,"reaches hook 0x0046BDD9 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x0046BBC0"
+CCFileClass,CCFileClass::OpenEx,0x00401980,UNKNOWN,name is not a getter/predicate
+CCFileClass,CCFileClass::CCFileClass,0x004739F0,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also constructor/operator: CCFileClass::CCFileClass"
+CCFileClass,CCFileClass::CDCheck,0x00473AB0,UNKNOWN,name is not a getter/predicate
+CCFileClass,CCFileClass::WriteBytes,0x00473AE0,STATE_CHANGE,name: CCFileClass::WriteBytes
+CCFileClass,CCFileClass::ReadBytes,0x00473B10,STATE_CHANGE,name: CCFileClass::ReadBytes
+CCFileClass,CCFileClass::Seek,0x00473BA0,STATE_CHANGE,writes field: mov [ecx+0x64]
+CCFileClass,CCFileClass::GetFileSize,0x00473C00,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x005B4430"
+CCFileClass,CCFileClass::Exists,0x00473C50,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also writes field: mov [esi+0x68]"
+CCFileClass,CCFileClass::HasHandle,0x00473CD0,SAFE_READ,"getter/predicate, pure body, no hooks"
+CCFileClass,CCFileClass::Close,0x00473CE0,STATE_CHANGE,writes field: mov [esi+0x64]
+CCFileClass,CCFileClass::Open,0x00473D10,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also writes field: mov [esi+0x54]"
+CCFileClass,CCFileClass::GetFileTime,0x00473E50,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00431B80"
+CCFileClass,CCFileClass::SetFileTime,0x00473F00,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also name: CCFileClass::SetFileTime"
+CCFileClass,CCFileClass::SetFileName,0x00473FC0,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also name: CCFileClass::SetFileName"
+CCINIClass,CCINIClass::ReadCCFile,0x004741F0,HOOK_REACHABLE,"hook 0x00474200 (Ares.dll, 6 bytes) inside own body, also name: CCINIClass::ReadCCFile"
+CCINIClass,CCINIClass::WriteCCFile,0x00474430,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: CCINIClass::WriteCCFile"
+CCINIClass,CCINIClass::GetCRC,0x00476D80,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also writes field: mov [esi+0x40]"
+CCINIClass,CCINIClass::ReadStringtableEntry,0x00529160,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: CCINIClass::ReadStringtableEntry"
+CCINIClass,CCINIClass::CCINIClass,0x00535AA0,STATE_CHANGE,constructor/operator: CCINIClass::CCINIClass
+CDFileClass,CDFileClass::CDFileClass,0x0047AA30,STATE_CHANGE,constructor/operator: CDFileClass::CDFileClass
+CDFileClass,CDFileClass::Open,0x0047AAB0,STATE_CHANGE,calls STATE_CHANGE 0x00431F70
+CDFileClass,CDFileClass::SetFileName,0x0047AE10,HOOK_REACHABLE,"hook 0x0047AE36 (Ares.dll, 8 bytes) inside own body, also name: CDFileClass::SetFileName"
+CDFileClass,CDFileClass::OpenEx,0x0047AF10,STATE_CHANGE,calls STATE_CHANGE 0x00431E80
+CaptureManagerClass,CaptureManagerClass::CaptureManagerClass,0x004717D0,STATE_CHANGE,constructor/operator: CaptureManagerClass::CaptureManagerClass
+CaptureManagerClass,CaptureManagerClass::HandleOverload,0x00471A50,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also name: CaptureManagerClass::HandleOverload"
+CaptureManagerClass,CaptureManagerClass::CanCapture,0x00471C90,HOOK_REACHABLE,"hook 0x00471C96 (Ares.dll, 10 bytes) inside own body"
+CaptureManagerClass,CaptureManagerClass::CaptureUnit,0x00471D40,HOOK_REACHABLE,"hook 0x00471D40 (Phobos.dll, 7 bytes) inside own body, also writes field: mov [eax+0x10]"
+CaptureManagerClass,CaptureManagerClass::FreeUnit,0x00471FF0,HOOK_REACHABLE,"hook 0x00471FF0 (Phobos.dll, 8 bytes) inside own body, also name: CaptureManagerClass::FreeUnit"
+CaptureManagerClass,CaptureManagerClass::FreeAll,0x00472140,HOOK_REACHABLE,"reaches hook 0x00471FF0 (Phobos.dll) through direct calls, also name: CaptureManagerClass::FreeAll"
+CaptureManagerClass,CaptureManagerClass::DrawLinks,0x00472160,HOOK_REACHABLE,"hook 0x00472198 (Ares.dll, 6 bytes) inside own body, also writes field: mov [edx+0x0]"
+CaptureManagerClass,CaptureManagerClass::CannotControlAnyMore,0x004722A0,SAFE_READ,"getter/predicate, pure body, no hooks"
+CaptureManagerClass,CaptureManagerClass::IsControllingSomething,0x004722C0,SAFE_READ,"getter/predicate, pure body, no hooks"
+CaptureManagerClass,CaptureManagerClass::GetControlledCount,0x004722D0,SAFE_READ,"getter/predicate, pure body, no hooks"
+CaptureManagerClass,CaptureManagerClass::GetOriginalOwner,0x004722F0,SAFE_READ,"getter/predicate, pure body, no hooks"
+CaptureManagerClass,CaptureManagerClass::DecideUnitFate,0x004723B0,HOOK_REACHABLE,"hook 0x0047243F (Ares.dll, 6 bytes) inside own body, also writes field: fild [ebx+0x6C]"
+CaptureManagerClass,CaptureManagerClass::NeedsToDrawLinks,0x00472640,UNKNOWN,name is not a getter/predicate
+CaptureManagerClass,CaptureManagerClass::IsOverloading,0x004726C0,STATE_CHANGE,writes field: mov [edx+0x0]
+CellClass,CellClass::GetFloorHeight,0x0047B3A0,STATE_CHANGE,writes field: fmul [ecx+0x81C908]
+CellClass,CellClass::CellClass,0x0047BBF0,HOOK_REACHABLE,"hook 0x0047BDA1 (Phobos.dll, 5 bytes) inside own body, also constructor/operator: CellClass::CellClass"
+CellClass,CellClass::FindTechnoNearestTo,0x0047C3D0,STATE_CHANGE,calls STATE_CHANGE 0x004CAC40
+CellClass,CellClass::FindObjectOfType,0x0047C4D0,UNKNOWN,name is not a getter/predicate
+CellClass,CellClass::GetBuilding,0x0047C520,UNKNOWN,impure body: indirect call/jump
+CellClass,CellClass::GetTerrain,0x0047C550,UNKNOWN,impure body: indirect call/jump
+CellClass,CellClass::GetSomeObject,0x0047C5A0,STATE_CHANGE,calls STATE_CHANGE 0x0047C3D0
+CellClass,CellClass::CanThisExistHere,0x0047C620,HOOK_REACHABLE,"hook 0x0047C8AB (Ares.dll, 6 bytes) inside own body, also writes global: fld [0x0089EA40]"
+CellClass,CellClass::SetupLAT,0x0047CA80,HOOK_REACHABLE,"reaches hook 0x00547043 (Ares.dll) through direct calls, also name: CellClass::SetupLAT"
+CellClass,CellClass::SetWallOwner,0x0047D210,HOOK_REACHABLE,"reaches hook 0x0045ECA0 (Ares.dll) through direct calls, also name: CellClass::SetWallOwner"
+CellClass,CellClass::RecalcAttributes,0x0047D2B0,HOOK_REACHABLE,"reaches hook 0x00483D94 (Ares.dll) through direct calls, also name: CellClass::RecalcAttributes"
+CellClass,CellClass::BlowUpBridge,0x0047DD70,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also writes field: mov [edx+0x0]"
+CellClass,CellClass::AddContent,0x0047E8A0,STATE_CHANGE,name: CellClass::AddContent
+CellClass,CellClass::RemoveContent,0x0047EA90,STATE_CHANGE,name: CellClass::RemoveContent
+CellClass,CellClass::GetUnit,0x0047EBA0,UNKNOWN,impure body: indirect call/jump
+CellClass,CellClass::GetAircraft,0x0047EBF0,UNKNOWN,impure body: indirect call/jump
+CellClass,CellClass::GetInfantry,0x0047EC40,UNKNOWN,impure body: indirect call/jump
+CellClass,CellClass::DrawOverlayShadow,0x0047F510,HOOK_REACHABLE,"reaches hook 0x00437CCC (Ares.dll) through direct calls, also calls STATE_CHANGE 0x0045F1D0"
+CellClass,CellClass::DrawOverlay,0x0047F6A0,HOOK_REACHABLE,"hook 0x0047F9A4 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x64]"
+CellClass,CellClass::GetContainingRect,0x0047FB90,HOOK_REACHABLE,"reaches hook 0x005FDDA4 (Ares.dll) through direct calls, also writes field: mov [ebx+0x0]"
+CellClass,CellClass::ShapeRect,0x0047FDE0,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also writes field: mov [ebx+0x0]"
+CellClass,CellClass::ConnectsToOverlay,0x00480510,HOOK_REACHABLE,"hook 0x00480534 (Ares.dll, 5 bytes) inside own body"
+CellClass,CellClass::GetCellCoords,0x00480A30,STATE_CHANGE,writes field: mov [edx+0x0]
+CellClass,CellClass::ReduceTiberium,0x00480A80,HOOK_REACHABLE,"reaches hook 0x005FDDA4 (Ares.dll) through direct calls, also writes field: mov [esi+0x11E]"
+CellClass,CellClass::DamageWall,0x00480CB0,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also writes field: mov [esi+0x0]"
+CellClass,CellClass::FindInfantrySubposition,0x00481180,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also writes field: fild [eax+0x4]"
+CellClass,CellClass::ScatterContent,0x00481670,HOOK_REACHABLE,"hook 0x00481778 (Phobos.dll, 6 bytes) inside own body, also writes field: mov [ecx+0x0]"
+CellClass,CellClass::GetNeighbourCell,0x00481810,STATE_CHANGE,calls STATE_CHANGE 0x005657A0
+CellClass,CellClass::UpdateThreat,0x00481870,HOOK_REACHABLE,"reaches hook 0x0056BC54 (Ares.dll) through direct calls, also name: CellClass::UpdateThreat"
+CellClass,CellClass::CollectCrate,0x00481A00,HOOK_REACHABLE,"hook 0x0048248D (Ares.dll, 6 bytes) inside own body, also writes field: mov [ecx+0x34BE]"
+CellClass,CellClass::RevealCellObjects,0x00483480,UNKNOWN,name is not a getter/predicate
+CellClass,CellClass::IsClearToMove,0x004834A0,HOOK_REACHABLE,"hook 0x004834E5 (Phobos.dll, 5 bytes) inside own body, also writes global: fld [0x0089EA40]"
+CellClass,CellClass::SpreadTiberium,0x00483780,HOOK_REACHABLE,"hook 0x00483811 (Phobos.dll, 8 bytes) inside own body, also writes field: fld [eax+0xA0]"
+CellClass,CellClass::CanTiberiumGerminate,0x004838E0,STATE_CHANGE,calls STATE_CHANGE 0x00578460
+CellClass,CellClass::InitLightConvert,0x00483E30,HOOK_REACHABLE,"reaches hook 0x00555E50 (Ares.dll) through direct calls, also name: CellClass::InitLightConvert"
+CellClass,CellClass::CalculateLightSourceLighting,0x00484180,STATE_CHANGE,name: CellClass::ProcessColourComponents
+CellClass,CellClass::ProcessColourComponents,0x00484180,STATE_CHANGE,name: CellClass::ProcessColourComponents
+CellClass,CellClass::UpdateCellLighting,0x00484680,STATE_CHANGE,name: CellClass::UpdateCellLighting
+CellClass,CellClass::GetTunnel,0x00484F20,SAFE_READ,"getter/predicate, pure body, no hooks"
+CellClass,CellClass::GetUIName,0x00484FF0,HOOK_REACHABLE,"reaches hook 0x005FDDA4 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x005FDD20"
+CellClass,CellClass::GetContainedTiberiumIndex,0x00485010,HOOK_REACHABLE,"reaches hook 0x005FDDA4 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x005FDD20"
+CellClass,CellClass::GetContainedTiberiumValue,0x00485020,HOOK_REACHABLE,"reaches hook 0x005FDDA4 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x005FDD20"
+CellClass,CellClass::SetMapCoords,0x00485240,STATE_CHANGE,name: CellClass::SetMapCoords
+CellClass,CellClass::ReplaceTag,0x00485250,STATE_CHANGE,writes field: dec [eax+0x2C]
+CellClass,CellClass::DrawObjectsCloaked,0x00486800,UNKNOWN,name is not a getter/predicate
+CellClass,CellClass::ActivateVeins,0x00486920,HOOK_REACHABLE,"reaches hook 0x00421EA0 (Phobos.dll) through direct calls, also writes field: or [ebx+0x140]"
+CellClass,CellClass::FogCell,0x00486A70,HOOK_REACHABLE,"reaches hook 0x0043EFB3 (Ares.dll) through direct calls, also writes field: mov [eax+0x4]"
+CellClass,CellClass::CleanFog,0x00486BF0,STATE_CHANGE,writes field: mov [eax+0x140]
+CellClass,CellClass::ClearFoggedObjects,0x00486C50,STATE_CHANGE,name: CellClass::ClearFoggedObjects
+CellClass,CellClass::MarkForRedraw,0x00486E70,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [edx+0x0]"
+CellClass,CellClass::IncreaseTiberium,0x00487190,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also writes field: mov [esi+0x11E]"
+CellClass,CellClass::ReduceShroudCounter,0x00487630,STATE_CHANGE,writes field: mov [ecx+0x130]
+CellClass,CellClass::IncreaseShroudCounter,0x00487690,STATE_CHANGE,writes field: mov [ecx+0x130]
+CellClass,CellClass::Unshroud,0x004876F0,STATE_CHANGE,writes field: mov [ecx+0x12C]
+CellClass,CellClass::IsShrouded,0x00487950,HOOK_REACHABLE,"hook 0x00487950 (CnCNet-Spawner.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x0047B3A0"
+CellClass,CellClass::IsFogged,0x004879B0,STATE_CHANGE,calls STATE_CHANGE 0x0047B3A0
+CellClass,CellClass::IsRadiated,0x00487C90,STATE_CHANGE,writes field: fld [ecx+0xF0]
+CellClass,CellClass::GetRadLevel,0x00487CB0,STATE_CHANGE,writes field: fild [eax+0x180C]
+CellClass,CellClass::RadLevel_Increase,0x00487CE0,STATE_CHANGE,writes field: fadd [ecx+0xF0]
+CellClass,CellClass::RadLevel_Decrease,0x00487D00,STATE_CHANGE,writes field: fld [ecx+0xF0]
+CellClass,CellClass::TryAssignJumpjet,0x00487D70,STATE_CHANGE,writes field: mov [esi+0xE0]
+CellClass,CellClass::ChainReaction,0x00489270,HOOK_REACHABLE,"hook 0x00489270 (Ares.dll, 5 bytes) inside own body"
+ColorScheme,ColorScheme::GeneratePalette,0x006263D0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also writes field: mov [edi+0x0]"
+ColorScheme,ColorScheme::GetPaletteSchemesFromIterator,0x00626690,STATE_CHANGE,writes field: mov [esi+0x4]
+ColorScheme,ColorScheme::GetNumberOfSchemes,0x00626C60,STATE_CHANGE,writes field: mov [ebx+0x0]
+ColorScheme,ColorScheme::ColorScheme,0x0068C710,HOOK_REACHABLE,"reaches hook 0x0068C4C4 (Phobos.dll) through direct calls, also constructor/operator: ColorScheme::ColorScheme"
+ColorScheme,ColorScheme::~ColorScheme,0x0068C8D0,STATE_CHANGE,constructor/operator: ColorScheme::~ColorScheme
+ColorScheme,ColorScheme::FindByName,0x0068C9C0,HOOK_REACHABLE,"reaches hook 0x0068C4C4 (Phobos.dll) through direct calls, also calls STATE_CHANGE 0x0068C710"
+ConvertClass,ConvertClass::ConvertClass,0x0048E740,STATE_CHANGE,constructor/operator: ConvertClass::ConvertClass
+ConvertClass,ConvertClass::SelectPlainBlitter,0x00490B90,STATE_CHANGE,calls STATE_CHANGE 0x0048EBF0
+ConvertClass,ConvertClass::SelectRLEBlitter,0x00490E50,STATE_CHANGE,calls STATE_CHANGE 0x0048EBF0
+ConvertClass,ConvertClass::CreateFromFile,0x0072ADE0,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also name: ConvertClass::CreateFromFile"
+DirectDrawWrap,DirectDrawWrap::Restore,0x004A44F0,STATE_CHANGE,writes global: mov [0x008A00A4]
+DirectDrawWrap,DirectDrawWrap::DisposeOfStuff,0x006BB8E0,STATE_CHANGE,writes global: mov [0x0088730C]
+DirectDrawWrap,DirectDrawWrap::DDCreate,0x007C89D4,HOOK_REACHABLE,"hook 0x007C89D4 (Ares.dll, 6 bytes) inside own body"
+DiskLaserClass,DiskLaserClass::Fire,0x004A71A0,STATE_CHANGE,name: DiskLaserClass::Fire
+DiskLaserClass,DiskLaserClass::PointerGotInvalid,0x004A7900,STATE_CHANGE,writes field: mov [esi+0x30]
+DiskLaserClass,DiskLaserClass::DiskLaserClass,0x004A7A30,STATE_CHANGE,constructor/operator: DiskLaserClass::DiskLaserClass
+DisplayClass,DisplayClass::SetActiveFoundation,0x004A8BF0,HOOK_REACHABLE,"hook 0x004A8C77 (Ares.dll, 5 bytes) inside own body, also name: DisplayClass::SetActiveFoundation"
+DisplayClass,DisplayClass::PassesProximityCheck,0x004A8EB0,HOOK_REACHABLE,"hook 0x004A8FF5 (Ares.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x005657A0"
+DisplayClass,DisplayClass::FoundationBoundsSize,0x004A94F0,STATE_CHANGE,writes field: mov [eax+0x0]
+DisplayClass,DisplayClass::MarkFoundation,0x004A95A0,STATE_CHANGE,writes field: mov [eax+0x12C]
+DisplayClass,DisplayClass::Submit,0x004A9720,HOOK_REACHABLE,"reaches hook 0x005519BB (CnCNet-Spawner.dll) through direct calls, also writes field: mov [esi+0x94]"
+DisplayClass,DisplayClass::Remove,0x004A9770,STATE_CHANGE,name: DisplayClass::Remove
+DisplayClass,DisplayClass::ProcessClickCoords,0x00692300,HOOK_REACHABLE,"hook 0x00692540 (CnCNet-Spawner.dll, 5 bytes) inside own body, also name: DisplayClass::ProcessClickCoords"
+DisplayClass,DisplayClass::DecideAction,0x00692610,HOOK_REACHABLE,"hook 0x006929FC (Ares.dll, 7 bytes) inside own body, also writes field: mov [edi+0x0]"
+DropshipStruct,DropshipStruct::DropshipStruct,0x004B69B0,STATE_CHANGE,constructor/operator: DropshipStruct::DropshipStruct
+DropshipStruct,DropshipStruct::~DropshipStruct,0x004B69D0,STATE_CHANGE,constructor/operator: DropshipStruct::~DropshipStruct
+EBolt,EBolt::EBolt,0x004C1E10,STATE_CHANGE,constructor/operator: EBolt::EBolt
+EBolt,EBolt::ClearOwner,0x004C1E50,STATE_CHANGE,name: EBolt::ClearOwner
+EBolt,EBolt::Fire,0x004C2A60,HOOK_REACHABLE,"hook 0x004C2AFF (Ares.dll, 5 bytes) inside own body, also name: EBolt::Fire"
+EBolt,EBolt::GetSourceCoords,0x004C2B40,STATE_CHANGE,writes field: mov [edx+0x0]
+EBolt,EBolt::SetOwner,0x004C2BD0,STATE_CHANGE,name: EBolt::SetOwner
+EBolt,EBolt::~EBolt,0x004C2C10,STATE_CHANGE,constructor/operator: EBolt::~EBolt
+EditClass,EditClass::EditClass,0x004C2FC0,STATE_CHANGE,constructor/operator: EditClass::EditClass
+EventClass,EventClass::EventClass,0x004C65A0,STATE_CHANGE,constructor/operator: EventClass::EventClass
+EventClass,EventClass::EventClass,0x004C65E0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6650,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C66C0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6780,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6800,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6860,STATE_CHANGE,constructor/operator: EventClass::EventClass
+EventClass,EventClass::EventClass,0x004C68E0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6970,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C69E0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6A60,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6AE0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6B60,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6BE0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: EventClass::EventClass"
+EventClass,EventClass::EventClass,0x004C6C50,STATE_CHANGE,constructor/operator: EventClass::EventClass
+EventClass,EventClass::Print_CRCs_Current_Player,0x0064DEA0,HOOK_REACHABLE,"hook 0x0064DEA0 (Ares.dll, 0 bytes) inside own body, also writes field: fld [edi+0x578]"
+EventClass,EventClass::Print_CRCs_All_Players,0x006516F0,HOOK_REACHABLE,"hook 0x006516F0 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x004E6150"
+FactoryClass,FactoryClass::FactoryClass,0x004C98B0,STATE_CHANGE,constructor/operator: FactoryClass::FactoryClass
+FactoryClass,FactoryClass::HasProgressChanged,0x004C9C60,STATE_CHANGE,writes field: mov [ecx+0x5D]
+FactoryClass,FactoryClass::DemandProduction,0x004C9C70,HOOK_REACHABLE,"reaches hook 0x004CA07A (Ares.dll) through direct calls, also writes field: mov [esi+0x10]"
+FactoryClass,FactoryClass::SetObject,0x004C9E10,HOOK_REACHABLE,"reaches hook 0x004CA07A (Ares.dll) through direct calls, also name: FactoryClass::SetObject"
+FactoryClass,FactoryClass::Suspend,0x004C9E60,STATE_CHANGE,writes field: mov [ecx+0x71]
+FactoryClass,FactoryClass::Unsuspend,0x004C9EA0,HOOK_REACHABLE,"reaches hook 0x006F47A0 (Ares.dll) through direct calls, also writes field: mov [esi+0x70]"
+FactoryClass,FactoryClass::GetBuildTimeFrames,0x004C9FB0,HOOK_REACHABLE,"reaches hook 0x006F47A0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x006F47A0"
+FactoryClass,FactoryClass::AbandonProduction,0x004C9FF0,HOOK_REACHABLE,"hook 0x004CA07A (Ares.dll, 8 bytes) inside own body, also writes field: mov [esi+0x60]"
+FactoryClass,FactoryClass::GetProgress,0x004CA120,SAFE_READ,"getter/predicate, pure body, no hooks"
+FactoryClass,FactoryClass::IsDone,0x004CA130,SAFE_READ,"getter/predicate, pure body, no hooks"
+FactoryClass,FactoryClass::GetCostPerStep,0x004CA180,SAFE_READ,"getter/predicate, pure body, no hooks"
+FactoryClass,FactoryClass::CompletedProduction,0x004CA1A0,STATE_CHANGE,writes field: mov [ecx+0x58]
+FactoryClass,FactoryClass::StartProduction,0x004CA5A0,HOOK_REACHABLE,"reaches hook 0x004FA35D (CnCNet-Spawner.dll) through direct calls, also name: FactoryClass::StartProduction"
+FactoryClass,FactoryClass::RemoveOneFromQueue,0x004CA620,STATE_CHANGE,name: FactoryClass::RemoveOneFromQueue
+FactoryClass,FactoryClass::CountTotal,0x004CA670,UNKNOWN,name is not a getter/predicate
+FactoryClass,FactoryClass::IsQueued,0x004CA6B0,SAFE_READ,"getter/predicate, pure body, no hooks"
+FieldClass,FieldClass::FieldClass,0x004CB580,STATE_CHANGE,constructor/operator: FieldClass::FieldClass
+FieldClass,FieldClass::FieldClass,0x004CB5E0,STATE_CHANGE,constructor/operator: FieldClass::FieldClass
+FieldClass,FieldClass::FieldClass,0x004CB640,STATE_CHANGE,constructor/operator: FieldClass::FieldClass
+FieldClass,FieldClass::FieldClass,0x004CB6A0,STATE_CHANGE,constructor/operator: FieldClass::FieldClass
+FieldClass,FieldClass::FieldClass,0x004CB700,STATE_CHANGE,constructor/operator: FieldClass::FieldClass
+FieldClass,FieldClass::FieldClass,0x004CB760,STATE_CHANGE,constructor/operator: FieldClass::FieldClass
+FieldClass,FieldClass::FieldClass,0x004CB7C0,STATE_CHANGE,constructor/operator: FieldClass::FieldClass
+FieldClass,FieldClass::FieldClass,0x004CB830,STATE_CHANGE,constructor/operator: FieldClass::FieldClass
+FieldClass,FieldClass::~FieldClass,0x004CB890,STATE_CHANGE,constructor/operator: FieldClass::~FieldClass
+FieldClass,FieldClass::HostToNet,0x004CB8B0,STATE_CHANGE,writes field: mov [esi+0x4]
+FieldClass,FieldClass::NetToHost,0x004CB920,STATE_CHANGE,writes field: mov [esi+0x6]
+FileClass,FileClass::ReadWholeFile,0x004A3890,STATE_CHANGE,name: FileClass::ReadWholeFile
+FileClass,FileClass::GetFileTime,0x0065C5F0,SAFE_READ,"getter/predicate, pure body, no hooks"
+FileClass,FileClass::SetFileTime,0x0065C600,STATE_CHANGE,name: FileClass::SetFileTime
+FlashData,FlashData::Update,0x004CC770,STATE_CHANGE,name: FlashData::Update
+FootClass,FootClass::Jumpjet_LocationClear,0x004135A0,UNKNOWN,name is not a getter/predicate
+FootClass,FootClass::FindPath,0x004CBBA0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00429780"
+FootClass,FootClass::FootClass,0x004D31E0,HOOK_REACHABLE,"reaches hook 0x006F3260 (Ares.dll) through direct calls, also constructor/operator: FootClass::FootClass"
+FootClass,FootClass::UpdatePathfinding,0x004D3920,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also name: FootClass::UpdatePathfinding"
+FootClass,FootClass::Mission_AreaGuard,0x004D6AA0,HOOK_REACHABLE,"hook 0x004D6F66 (Phobos.dll, 6 bytes) inside own body, also writes field: fld [eax+0x10]"
+FootClass,FootClass::GreatestThreat,0x004D9920,HOOK_REACHABLE,"hook 0x004D9920 (Ares.dll, 9 bytes) inside own body, also writes field: mov [esi+0x688]"
+FootClass,FootClass::QueueNavigationList,0x004DA0E0,STATE_CHANGE,writes field: mov [edi+0x6B1]
+FootClass,FootClass::ClearNavigationList,0x004DA1C0,STATE_CHANGE,name: FootClass::ClearNavigationList
+FootClass,FootClass::CanBeRecruited,0x004DA230,UNKNOWN,impure body: indirect call/jump
+FootClass,FootClass::MoveToTiberium,0x004DCFE0,STATE_CHANGE,name: FootClass::MoveToTiberium
+FootClass,FootClass::MoveToWeed,0x004DDB90,STATE_CHANGE,name: FootClass::MoveToWeed
+FootClass,FootClass::EnterAsPassenger,0x004DE630,HOOK_REACHABLE,"reaches hook 0x0071067B (Phobos.dll) through direct calls, also calls STATE_CHANGE 0x00710670"
+FootClass,FootClass::RemovePassenger,0x004DE670,STATE_CHANGE,name: FootClass::RemovePassenger
+FootClass,FootClass::RemoveFirstPassenger,0x004DE710,HOOK_REACHABLE,"hook 0x004DE722 (Phobos.dll, 6 bytes) inside own body, also name: FootClass::RemoveFirstPassenger"
+FootClass,FootClass::AbortMotion,0x004DF0D0,STATE_CHANGE,writes field: mov [ecx+0x5A0]
+FootClass,FootClass::Jumpjet_OccupyCell,0x004E00B0,STATE_CHANGE,writes field: mov [eax+0xE0]
+FootClass,FootClass::CreateWakes,0x00629E90,HOOK_REACHABLE,"hook 0x00629E9B (Phobos.dll, 5 bytes) inside own body, also name: FootClass::CreateWakes"
+FootClass,FootClass::FootClass_ImbueLocomotor,0x00710000,HOOK_REACHABLE,"hook 0x007101CF (Ares.dll, 7 bytes) inside own body, also writes field: mov [edi+0x0]"
+FootClass,FootClass::UpdatePassengerCoords,0x007104F0,STATE_CHANGE,name: FootClass::UpdatePassengerCoords
+GScreenClass,GScreenClass::Render,0x004F4480,HOOK_REACHABLE,"hook 0x004F4583 (CnCNet-Spawner.dll, 6 bytes) inside own body, also writes field: mov [esi+0xC]"
+GScreenClass,GScreenClass::DoBlit,0x004F4780,HOOK_REACHABLE,"hook 0x004F4B8E (CnCNet-Spawner.dll, 8 bytes) inside own body, also name: GScreenClass::UpdatePrimarySurface"
+GScreenClass,GScreenClass::UpdatePrimarySurface,0x004F4780,HOOK_REACHABLE,"hook 0x004F4B8E (CnCNet-Spawner.dll, 8 bytes) inside own body, also name: GScreenClass::UpdatePrimarySurface"
+GadgetClass,GadgetClass::MarkListToRedraw,0x00488690,STATE_CHANGE,writes global: mov [0x008B3E8C]
+GadgetClass,GadgetClass::IsToRedraw,0x004886A0,SAFE_READ,"getter/predicate, pure body, no hooks"
+GadgetClass,GadgetClass::PeerToPeer,0x0048E650,UNKNOWN,name is not a getter/predicate
+GadgetClass,GadgetClass::GetID,0x004AEBA0,SAFE_READ,"getter/predicate, pure body, no hooks"
+GadgetClass,GadgetClass::operator=,0x004B5780,STATE_CHANGE,constructor/operator: GadgetClass::operator=
+GadgetClass,GadgetClass::GetColorScheme,0x004E12D0,STATE_CHANGE,calls STATE_CHANGE 0x0068CA50
+GadgetClass,GadgetClass::GadgetClass,0x004E12F0,STATE_CHANGE,constructor/operator: GadgetClass::GadgetClass
+GadgetClass,GadgetClass::GadgetClass,0x004E1340,STATE_CHANGE,constructor/operator: GadgetClass::GadgetClass
+GadgetClass,GadgetClass::~GadgetClass,0x004E1390,STATE_CHANGE,constructor/operator: GadgetClass::~GadgetClass
+GadgetClass,GadgetClass::Clicked,0x004E13F0,UNKNOWN,name is not a getter/predicate
+GadgetClass,GadgetClass::Enable,0x004E1450,STATE_CHANGE,name: GadgetClass::Enable
+GadgetClass,GadgetClass::Disable,0x004E1460,STATE_CHANGE,name: GadgetClass::Disable
+GadgetClass,GadgetClass::Remove,0x004E1480,STATE_CHANGE,name: GadgetClass::Remove
+GadgetClass,GadgetClass::GetNext,0x004E14A0,SAFE_READ,"getter/predicate, pure body, no hooks"
+GadgetClass,GadgetClass::GetPrev,0x004E14B0,SAFE_READ,"getter/predicate, pure body, no hooks"
+GadgetClass,GadgetClass::DeleteList,0x004E14C0,STATE_CHANGE,name: GadgetClass::DeleteList
+GadgetClass,GadgetClass::OnMouseEnter,0x004E1510,UNKNOWN,name is not a getter/predicate
+GadgetClass,GadgetClass::OnMouseLeave,0x004E1520,UNKNOWN,name is not a getter/predicate
+GadgetClass,GadgetClass::Action,0x004E1530,STATE_CHANGE,writes field: mov [ecx+0x1C]
+GadgetClass,GadgetClass::Draw,0x004E1550,STATE_CHANGE,writes field: mov [ecx+0x1C]
+GadgetClass,GadgetClass::DrawAll,0x004E1570,UNKNOWN,name is not a getter/predicate
+GadgetClass,GadgetClass::ExtractGadgetAt,0x004E15A0,UNKNOWN,name is not a getter/predicate
+GadgetClass,GadgetClass::Input,0x004E1640,HOOK_REACHABLE,"hook 0x004E1822 (CnCNet-Spawner.dll, 6 bytes) inside own body, also writes global: mov [0x008B3E8C]"
+GadgetClass,GadgetClass::ExtractGadget,0x004E1920,UNKNOWN,name is not a getter/predicate
+GadgetClass,GadgetClass::MarkRedraw,0x004E1960,STATE_CHANGE,writes field: mov [ecx+0x1C]
+GadgetClass,GadgetClass::StickyProcess,0x004E1970,STATE_CHANGE,writes global: mov [0x008B3E88]
+GadgetClass,GadgetClass::SetFocus,0x004E19A0,STATE_CHANGE,name: GadgetClass::SetFocus
+GadgetClass,GadgetClass::KillFocus,0x004E19D0,STATE_CHANGE,name: GadgetClass::KillFocus
+GadgetClass,GadgetClass::IsFocused,0x004E19F0,SAFE_READ,"getter/predicate, pure body, no hooks"
+GadgetClass,GadgetClass::IsListToRedraw,0x004E1A00,UNKNOWN,impure body: indirect call/jump
+GadgetClass,GadgetClass::SetPosition,0x004E1A20,STATE_CHANGE,name: GadgetClass::SetPosition
+GadgetClass,GadgetClass::SetDimension,0x004E1A40,STATE_CHANGE,name: GadgetClass::SetDimension
+GroundType,GroundType::GetLandTypeFromName,0x0048DF80,STATE_CHANGE,calls STATE_CHANGE 0x007C8D20
+HouseClass,HouseClass::PsiWarn,0x0043B5E0,HOOK_REACHABLE,"reaches hook 0x00421EA0 (Phobos.dll) through direct calls, also writes field: mov [esi+0x19D]"
+HouseClass,HouseClass::HouseClass,0x004F54A0,HOOK_REACHABLE,"hook 0x004F6532 (Ares.dll, 5 bytes) inside own body, also constructor/operator: HouseClass::HouseClass"
+HouseClass,HouseClass::GetStoragePercentage,0x004F6E70,STATE_CHANGE,writes global: fld [0x007E2800]
+HouseClass,HouseClass::AssignHandicap,0x004F6EC0,STATE_CHANGE,name: HouseClass::AssignHandicap
+HouseClass,HouseClass::CanBuild,0x004F7870,HOOK_REACHABLE,"hook 0x004F7870 (Ares.dll, 7 bytes) inside own body, also calls STATE_CHANGE 0x004779E0"
+HouseClass,HouseClass::GetFactoryProducing,0x004F83C0,UNKNOWN,impure body: indirect call/jump
+HouseClass,HouseClass::BuildingUnderAttack,0x004F93E0,HOOK_REACHABLE,"hook 0x004F94A5 (Ares.dll, 6 bytes) inside own body, also name: HouseClass::BuildingUnderAttack"
+HouseClass,HouseClass::GiveTiberium,0x004F9610,HOOK_REACHABLE,"hook 0x004F9610 (Ares.dll, 10 bytes) inside own body, also writes field: mov [esi+0x54E8]"
+HouseClass,HouseClass::GetWeedStoragePercentage,0x004F9750,STATE_CHANGE,writes global: fld [0x007E2800]
+HouseClass,HouseClass::TakeMoney,0x004F9790,STATE_CHANGE,writes field: mov [ebx+0x30C]
+HouseClass,HouseClass::GiveMoney,0x004F9950,HOOK_REACHABLE,"hook 0x004F9950 (CnCNet-Spawner.dll, 10 bytes) inside own body, also writes field: mov [ecx+0x30C]"
+HouseClass,HouseClass::UpdateAllSilos,0x004F9970,STATE_CHANGE,name: HouseClass::UpdateAllSilos
+HouseClass,HouseClass::CanOverpower,0x004F9AF0,UNKNOWN,impure body: indirect call/jump
+HouseClass,HouseClass::MakeAlly,0x004F9B50,HOOK_REACHABLE,"reaches hook 0x00504796 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x004F9B70"
+HouseClass,HouseClass::MakeAlly,0x004F9B70,HOOK_REACHABLE,"reaches hook 0x00504796 (Ares.dll) through direct calls, also writes field: mov [esi+0x5788]"
+HouseClass,HouseClass::MakeEnemy,0x004F9F90,HOOK_REACHABLE,"reaches hook 0x00504796 (Ares.dll) through direct calls, also writes field: mov [esi+0x5788]"
+HouseClass,HouseClass::Fire_SW,0x004FAE50,HOOK_REACHABLE,"hook 0x004FAE72 (Ares.dll, 6 bytes) inside own body, also name: HouseClass::Fire_SW"
+HouseClass,HouseClass::RegisterJustBuilt,0x004FB6B0,HOOK_REACHABLE,"hook 0x004FB6FC (Phobos.dll, 6 bytes) inside own body, also name: HouseClass::RegisterJustBuilt"
+HouseClass,HouseClass::SDDTORAllAndTriggers,0x004FB920,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::UpdateFlagCoords,0x004FBE40,HOOK_REACHABLE,"hook 0x004FBF3C (CnCNet-Spawner.dll, 5 bytes) inside own body, also name: HouseClass::UpdateFlagCoords"
+HouseClass,HouseClass::DroppedFlag,0x004FBF60,HOOK_REACHABLE,"reaches hook 0x004FBF3C (CnCNet-Spawner.dll) through direct calls, also writes field: mov [esi+0x53DC]"
+HouseClass,HouseClass::PickedUpFlag,0x004FC060,HOOK_REACHABLE,"reaches hook 0x004FBF3C (CnCNet-Spawner.dll) through direct calls, also writes field: mov [esi+0x53DC]"
+HouseClass,HouseClass::AcceptDefeat,0x004FC0B0,HOOK_REACHABLE,"hook 0x004FC332 (CnCNet-Spawner.dll, 5 bytes) inside own body, also writes field: mov [esi+0x1F5]"
+HouseClass,HouseClass::DestroyAll,0x004FC6D0,HOOK_REACHABLE,"hook 0x004FC731 (Ares.dll, 7 bytes) inside own body, also name: HouseClass::DestroyAll"
+HouseClass,HouseClass::DestroyAllBuildings,0x004FC790,HOOK_REACHABLE,"reaches hook 0x0070F82A (CnCNet-Spawner.dll) through direct calls, also name: HouseClass::DestroyAllBuildings"
+HouseClass,HouseClass::DestroyAllNonBuildingsNonNaval,0x004FC820,HOOK_REACHABLE,"reaches hook 0x0070F82A (CnCNet-Spawner.dll) through direct calls, also name: HouseClass::DestroyAllNonBuildingsNonNaval"
+HouseClass,HouseClass::DestroyAllNonBuildingsNaval,0x004FC8D0,HOOK_REACHABLE,"reaches hook 0x0070F82A (CnCNet-Spawner.dll) through direct calls, also name: HouseClass::DestroyAllNonBuildingsNaval"
+HouseClass,HouseClass::FlagToDie,0x004FC980,STATE_CHANGE,writes field: mov [ecx+0x1F6]
+HouseClass,HouseClass::Win,0x004FC9E0,HOOK_REACHABLE,"hook 0x004FCB7D (Phobos.dll, 5 bytes) inside own body, also writes field: mov [ebx+0x1F7]"
+HouseClass,HouseClass::Lose,0x004FCBD0,HOOK_REACHABLE,"hook 0x004FCD66 (Phobos.dll, 5 bytes) inside own body, also writes field: fld [eax+0x14C8]"
+HouseClass,HouseClass::ForceEnd,0x004FCDC0,HOOK_REACHABLE,"reaches hook 0x004FCB7D (Phobos.dll) through direct calls, also writes field: mov [ecx+0x298]"
+HouseClass,HouseClass::GetPowerPercentage,0x004FCE30,STATE_CHANGE,writes global: fld [0x007E2800]
+HouseClass,HouseClass::SellWall,0x004FCE80,HOOK_REACHABLE,"reaches hook 0x00483D94 (Ares.dll) through direct calls, also writes field: mov [eax+0x44]"
+HouseClass,HouseClass::FindBuildingOfType,0x004FD060,STATE_CHANGE,calls STATE_CHANGE 0x0049FAE0
+HouseClass,HouseClass::AI_BaseConstructionUpdate,0x004FE3E0,HOOK_REACHABLE,"hook 0x004FE782 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x10]"
+HouseClass,HouseClass::AI_VehicleConstructionUpdate,0x004FEA60,HOOK_REACHABLE,"hook 0x004FEA60 (Ares.dll, 0 bytes) inside own body, also writes field: rep stosd [edi+0x0]"
+HouseClass,HouseClass::RemoveTracking,0x004FF550,HOOK_REACHABLE,"hook 0x004FF563 (Ares.dll, 6 bytes) inside own body, also name: HouseClass::RemoveTracking"
+HouseClass,HouseClass::AddTracking,0x004FF700,HOOK_REACHABLE,"hook 0x004FF71B (Ares.dll, 6 bytes) inside own body, also name: HouseClass::AddTracking"
+HouseClass,HouseClass::GetPrimaryFactory,0x00500510,UNKNOWN,impure body: indirect call/jump
+HouseClass,HouseClass::SetPrimaryFactory,0x00500850,STATE_CHANGE,name: HouseClass::SetPrimaryFactory
+HouseClass,HouseClass::LoadFromINIList,0x005009B0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: HouseClass::LoadFromINIList"
+HouseClass,HouseClass::CanAlly,0x00501540,STATE_CHANGE,calls STATE_CHANGE 0x006A46D0
+HouseClass,HouseClass::AllyAIHouses,0x00501640,HOOK_REACHABLE,"reaches hook 0x00504796 (Ares.dll) through direct calls, also writes field: mov [esi+0x24A]"
+HouseClass,HouseClass::PickRandomCellInZone,0x00501AC0,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::GetPlanningWaypointAt,0x005023B0,STATE_CHANGE,writes field: mov [ebx+0x0]
+HouseClass,HouseClass::GetPlanningWaypointProperties,0x00502460,STATE_CHANGE,writes field: mov [esi+0x0]
+HouseClass,HouseClass::RegisterLoss,0x005025F0,HOOK_REACHABLE,"reaches hook 0x006A5F6E (Phobos.dll) through direct calls, also name: HouseClass::RegisterLoss"
+HouseClass,HouseClass::RegisterGain,0x00502A80,STATE_CHANGE,name: HouseClass::RegisterGain
+HouseClass,HouseClass::FindByCountryIndex,0x00502D30,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::EnsurePlanningPathExists,0x00504740,STATE_CHANGE,writes field: mov [edi+0x210]
+HouseClass,HouseClass::UpdateAngerNodes,0x00504790,HOOK_REACHABLE,"hook 0x00504796 (Ares.dll, 6 bytes) inside own body, also name: HouseClass::UpdateAngerNodes"
+HouseClass,HouseClass::FirstBuildableFromArray,0x005051E0,HOOK_REACHABLE,"hook 0x005051E0 (Ares.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x005117D0"
+HouseClass,HouseClass::AllPrerequisitesAvailable,0x00505360,HOOK_REACHABLE,"hook 0x00505360 (Ares.dll, 5 bytes) inside own body"
+HouseClass,HouseClass::UpdatePower,0x00508C30,HOOK_REACHABLE,"hook 0x00508D32 (Ares.dll, 5 bytes) inside own body, also name: HouseClass::UpdatePower"
+HouseClass,HouseClass::AcquiredThreatNode,0x00509130,STATE_CHANGE,writes field: mov [ecx+0x1FB]
+HouseClass,HouseClass::Update_FactoriesQueues,0x00509140,HOOK_REACHABLE,"hook 0x00509140 (Ares.dll, 5 bytes) inside own body, also name: HouseClass::Update_FactoriesQueues"
+HouseClass,HouseClass::AdjustThreats,0x00509400,HOOK_REACHABLE,"reaches hook 0x0056BC54 (Ares.dll) through direct calls, also writes field: rep stosd [edi+0x0]"
+HouseClass,HouseClass::AI_TryFireSW,0x005098F0,HOOK_REACHABLE,"hook 0x005098F0 (Ares.dll, 5 bytes) inside own body"
+HouseClass,HouseClass::Fire_ParaDrop,0x00509CD0,HOOK_REACHABLE,"reaches hook 0x004FAE72 (Ares.dll) through direct calls, also name: HouseClass::Fire_ParaDrop"
+HouseClass,HouseClass::Fire_LightningStorm,0x00509E00,HOOK_REACHABLE,"reaches hook 0x0050CFAA (Ares.dll) through direct calls, also name: HouseClass::Fire_LightningStorm"
+HouseClass,HouseClass::Fire_GenMutator,0x00509F60,HOOK_REACHABLE,"reaches hook 0x004FAE72 (Ares.dll) through direct calls, also name: HouseClass::Fire_GenMutator"
+HouseClass,HouseClass::Fire_PsyDom,0x0050A150,HOOK_REACHABLE,"reaches hook 0x0053C450 (Ares.dll) through direct calls, also name: HouseClass::Fire_PsyDom"
+HouseClass,HouseClass::AISupers,0x0050B1D0,HOOK_REACHABLE,"hook 0x0050B1D0 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x006A60A0"
+HouseClass,HouseClass::CreatePowerOutage,0x0050BC90,STATE_CHANGE,name: HouseClass::CreatePowerOutage
+HouseClass,HouseClass::CreateRadarOutage,0x0050BCD0,STATE_CHANGE,name: HouseClass::CreateRadarOutage
+HouseClass,HouseClass::ReshroudMap,0x0050BD10,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00577AB0"
+HouseClass,HouseClass::GetArmorMultiplier,0x0050BD30,STATE_CHANGE,writes global: fld [0x007E2AC8]
+HouseClass,HouseClass::CalculateCostMultipliers,0x0050BF60,STATE_CHANGE,writes field: mov [ecx+0x5390]
+HouseClass,HouseClass::FindIndexByName,0x0050C170,HOOK_REACHABLE,"hook 0x0050C186 (Phobos.dll, 6 bytes) inside own body, also writes field: rep movsd [edi+0x0]"
+HouseClass,HouseClass::Cheer,0x0050C8C0,HOOK_REACHABLE,"hook 0x0050C8F4 (CnCNet-Spawner.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x00750920"
+HouseClass,HouseClass::PickIonCannonTarget,0x0050CBF0,HOOK_REACHABLE,"hook 0x0050CFAA (Ares.dll, 0 bytes) inside own body, also writes field: mov [ecx+0x0]"
+HouseClass,HouseClass::PickTargetByType,0x0050D170,STATE_CHANGE,writes field: mov [eax+0x0]
+HouseClass,HouseClass::RespawnStartingBuildings,0x0050D320,STATE_CHANGE,calls STATE_CHANGE 0x005657A0
+HouseClass,HouseClass::RespawnStartingForces,0x0050D440,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::GetInfSelfHealStep,0x0050D9E0,SAFE_READ,"getter/predicate, pure body, no hooks"
+HouseClass,HouseClass::GetUnitSelfHealStep,0x0050D9F0,SAFE_READ,"getter/predicate, pure body, no hooks"
+HouseClass,HouseClass::LostPoweredCenter,0x0050E0E0,HOOK_REACHABLE,"reaches hook 0x0070FC90 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x0070FC90"
+HouseClass,HouseClass::GainedPoweredCenter,0x0050E1B0,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::FindByIndex,0x00510ED0,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::FindByPlayerAt,0x00510ED0,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::GetPlayerAtFromString,0x00510FB0,UNKNOWN,impure body: jmp outside analysed code 0x00510FE9
+HouseClass,HouseClass::IonSensitivesShouldBeOffline,0x0053A130,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::CountOtherUndefeatedHumanHouses,0x005E2BA0,UNKNOWN,name is not a getter/predicate
+HouseClass,HouseClass::SendParadropPlanes,0x0065E660,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also name: HouseClass::SendParadropPlanes"
+HouseClass,HouseClass::SendAirstrikePlanes,0x0065E850,HOOK_REACHABLE,"hook 0x0065E997 (Phobos.dll, 6 bytes) inside own body, also name: HouseClass::SendAirstrikePlanes"
+HouseClass,HouseClass::SendSpyPlanes,0x0065EAB0,HOOK_REACHABLE,"hook 0x0065EB8D (Phobos.dll, 6 bytes) inside own body, also name: HouseClass::SendSpyPlanes"
+HouseTypeClass,HouseTypeClass::HouseTypeClass,0x005113F0,HOOK_REACHABLE,"hook 0x00511635 (Ares.dll, 5 bytes) inside own body, also constructor/operator: HouseTypeClass::HouseTypeClass"
+HouseTypeClass,HouseTypeClass::FindIndexOfName,0x005117D0,STATE_CHANGE,calls STATE_CHANGE 0x007C8D20
+INIClass,INIClass::Read3Bytes,0x00474B50,HOOK_REACHABLE,"reaches hook 0x00528A10 (Ares.dll) through direct calls, also name: INIClass::Read3Bytes"
+INIClass,INIClass::Write3Bytes,0x00474C20,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::Write3Bytes"
+INIClass,INIClass::ReadColor,0x00474C70,HOOK_REACHABLE,"reaches hook 0x00528A10 (Ares.dll) through direct calls, also name: INIClass::ReadColor"
+INIClass,INIClass::WriteColor,0x00474D50,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::WriteColor"
+INIClass,INIClass::GetTechnoType,0x00476EB0,HOOK_REACHABLE,"reaches hook 0x00528A10 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00528A10"
+INIClass,INIClass::GetPrerequisites,0x004770E0,HOOK_REACHABLE,"reaches hook 0x00528A10 (Ares.dll) through direct calls, also writes field: mov [ecx+0x0]"
+INIClass,INIClass::ReadAbilities,0x00477640,HOOK_REACHABLE,"reaches hook 0x00528A10 (Ares.dll) through direct calls, also name: INIClass::ReadAbilities"
+INIClass,INIClass::~INIClass,0x005256F0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also constructor/operator: INIClass::~INIClass"
+INIClass,INIClass::Clear,0x005257C0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::Clear"
+INIClass,INIClass::GetSection,0x00526810,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also writes field: mov [esi+0x38]"
+INIClass,INIClass::GetKeyCount,0x00526960,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also writes field: mov [esi+0x10]"
+INIClass,INIClass::Reset,0x00526B00,STATE_CHANGE,name: INIClass::Reset
+INIClass,INIClass::GetKeyName,0x00526CC0,HOOK_REACHABLE,"hook 0x00526CC0 (Ares.dll, 7 bytes) inside own body, also writes field: mov [esi+0x10]"
+INIClass,INIClass::WriteUUBlock,0x00526E80,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::WriteUUBlock"
+INIClass,INIClass::ReadUUBlock,0x00526FB0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::ReadUUBlock"
+INIClass,INIClass::WriteInteger,0x005275C0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::WriteInteger"
+INIClass,INIClass::ReadInteger,0x005276D0,HOOK_REACHABLE,"hook 0x005276D0 (Phobos.dll, 5 bytes) inside own body, also name: INIClass::ReadInteger"
+INIClass,INIClass::ReadDouble,0x005283D0,HOOK_REACHABLE,"hook 0x005283D0 (Phobos.dll, 5 bytes) inside own body, also name: INIClass::ReadDouble"
+INIClass,INIClass::WriteDouble,0x005285B0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::WriteDouble"
+INIClass,INIClass::WriteString,0x00528660,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::WriteString"
+INIClass,INIClass::ReadString,0x00528A10,HOOK_REACHABLE,"hook 0x00528A10 (Ares.dll, 5 bytes) inside own body, also name: INIClass::ReadString"
+INIClass,INIClass::WriteUnicodeString,0x00528E00,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::WriteUnicodeString"
+INIClass,INIClass::ReadUnicodeString,0x00528F00,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::ReadUnicodeString"
+INIClass,INIClass::WriteBool,0x00529560,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::WriteBool"
+INIClass,INIClass::ReadBool,0x005295F0,HOOK_REACHABLE,"hook 0x005295F0 (Phobos.dll, 5 bytes) inside own body, also name: INIClass::ReadBool"
+INIClass,INIClass::Write2Integers,0x005297E0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::Write2Integers"
+INIClass,INIClass::Read2Integers,0x00529880,HOOK_REACHABLE,"hook 0x00529880 (Phobos.dll, 5 bytes) inside own body, also name: INIClass::Read2Integers"
+INIClass,INIClass::ReadPoint2D,0x00529880,HOOK_REACHABLE,"hook 0x00529880 (Phobos.dll, 5 bytes) inside own body, also name: INIClass::Read2Integers"
+INIClass,INIClass::Read3Integers,0x00529CA0,HOOK_REACHABLE,"hook 0x00529CA0 (Phobos.dll, 5 bytes) inside own body, also name: INIClass::Read3Integers"
+INIClass,INIClass::ReadPoint3D,0x00529CA0,HOOK_REACHABLE,"hook 0x00529CA0 (Phobos.dll, 5 bytes) inside own body, also name: INIClass::Read3Integers"
+INIClass,INIClass::ReadTime,0x0052A760,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::ReadTime"
+INIClass,INIClass::WriteTime,0x0052A940,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: INIClass::WriteTime"
+INIClass,INIClass::INIClass,0x00535AA0,STATE_CHANGE,constructor/operator: CCINIClass::CCINIClass
+INIClass,INIClass::Exists,0x00679F40,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00526810"
+IPXManagerClass,IPXManagerClass::SetTiming,0x00540C60,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: IPXManagerClass::SetTiming"
+IPXManagerClass,IPXManagerClass::Delete_Connection,0x00540F00,STATE_CHANGE,name: IPXManagerClass::Delete_Connection
+IPXManagerClass,IPXManagerClass::Send_Global_Message,0x005410F0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: IPXManagerClass::Send_Global_Message"
+IPXManagerClass,IPXManagerClass::Service,0x00541820,HOOK_REACHABLE,"hook 0x00541820 (CnCNet-Spawner.dll, 6 bytes) inside own body, also writes field: mov [esi+0x8C]"
+IPXManagerClass,IPXManagerClass::ResponseTime,0x00542450,UNKNOWN,name is not a getter/predicate
+InfantryTypeClass,InfantryTypeClass::InfantryTypeClass,0x005236A0,HOOK_REACHABLE,"hook 0x00523932 (Ares.dll, 8 bytes) inside own body, also constructor/operator: InfantryTypeClass::InfantryTypeClass"
+InfantryTypeClass,InfantryTypeClass::FindOrAllocate,0x00524CB0,HOOK_REACHABLE,"reaches hook 0x00523932 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x005236A0"
+IsometricTileClass,IsometricTileClass::IsometricTileClass,0x00543780,STATE_CHANGE,constructor/operator: IsometricTileClass::IsometricTileClass
+Kamikaze,Kamikaze::Add,0x0054E3B0,STATE_CHANGE,name: Kamikaze::Add
+Kamikaze,Kamikaze::Update,0x0054E4D0,STATE_CHANGE,name: Kamikaze::Update
+Kamikaze,Kamikaze::Remove,0x0054E590,STATE_CHANGE,name: Kamikaze::Remove
+Kamikaze,Kamikaze::~Kamikaze,0x0054E690,STATE_CHANGE,constructor/operator: Kamikaze::~Kamikaze
+Kamikaze,Kamikaze::Clear,0x0054E6F0,STATE_CHANGE,name: Kamikaze::Clear
+Kamikaze,Kamikaze::Save,0x0054E750,STATE_CHANGE,name: Kamikaze::Save
+Kamikaze,Kamikaze::Load,0x0054E7B0,HOOK_REACHABLE,"reaches hook 0x006CF240 (Ares.dll) through direct calls, also name: Kamikaze::Load"
+LCWPipe,LCWPipe::Put,0x005520A0,STATE_CHANGE,name: LCWPipe::Put
+LCWPipe,LCWPipe::Flush,0x005522D0,STATE_CHANGE,writes field: mov [esi+0x10]
+LCWStraw,LCWStraw::Get,0x00552490,STATE_CHANGE,writes field: mov [esi+0x10]
+LayerClass,LayerClass::AddObject,0x005519B0,HOOK_REACHABLE,"hook 0x005519BB (CnCNet-Spawner.dll, 5 bytes) inside own body, also name: LayerClass::AddObject"
+LayerClass,LayerClass::Sort,0x00551A30,HOOK_REACHABLE,"hook 0x00551A30 (Ares.dll, 5 bytes) inside own body, also name: LayerClass::Sort"
+LayerClass,LayerClass::Save,0x00551B20,STATE_CHANGE,name: LayerClass::Save
+LayerClass,LayerClass::Load,0x00551B90,HOOK_REACHABLE,"reaches hook 0x006CF240 (Ares.dll) through direct calls, also name: LayerClass::Load"
+LightConvertClass,LightConvertClass::InitLightConvert,0x00544E70,HOOK_REACHABLE,"reaches hook 0x00555E50 (Ares.dll) through direct calls, also name: LightConvertClass::InitLightConvert"
+LightConvertClass,LightConvertClass::LightConvertClass,0x00555DA0,HOOK_REACHABLE,"hook 0x00555E50 (Ares.dll, 5 bytes) inside own body, also constructor/operator: LightConvertClass::LightConvertClass"
+LightConvertClass,LightConvertClass::UpdateColors,0x00556090,STATE_CHANGE,name: LightConvertClass::UpdateColors
+LineTrail,LineTrail::LineTrail,0x00556A20,STATE_CHANGE,constructor/operator: LineTrail::LineTrail
+LineTrail,LineTrail::~LineTrail,0x00556B30,STATE_CHANGE,constructor/operator: LineTrail::~LineTrail
+LineTrail,LineTrail::SetDecrement,0x00556B50,STATE_CHANGE,name: LineTrail::SetDecrement
+LineTrail,LineTrail::DeleteAll,0x00556DF0,STATE_CHANGE,name: LineTrail::DeleteAll
+LoadOptionsClass,LoadOptionsClass::LoadOptionsClass,0x00558740,STATE_CHANGE,constructor/operator: LoadOptionsClass::LoadOptionsClass
+LoadOptionsClass,LoadOptionsClass::LoadDialog,0x005587F0,HOOK_REACHABLE,"reaches hook 0x00558F4E (Phobos.dll) through direct calls, also name: LoadOptionsClass::LoadDialog"
+LoadOptionsClass,LoadOptionsClass::LoadMission,0x00559D60,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also name: LoadOptionsClass::LoadMission"
+LoadOptionsClass,LoadOptionsClass::SaveMission,0x00559E7B,UNKNOWN,no size in functions.csv and JSON
+LoadOptionsClass,LoadOptionsClass::DeleteMission,0x00559EB0,HOOK_REACHABLE,"hook 0x00559EB0 (CnCNet-Spawner.dll, 5 bytes) inside own body, also name: LoadOptionsClass::DeleteMission"
+LoadOptionsClass,LoadOptionsClass::GetFileEntry,0x00559ED0,HOOK_REACHABLE,"hook 0x00559F31 (Ares.dll, 9 bytes) inside own body, also writes field: rep movsd [edi+0x0]"
+LoadOptionsClass,LoadOptionsClass::GetUIString_Load,0x0055A050,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+LoadOptionsClass,LoadOptionsClass::GetUIString_Save,0x0055A070,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+LoadOptionsClass,LoadOptionsClass::GetUIString_Delete,0x0055A090,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+LoadOptionsClass,LoadOptionsClass::GetUIString_GameSaved,0x0055A0B0,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+LoadOptionsClass,LoadOptionsClass::~LoadOptionsClass,0x0055A0D0,STATE_CHANGE,constructor/operator: LoadOptionsClass::~LoadOptionsClass
+LoadProgressManager,LoadProgressManager::LoadProgressManager,0x00552A40,STATE_CHANGE,constructor/operator: LoadProgressManager::LoadProgressManager
+LoadProgressManager,LoadProgressManager::~LoadProgressManager,0x00552AA0,STATE_CHANGE,constructor/operator: LoadProgressManager::~LoadProgressManager
+LoadProgressManager,LoadProgressManager::Draw,0x00552D60,HOOK_REACHABLE,"hook 0x00553412 (Ares.dll, 0 bytes) inside own body, also writes field: mov [esi+0xC]"
+LogicClass,LogicClass::Update,0x0055AFB0,HOOK_REACHABLE,"hook 0x0055AFB3 (Ares.dll, 6 bytes) inside own body, also name: LogicClass::Update"
+LogicClass,LogicClass::PointerGotInvalid,0x0055B880,STATE_CHANGE,writes field: mov [esi+0x0]
+LogicClass,LogicClass::AddObject,0x0055BAA0,HOOK_REACHABLE,"reaches hook 0x005519BB (CnCNet-Spawner.dll) through direct calls, also name: LogicClass::AddObject"
+LogicClass,LogicClass::RemoveObject,0x0055BAE0,STATE_CHANGE,name: LogicClass::RemoveObject
+MPBattleClass,MPBattleClass::~MPBattleClass,0x005C0FE0,STATE_CHANGE,constructor/operator: MPBattleClass::~MPBattleClass
+MPBattleClass,MPBattleClass::MPBattleClass,0x005D8170,HOOK_REACHABLE,"reaches hook 0x00474200 (Ares.dll) through direct calls, also constructor/operator: MPBattleClass::MPBattleClass"
+MPFreeForAllClass,MPFreeForAllClass::MPFreeForAllClass,0x005C5CE0,HOOK_REACHABLE,"reaches hook 0x00474200 (Ares.dll) through direct calls, also constructor/operator: MPFreeForAllClass::MPFreeForAllClass"
+MPFreeForAllClass,MPFreeForAllClass::vt_entry_10,0x005C5D30,STATE_CHANGE,calls STATE_CHANGE 0x005D62C0
+MPFreeForAllClass,MPFreeForAllClass::vt_entry_14,0x005C5D40,STATE_CHANGE,writes field: mov [ecx+0x6B]
+MPFreeForAllClass,MPFreeForAllClass::vt_entry_18,0x005C5D90,STATE_CHANGE,writes field: mov [ecx+0x6B]
+MPFreeForAllClass,MPFreeForAllClass::PopulateTeamDropdownForPlayer,0x005C5DD0,STATE_CHANGE,name: MPFreeForAllClass::PopulateTeamDropdownForPlayer
+MPFreeForAllClass,MPFreeForAllClass::~MPFreeForAllClass,0x005C5E40,STATE_CHANGE,constructor/operator: MPFreeForAllClass::~MPFreeForAllClass
+MPGameModeClass,MPGameModeClass::vt_entry_58,0x005C0E90,STATE_CHANGE,calls STATE_CHANGE 0x007C8B3D
+MPGameModeClass,MPGameModeClass::vt_entry_54,0x005C0EB0,STATE_CHANGE,calls STATE_CHANGE 0x007C8B3D
+MPGameModeClass,MPGameModeClass::MPGameModeClass,0x005D5B60,HOOK_REACHABLE,"reaches hook 0x00474200 (Ares.dll) through direct calls, also constructor/operator: MPGameModeClass::MPGameModeClass"
+MPGameModeClass,MPGameModeClass::CanAllyWith,0x005D5DE0,SAFE_READ,"getter/predicate, pure body, no hooks"
+MPGameModeClass,MPGameModeClass::Get,0x005D5F30,STATE_CHANGE,writes global: mov [0x00ABFD70]
+MPGameModeClass,MPGameModeClass::vt_entry_10,0x005D62C0,STATE_CHANGE,writes field: mov [edx+0x6B]
+MPGameModeClass,MPGameModeClass::FirstValidMapIndex,0x005D6370,STATE_CHANGE,calls STATE_CHANGE 0x0069ADF0
+MPGameModeClass,MPGameModeClass::RandomHumanCountryIndex,0x005D6430,HOOK_REACHABLE,"reaches hook 0x0069B670 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x0069B670"
+MPGameModeClass,MPGameModeClass::PopulateTeamDropdown,0x005D6450,STATE_CHANGE,name: MPGameModeClass::PopulateTeamDropdown
+MPGameModeClass,MPGameModeClass::DrawTeamDropdown,0x005D64C0,UNKNOWN,name is not a getter/predicate
+MPGameModeClass,MPGameModeClass::PopulateTeamDropdownForPlayer,0x005D6540,STATE_CHANGE,name: MPGameModeClass::PopulateTeamDropdownForPlayer
+MPGameModeClass,MPGameModeClass::CreateMPTeams,0x005D6690,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also name: MPGameModeClass::CreateMPTeams"
+MPGameModeClass,MPGameModeClass::UnfixAlliances,0x005D6790,STATE_CHANGE,writes field: mov [eax+0x0]
+MPGameModeClass,MPGameModeClass::AssignStartingPositionsToHouse,0x005D6890,HOOK_REACHABLE,"hook 0x005D69BF (CnCNet-Spawner.dll, 5 bytes) inside own body, also name: MPGameModeClass::AssignStartingPositionsToHouse"
+MPGameModeClass,MPGameModeClass::StartingPositionsToHouseBaseCells,0x005D6BE0,HOOK_REACHABLE,"reaches hook 0x006883B7 (Phobos.dll) through direct calls, also name: MPGameModeClass::StartingPositionsToHouseBaseCells"
+MPGameModeClass,MPGameModeClass::StartingPositionsToHouseBaseCells2,0x005D6C70,HOOK_REACHABLE,"reaches hook 0x006883B7 (Phobos.dll) through direct calls, also name: MPGameModeClass::StartingPositionsToHouseBaseCells2"
+MPGameModeClass,MPGameModeClass::SpawnBaseUnits,0x005D7030,HOOK_REACHABLE,"hook 0x005D7048 (Ares.dll, 5 bytes) inside own body, also name: MPGameModeClass::SpawnBaseUnits"
+MPGameModeClass,MPGameModeClass::GenerateStartingUnits,0x005D70F0,HOOK_REACHABLE,"hook 0x005D7163 (Ares.dll, 8 bytes) inside own body, also writes field: mov [ecx+0x0]"
+MPGameModeClass,MPGameModeClass::AllyTeams,0x005D74A0,HOOK_REACHABLE,"reaches hook 0x00504796 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x004F9B70"
+MPGameModeClass,MPGameModeClass::~MPGameModeClass,0x005D7F20,STATE_CHANGE,constructor/operator: MPGameModeClass::~MPGameModeClass
+MPManBattleClass,MPManBattleClass::MPManBattleClass,0x005C6150,HOOK_REACHABLE,"reaches hook 0x00474200 (Ares.dll) through direct calls, also constructor/operator: MPManBattleClass::MPManBattleClass"
+MPManBattleClass,MPManBattleClass::~MPManBattleClass,0x005C61A0,STATE_CHANGE,constructor/operator: MPManBattleClass::~MPManBattleClass
+MPMegawealthClass,MPMegawealthClass::MPMegawealthClass,0x005C93E0,HOOK_REACHABLE,"reaches hook 0x00474200 (Ares.dll) through direct calls, also constructor/operator: MPMegawealthClass::MPMegawealthClass"
+MPMegawealthClass,MPMegawealthClass::vt_entry_8C,0x005C9430,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00577F30"
+MPMegawealthClass,MPMegawealthClass::~MPMegawealthClass,0x005C9440,STATE_CHANGE,constructor/operator: MPMegawealthClass::~MPMegawealthClass
+MPObserverTeam,MPObserverTeam::~MPObserverTeam,0x005C9470,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also constructor/operator: MPObserverTeam::~MPObserverTeam"
+MPSiegeAttackerTeam,MPSiegeAttackerTeam::~MPSiegeAttackerTeam,0x005CAEB0,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also constructor/operator: MPSiegeAttackerTeam::~MPSiegeAttackerTeam"
+MPSiegeClass,MPSiegeClass::MPSiegeClass,0x005CA630,HOOK_REACHABLE,"reaches hook 0x00474200 (Ares.dll) through direct calls, also constructor/operator: MPSiegeClass::MPSiegeClass"
+MPSiegeClass,MPSiegeClass::vt_entry_10,0x005CA680,STATE_CHANGE,writes field: mov [edx+0x6B]
+MPSiegeClass,MPSiegeClass::vt_entry_14,0x005CA6D0,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+MPSiegeClass,MPSiegeClass::vt_entry_18,0x005CA7D0,UNKNOWN,name is not a getter/predicate
+MPSiegeClass,MPSiegeClass::StartingPositionsToHouseBaseCells2,0x005CA800,HOOK_REACHABLE,"reaches hook 0x006883B7 (Phobos.dll) through direct calls, also name: MPSiegeClass::StartingPositionsToHouseBaseCells2"
+MPSiegeClass,MPSiegeClass::CreateMPTeams,0x005CA9B0,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also name: MPSiegeClass::CreateMPTeams"
+MPSiegeClass,MPSiegeClass::SpawnBaseUnits,0x005CAA50,UNKNOWN,no size in functions.csv and JSON
+MPSiegeClass,MPSiegeClass::~MPSiegeClass,0x005CABD0,STATE_CHANGE,constructor/operator: MPSiegeClass::~MPSiegeClass
+MPSiegeDefenderTeam,MPSiegeDefenderTeam::MPSiegeDefenderTeam,0x005CAE10,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also constructor/operator: MPSiegeDefenderTeam::MPSiegeDefenderTeam"
+MPTeam,MPTeam::MPTeam,0x005D8C50,STATE_CHANGE,constructor/operator: MPTeam::MPTeam
+MPTeam,MPTeam::AddToList,0x005D8D10,STATE_CHANGE,name: MPTeam::AddToList
+MPUnholyAllianceClass,MPUnholyAllianceClass::MPUnholyAllianceClass,0x005CB3A0,HOOK_REACHABLE,"reaches hook 0x00474200 (Ares.dll) through direct calls, also constructor/operator: MPUnholyAllianceClass::MPUnholyAllianceClass"
+MPUnholyAllianceClass,MPUnholyAllianceClass::vt_entry_10,0x005CB3F0,STATE_CHANGE,writes global: mov [0x00A8B258]
+MPUnholyAllianceClass,MPUnholyAllianceClass::vt_entry_14,0x005CB400,UNKNOWN,name is not a getter/predicate
+MPUnholyAllianceClass,MPUnholyAllianceClass::vt_entry_18,0x005CB430,STATE_CHANGE,writes global: mov [0x00A8B258]
+MPUnholyAllianceClass,MPUnholyAllianceClass::SpawnBaseUnits,0x005CB440,HOOK_REACHABLE,"reaches hook 0x00735678 (Ares.dll) through direct calls, also name: MPUnholyAllianceClass::SpawnBaseUnits"
+MPUnholyAllianceClass,MPUnholyAllianceClass::~MPUnholyAllianceClass,0x005CB540,STATE_CHANGE,constructor/operator: MPUnholyAllianceClass::~MPUnholyAllianceClass
+MapClass,MapClass::GetTotalDamage,0x00489180,HOOK_REACHABLE,"hook 0x00489235 (Ares.dll, 8 bytes) inside own body, also writes field: fmul [edi+0x12C]"
+MapClass,MapClass::DamageArea,0x00489280,HOOK_REACHABLE,"hook 0x0048A2D9 (Ares.dll, 6 bytes) inside own body, also writes field: fld [esi+0x124]"
+MapClass,MapClass::SelectDamageAnimation,0x0048A4F0,HOOK_REACHABLE,"hook 0x0048A59A (Ares.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x00565730"
+MapClass,MapClass::FlashbangWarheadAt,0x0048A620,HOOK_REACHABLE,"hook 0x0048A634 (Ares.dll, 5 bytes) inside own body, also writes field: fld [edi+0x13C]"
+MapClass,MapClass::UnselectAll,0x0048DC90,STATE_CHANGE,calls STATE_CHANGE 0x00431060
+MapClass,MapClass::GetRandomCoordsNear,0x0049F420,HOOK_REACHABLE,"reaches hook 0x0065C7D0 (Phobos.dll) through direct calls, also writes field: fild [esi+0x4]"
+MapClass,MapClass::NextObject,0x004AA2B0,UNKNOWN,name is not a getter/predicate
+MapClass,MapClass::PickCellOnEdge,0x004AA440,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also writes field: mov [eax+0x0]"
+MapClass,MapClass::SetSellMode,0x004AC660,HOOK_REACHABLE,"hook 0x004AC664 (CnCNet-Spawner.dll, 10 bytes) inside own body, also name: MapClass::SetSellMode"
+MapClass,MapClass::SetWaypointMode,0x004AC700,STATE_CHANGE,name: MapClass::SetWaypointMode
+MapClass,MapClass::SetTogglePowerMode,0x004AC820,STATE_CHANGE,name: MapClass::SetTogglePowerMode
+MapClass,MapClass::SetRepairMode,0x004AC8C0,HOOK_REACHABLE,"hook 0x004AC8C4 (CnCNet-Spawner.dll, 10 bytes) inside own body, also name: MapClass::SetRepairMode"
+MapClass,MapClass::SetPlaceBeaconMode,0x004AC960,STATE_CHANGE,name: MapClass::SetPlaceBeaconMode
+MapClass,MapClass::PickInfantrySublocation,0x004ACA10,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also writes field: mov [ecx+0x0]"
+MapClass,MapClass::CenterMap,0x004AE290,STATE_CHANGE,calls STATE_CHANGE 0x0041C230
+MapClass,MapClass::RedrawSidebar,0x004F42F0,STATE_CHANGE,writes field: mov [eax+0xD7D]
+MapClass,MapClass::GetTargetCell,0x00565730,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::RevealArea1,0x005673A0,HOOK_REACHABLE,"hook 0x005673A0 (Ares.dll, 5 bytes) inside own body, also writes field: mov [edi+0x140]"
+MapClass,MapClass::RevealArea2,0x005678E0,HOOK_REACHABLE,"hook 0x005678E0 (Ares.dll, 5 bytes) inside own body, also writes field: mov [esi+0x140]"
+MapClass,MapClass::RevealArea3,0x00567DA0,HOOK_REACHABLE,"hook 0x00567DA0 (Ares.dll, 5 bytes) inside own body, also writes field: mov [ebx+0x120]"
+MapClass,MapClass::CoordinatesLegal,0x00568300,UNKNOWN,name is not a getter/predicate
+MapClass,MapClass::CoordinatesLegal,0x00568350,UNKNOWN,name is not a getter/predicate
+MapClass,MapClass::AddContentAt,0x005683C0,HOOK_REACHABLE,"hook 0x00568411 (Ares.dll, 0 bytes) inside own body, also name: MapClass::AddContentAt"
+MapClass,MapClass::RemoveContentAt,0x005687F0,HOOK_REACHABLE,"hook 0x00568841 (Ares.dll, 0 bytes) inside own body, also name: MapClass::RemoveContentAt"
+MapClass,MapClass::GetThreatPosed,0x0056BCD0,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::PlacePowerupCrate,0x0056BEC0,HOOK_REACHABLE,"reaches hook 0x004A1BEF (CnCNet-Spawner.dll) through direct calls, also name: MapClass::PlacePowerupCrate"
+MapClass,MapClass::Update_Pathfinding_1,0x0056C510,STATE_CHANGE,name: MapClass::Update_Pathfinding_1
+MapClass,MapClass::GetMovementZoneType,0x0056D230,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::ResetZones,0x0056D460,STATE_CHANGE,name: MapClass::ResetZones
+MapClass,MapClass::RecalculateZones,0x0056D5A0,STATE_CHANGE,name: MapClass::RecalculateZones
+MapClass,MapClass::NearByLocation,0x0056DC20,HOOK_REACHABLE,"reaches hook 0x004834E5 (Phobos.dll) through direct calls, also writes field: mov [ecx+0x0]"
+MapClass,MapClass::RepairWoodBridgeAt,0x00570050,HOOK_REACHABLE,"reaches hook 0x00483D94 (Ares.dll) through direct calls, also writes field: mov [eax+0x11B]"
+MapClass,MapClass::RepairConcreteBridgeAt,0x00573540,HOOK_REACHABLE,"reaches hook 0x00483D94 (Ares.dll) through direct calls, also writes field: mov [eax+0x11B]"
+MapClass,MapClass::DestroyConcreteBridgeAt,0x00574000,HOOK_REACHABLE,"reaches hook 0x00572101 (CnCNet-Spawner.dll) through direct calls, also name: MapClass::DestroyConcreteBridgeAt"
+MapClass,MapClass::DestroyWoodBridgeAt,0x00574C20,HOOK_REACHABLE,"reaches hook 0x00572101 (CnCNet-Spawner.dll) through direct calls, also name: MapClass::DestroyWoodBridgeAt"
+MapClass,MapClass::Reshroud,0x00577AB0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [ecx+0x241]"
+MapClass,MapClass::Reveal,0x00577D90,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [ecx+0x241]"
+MapClass,MapClass::GetCellFloorHeight,0x00578080,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::GetZPos,0x00578080,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::CellIteratorNext,0x00578290,STATE_CHANGE,writes field: mov [ecx+0x10C]
+MapClass,MapClass::CellIteratorReset,0x00578350,STATE_CHANGE,writes field: mov [ecx+0x10C]
+MapClass,MapClass::InLocalRadar,0x00578390,STATE_CHANGE,calls STATE_CHANGE 0x00578460
+MapClass,MapClass::IsWithinUsableArea,0x00578460,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::IsWithinUsableArea,0x00578540,SAFE_READ,"getter/predicate, pure body, no hooks"
+MapClass,MapClass::IsWithinUsableArea,0x005785F0,STATE_CHANGE,calls STATE_CHANGE 0x00578460
+MapClass,MapClass::MakeTraversable,0x00578AD0,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::DestroyCliff,0x00581140,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also name: MapClass::DestroyCliff"
+MapClass,MapClass::RecalculateSubZones,0x00584550,STATE_CHANGE,name: MapClass::RecalculateSubZones
+MapClass,MapClass::IsLocationShrouded,0x00586360,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::IsLocationFogged,0x005865E0,SAFE_READ,"getter/predicate, pure body, no hooks"
+MapClass,MapClass::RevealCheck,0x005865F0,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::IsAreaFree,0x00586780,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::Update_Pathfinding_2,0x00586990,HOOK_REACHABLE,"reaches hook 0x00483D94 (Ares.dll) through direct calls, also name: MapClass::Update_Pathfinding_2"
+MapClass,MapClass::IsLinkedBridgeDestroyed,0x00587410,STATE_CHANGE,writes global: mov [0x00ABDC74]
+MapClass,MapClass::FindFirstFirestorm,0x005880A0,HOOK_REACHABLE,"hook 0x005880A0 (Ares.dll, 6 bytes) inside own body, also writes field: mov [edi+0x0]"
+MapClass,MapClass::BuildingToFirestormWall,0x00588570,HOOK_REACHABLE,"reaches hook 0x0047C8AB (Ares.dll) through direct calls, also name: MapClass::BuildingToFirestormWall"
+MapClass,MapClass::BuildingToWall,0x00588750,HOOK_REACHABLE,"reaches hook 0x0047C8AB (Ares.dll) through direct calls, also name: MapClass::BuildingToWall"
+MapClass,MapClass::sub_657CE0,0x00657CE0,HOOK_REACHABLE,"hook 0x00657CF2 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x00655C50"
+MapSeedClass,MapSeedClass::MapSeedClass,0x00595680,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also constructor/operator: MapSeedClass::MapSeedClass"
+MapSeedClass,MapSeedClass::SaveMission,0x00597760,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: MapSeedClass::SaveMission"
+MapSeedClass,MapSeedClass::LoadMission,0x00597A30,HOOK_REACHABLE,"hook 0x00597B76 (CnCNet-Spawner.dll, 6 bytes) inside own body, also name: MapSeedClass::LoadMission"
+MapSeedClass,MapSeedClass::DeleteMission,0x00597D50,HOOK_REACHABLE,"reaches hook 0x00559EB0 (CnCNet-Spawner.dll) through direct calls, also name: MapSeedClass::DeleteMission"
+MapSeedClass,MapSeedClass::GetFileEntry,0x00597D60,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also writes field: mov [esi+0x1B5]"
+MapSeedClass,MapSeedClass::GetUIString_Load,0x00597F80,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+MapSeedClass,MapSeedClass::GetUIString_Save,0x00597FA0,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+MapSeedClass,MapSeedClass::GetUIString_Delete,0x00597FC0,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+MapSeedClass,MapSeedClass::GetUIString_GameSaved,0x00597FE0,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00734E60"
+MapSeedClass,MapSeedClass::~MapSeedClass,0x005AC270,STATE_CHANGE,constructor/operator: MapSeedClass::~MapSeedClass
+Matrix3D,Matrix3D::Matrix3D,0x005AE6F0,STATE_CHANGE,constructor/operator: Matrix3D::Matrix3D
+Matrix3D,Matrix3D::Matrix3D,0x005AE750,STATE_CHANGE,constructor/operator: Matrix3D::Matrix3D
+Matrix3D,Matrix3D::ShearYZ,0x005AEB50,STATE_CHANGE,writes field: fmul [ecx+0x4]
+Matrix3D,Matrix3D::ShearXY,0x005AEBA0,STATE_CHANGE,writes field: fmul [ecx+0x4]
+Matrix3D,Matrix3D::ShearXZ,0x005AEBF0,STATE_CHANGE,writes field: fmul [ecx+0x8]
+Matrix3D,Matrix3D::PreRotateX,0x005AEC40,STATE_CHANGE,writes field: fstp [esi+0x10]
+Matrix3D,Matrix3D::PreRotateY,0x005AED50,STATE_CHANGE,writes field: fld [esi+0x0]
+Matrix3D,Matrix3D::PreRotateZ,0x005AEE50,STATE_CHANGE,writes field: fstp [esi+0x0]
+Matrix3D,Matrix3D::RotateX,0x005AEF60,STATE_CHANGE,writes field: fld [esi+0x4]
+Matrix3D,Matrix3D::RotateX,0x005AF000,STATE_CHANGE,writes field: fld [ecx+0x4]
+Matrix3D,Matrix3D::RotateY,0x005AF080,STATE_CHANGE,writes field: fld [esi+0x0]
+Matrix3D,Matrix3D::RotateY,0x005AF120,STATE_CHANGE,writes field: fld [ecx+0x0]
+Matrix3D,Matrix3D::RotateZ,0x005AF1A0,STATE_CHANGE,writes field: fld [esi+0x0]
+Matrix3D,Matrix3D::RotateZ,0x005AF240,STATE_CHANGE,writes field: fld [ecx+0x0]
+Matrix3D,Matrix3D::GetXRotation,0x005AF3B0,STATE_CHANGE,calls STATE_CHANGE 0x004CAE30
+Matrix3D,Matrix3D::GetYRotation,0x005AF410,STATE_CHANGE,calls STATE_CHANGE 0x004CAE30
+Matrix3D,Matrix3D::GetZRotation,0x005AF470,STATE_CHANGE,calls STATE_CHANGE 0x004CAE30
+Matrix3D,Matrix3D::LookAt1,0x005AF550,STATE_CHANGE,writes field: fld [eax+0x0]
+Matrix3D,Matrix3D::LookAt2,0x005AF710,STATE_CHANGE,writes field: fld [eax+0x0]
+Matrix3D,Matrix3D::TransposeMatrix,0x005AFC20,STATE_CHANGE,writes field: fmul [edx+0xC]
+Matrix3D,Matrix3D::ToQuaternion,0x00646730,STATE_CHANGE,writes field: fld [esi+0x28]
+Matrix3D,Matrix3D::FromQuaternion,0x00646980,STATE_CHANGE,writes field: fld [edx+0x8]
+MessageListClass,MessageListClass::MessageListClass,0x005D39D0,STATE_CHANGE,constructor/operator: MessageListClass::MessageListClass
+MessageListClass,MessageListClass::~MessageListClass,0x005D3A40,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also constructor/operator: MessageListClass::~MessageListClass"
+MessageListClass,MessageListClass::Init,0x005D3A60,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: MessageListClass::Init"
+MessageListClass,MessageListClass::AddMessage,0x005D3BA0,STATE_CHANGE,name: MessageListClass::AddMessage
+MessageListClass,MessageListClass::GetMessage,0x005D3F60,UNKNOWN,impure body: indirect call/jump
+MessageListClass,MessageListClass::GetLabel,0x005D3F90,UNKNOWN,impure body: indirect call/jump
+MessageListClass,MessageListClass::ConcatMessage,0x005D3FC0,STATE_CHANGE,calls STATE_CHANGE 0x005D4B20
+MessageListClass,MessageListClass::SetEditFocus,0x005D41E0,STATE_CHANGE,name: MessageListClass::SetEditFocus
+MessageListClass,MessageListClass::HasEditFocus,0x005D41F0,UNKNOWN,impure body: indirect call/jump
+MessageListClass,MessageListClass::AddEdit,0x005D4210,STATE_CHANGE,name: MessageListClass::AddEdit
+MessageListClass,MessageListClass::RemoveEdit,0x005D4390,STATE_CHANGE,name: MessageListClass::RemoveEdit
+MessageListClass,MessageListClass::GetEditBuffer,0x005D4400,SAFE_READ,"getter/predicate, pure body, no hooks"
+MessageListClass,MessageListClass::SetEditColor,0x005D4410,STATE_CHANGE,name: MessageListClass::SetEditColor
+MessageListClass,MessageListClass::Manage,0x005D4430,STATE_CHANGE,writes field: mov [edi+0x0]
+MessageListClass,MessageListClass::Input,0x005D4510,HOOK_REACHABLE,"hook 0x005D46C7 (Phobos.dll, 5 bytes) inside own body, also writes field: mov [esi+0x19]"
+MessageListClass,MessageListClass::Draw,0x005D49A0,STATE_CHANGE,calls STATE_CHANGE 0x004A61C0
+MessageListClass,MessageListClass::NumMessages,0x005D4AA0,UNKNOWN,name is not a getter/predicate
+MessageListClass,MessageListClass::SetWidth,0x005D4AD0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: MessageListClass::SetWidth"
+MessageListClass,MessageListClass::TrimMessage,0x005D4B20,STATE_CHANGE,writes field: rep movsd [edi+0x0]
+MessageListClass,MessageListClass::ComputeY,0x005D4BF0,STATE_CHANGE,name: MessageListClass::ComputeY
+MissionClass,MissionClass::MissionClass,0x005B2DA0,STATE_CHANGE,constructor/operator: MissionClass::MissionClass
+MissionClass,MissionClass::ForceMission,0x005B2FD0,STATE_CHANGE,writes field: mov [ecx+0xAC]
+MissionClass,MissionClass::NextMission,0x005B3570,STATE_CHANGE,writes field: mov [ecx+0xAC]
+MissionClass,MissionClass::QueueMission,0x005B35E0,STATE_CHANGE,writes field: mov [esi+0xB4]
+MissionClass,MissionClass::IsRecruitableMission,0x005B36E0,SAFE_READ,"getter/predicate, pure body, no hooks"
+MissionControlClass,MissionControlClass::MissionControlClass,0x005B3700,STATE_CHANGE,constructor/operator: MissionControlClass::MissionControlClass
+MissionControlClass,MissionControlClass::FindName,0x005B3740,UNKNOWN,name is not a getter/predicate
+MissionControlClass,MissionControlClass::GetName,0x005B3740,SAFE_READ,"getter/predicate, pure body, no hooks"
+MissionControlClass,MissionControlClass::LoadFromINI,0x005B3760,HOOK_REACHABLE,"reaches hook 0x005295F0 (Phobos.dll) through direct calls, also name: MissionControlClass::LoadFromINI"
+MissionControlClass,MissionControlClass::Find,0x005B3910,STATE_CHANGE,calls STATE_CHANGE 0x007C8D20
+MissionControlClass,MissionControlClass::FindIndex,0x005B3910,STATE_CHANGE,calls STATE_CHANGE 0x007C8D20
+MixFileClass,MixFileClass::Bootstrap,0x005301A0,HOOK_REACHABLE,"hook 0x0053029E (Ares.dll, 5 bytes) inside own body, also writes field: mov [ecx+0x0]"
+MixFileClass,MixFileClass::MixFileClass,0x005B3C20,HOOK_REACHABLE,"reaches hook 0x006BED08 (Ares.dll) through direct calls, also constructor/operator: MixFileClass::MixFileClass"
+MixFileClass,MixFileClass::Retrieve,0x005B40B0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also writes field: rep movsd [edi+0x0]"
+MixFileClass,MixFileClass::DestroyCache,0x005B4310,STATE_CHANGE,name: MixFileClass::DestroyCache
+MixFileClass,MixFileClass::Offset,0x005B4430,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also writes field: rep movsd [edi+0x0]"
+MotLib,MotLib::MotLib,0x005BD570,STATE_CHANGE,constructor/operator: MotLib::MotLib
+MotLib,MotLib::~MotLib,0x005BD5A0,STATE_CHANGE,constructor/operator: MotLib::~MotLib
+MotLib,MotLib::ReadFile,0x005BD5C0,STATE_CHANGE,name: MotLib::ReadFile
+MotLib,MotLib::Scale,0x005BD730,STATE_CHANGE,writes field: fmul [eax+0xC]
+ObjectClass,ObjectClass::GetRenderCoords,0x0041BE00,STATE_CHANGE,writes field: mov [edx+0x0]
+ObjectClass,ObjectClass::SpawnParachuted,0x005F5940,HOOK_REACHABLE,"hook 0x005F5ADD (Ares.dll, 6 bytes) inside own body, also name: ObjectClass::SpawnParachuted"
+ObjectClass,ObjectClass::ReplaceTag,0x005F5B4C,UNKNOWN,no size in functions.csv and JSON
+ObjectClass,ObjectClass::AttachTrigger,0x005F5B50,STATE_CHANGE,name: ObjectClass::AttachTrigger
+ObjectClass,ObjectClass::SetHealthPercentage,0x005F5C80,STATE_CHANGE,name: ObjectClass::SetHealthPercentage
+ObjectClass,ObjectClass::IsRedHP,0x005F5CD0,STATE_CHANGE,writes field: fild [esi+0x6C]
+ObjectClass,ObjectClass::IsYellowHP,0x005F5D20,STATE_CHANGE,writes field: fild [esi+0x6C]
+ObjectClass,ObjectClass::IsGreenHP,0x005F5D90,STATE_CHANGE,writes field: fild [ecx+0x6C]
+ObjectClass,ObjectClass::GetHealthStatus,0x005F5DD0,STATE_CHANGE,writes field: fild [esi+0x6C]
+ObjectClass,ObjectClass::GetCellLevel,0x005F5F00,UNKNOWN,impure body: indirect call/jump
+ObjectClass,ObjectClass::UnInit,0x005F65F0,HOOK_REACHABLE,"hook 0x005F6612 (Ares.dll, 9 bytes) inside own body, also writes field: mov [esi+0x90]"
+ObjectClass,ObjectClass::IsOnFloor,0x005F6B60,UNKNOWN,impure body: indirect call/jump
+ObjectClass,ObjectClass::IsInAir,0x005F6B90,UNKNOWN,impure body: indirect call/jump
+ObjectClass,ObjectClass::GetYSort,0x005F6BD0,UNKNOWN,impure body: indirect call/jump
+ObjectClass,ObjectClass::IsSurfaced,0x005F6C10,UNKNOWN,impure body: indirect call/jump
+ObjectClass,ObjectClass::IsCrushable,0x005F6CD0,UNKNOWN,impure body: indirect call/jump
+ObjectClass,ObjectClass::DrawALinkTo,0x00704E40,STATE_CHANGE,writes global: fsub [0x007F4E48]
+ObjectTypeClass,ObjectTypeClass::GetTechnoType,0x0048DCD0,UNKNOWN,impure body: indirect call/jump
+ObjectTypeClass,ObjectTypeClass::GetBuildCat,0x005004E0,UNKNOWN,impure body: calls non-pure 0x0048DCD0 (indirect call/jump)
+ObjectTypeClass,ObjectTypeClass::IsBuildCat5,0x005004E0,UNKNOWN,impure body: calls non-pure 0x0048DCD0 (indirect call/jump)
+ObjectTypeClass,ObjectTypeClass::ObjectTypeClass,0x005F7090,HOOK_REACHABLE,"reaches hook 0x0041088D (Ares.dll) through direct calls, also constructor/operator: ObjectTypeClass::ObjectTypeClass"
+ObjectTypeClass,ObjectTypeClass::LoadVoxel,0x005F8110,HOOK_REACHABLE,"hook 0x005F8277 (Ares.dll, 7 bytes) inside own body, also name: ObjectTypeClass::LoadVoxel"
+OverlayTypeClass,OverlayTypeClass::OverlayTypeClass,0x005FE250,HOOK_REACHABLE,"hook 0x005FE3AF (Phobos.dll, 5 bytes) inside own body, also constructor/operator: OverlayTypeClass::OverlayTypeClass"
+OwnerDrawDialogElement,OwnerDrawDialogElement::OwnerDrawDialogElement,0x00623340,STATE_CHANGE,constructor/operator: OwnerDrawDialogElement::OwnerDrawDialogElement
+OwnerDrawDialogElement,OwnerDrawDialogElement::~OwnerDrawDialogElement,0x006233A0,STATE_CHANGE,constructor/operator: OwnerDrawDialogElement::~OwnerDrawDialogElement
+ParasiteClass,ParasiteClass::ParasiteClass,0x006292B0,STATE_CHANGE,constructor/operator: ParasiteClass::ParasiteClass
+ParasiteClass,ParasiteClass::UpdateGrapple,0x00629720,STATE_CHANGE,name: ParasiteClass::UpdateGrapple
+ParasiteClass,ParasiteClass::UpdateSquid,0x006297F0,HOOK_REACHABLE,"hook 0x00629804 (Ares.dll, 9 bytes) inside own body, also name: ParasiteClass::UpdateSquid"
+ParasiteClass,ParasiteClass::ExitUnit,0x0062A4A0,HOOK_REACHABLE,"hook 0x0062A7B1 (Ares.dll, 9 bytes) inside own body, also writes field: mov [ecx+0x432]"
+ParasiteClass,ParasiteClass::CanInfect,0x0062A8E0,UNKNOWN,impure body: indirect call/jump
+ParasiteClass,ParasiteClass::TryInfect,0x0062A980,HOOK_REACHABLE,"hook 0x0062AA32 (Phobos.dll, 5 bytes) inside own body, also writes field: mov [esi+0x4C]"
+ParasiteClass,ParasiteClass::CanExistOnVictimCell,0x0062AB40,UNKNOWN,impure body: indirect call/jump
+ParticleClass,ParticleClass::ParticleClass,0x0062B5E0,HOOK_REACHABLE,"hook 0x0062B8BC (Phobos.dll, 6 bytes) inside own body, also constructor/operator: ParticleClass::ParticleClass"
+ParticleSystemTypeClass,ParticleSystemTypeClass::ParticleSystemTypeClass,0x006440A0,HOOK_REACHABLE,"hook 0x00644215 (Phobos.dll, 7 bytes) inside own body, also constructor/operator: ParticleSystemTypeClass::ParticleSystemTypeClass"
+ParticleSystemTypeClass,ParticleSystemTypeClass::FindOrAllocate,0x00644890,HOOK_REACHABLE,"reaches hook 0x00644215 (Phobos.dll) through direct calls, also calls STATE_CHANGE 0x006440A0"
+ParticleTypeClass,ParticleTypeClass::ParticleTypeClass,0x00644BE0,HOOK_REACHABLE,"hook 0x00644DBB (Ares.dll, 5 bytes) inside own body, also constructor/operator: ParticleTypeClass::ParticleTypeClass"
+PassengersClass,PassengersClass::AddPassenger,0x004733A0,STATE_CHANGE,name: PassengersClass::AddPassenger
+PassengersClass,PassengersClass::RemoveFirstPassenger,0x00473430,STATE_CHANGE,name: PassengersClass::RemoveFirstPassenger
+PassengersClass,PassengersClass::GetTotalSize,0x00473460,STATE_CHANGE,writes field: fadd [eax+0x380]
+PassengersClass,PassengersClass::RemovePassenger,0x004734B0,STATE_CHANGE,name: PassengersClass::RemovePassenger
+PassengersClass,PassengersClass::IndexOf,0x00473500,UNKNOWN,name is not a getter/predicate
+PreviewClass,PreviewClass::PreviewClass,0x006406E0,STATE_CHANGE,constructor/operator: PreviewClass::PreviewClass
+PreviewClass,PreviewClass::~PreviewClass,0x006406F0,STATE_CHANGE,constructor/operator: PreviewClass::~PreviewClass
+PreviewClass,PreviewClass::DrawStartPoints,0x00640710,HOOK_REACHABLE,"reaches hook 0x00437CCC (Ares.dll) through direct calls, also writes global: mov [0x00AC4E90]"
+PreviewClass,PreviewClass::DrawMap,0x00640A40,HOOK_REACHABLE,"hook 0x00640B8D (Phobos.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x0041C230"
+PreviewClass,PreviewClass::GeneratePreviewImage,0x00641140,HOOK_REACHABLE,"reaches hook 0x004BA61B (Ares.dll) through direct calls, also writes field: mov [edi+0x0]"
+PreviewClass,PreviewClass::WritePreviewPack,0x006418B0,HOOK_REACHABLE,"reaches hook 0x004BA61B (Ares.dll) through direct calls, also name: PreviewClass::WritePreviewPack"
+PreviewClass,PreviewClass::ReadPreviewPack,0x00641B00,HOOK_REACHABLE,"hook 0x00641B41 (Phobos.dll, 8 bytes) inside own body, also name: PreviewClass::ReadPreviewPack"
+PreviewClass,PreviewClass::ReadPCXPreview,0x00641DB0,HOOK_REACHABLE,"reaches hook 0x004BA61B (Ares.dll) through direct calls, also name: PreviewClass::ReadPCXPreview"
+PreviewClass,PreviewClass::ReadPreview,0x00641EE0,HOOK_REACHABLE,"hook 0x00641EE0 (Phobos.dll, 6 bytes) inside own body, also name: PreviewClass::ReadPreview"
+PreviewClass,PreviewClass::CreatePalettedPreview,0x00642130,HOOK_REACHABLE,"reaches hook 0x004BA61B (Ares.dll) through direct calls, also name: PreviewClass::CreatePalettedPreview"
+PreviewClass,PreviewClass::CreatePreviewSurface,0x006425F0,HOOK_REACHABLE,"reaches hook 0x004BA61B (Ares.dll) through direct calls, also name: PreviewClass::CreatePreviewSurface"
+PriorityQueueClassNode,PriorityQueueClassNode::ToSurfaceIndex,0x0042B1C0,UNKNOWN,name is not a getter/predicate
+PriorityQueueClassNode,PriorityQueueClassNode::SurfaceDataCount,0x0042B1F0,UNKNOWN,name is not a getter/predicate
+Quaternion,Quaternion::Trackball,0x00646160,STATE_CHANGE,writes field: mov [eax+0x0]
+Quaternion,Quaternion::FromAxis,0x00646480,STATE_CHANGE,writes field: mov [eax+0x0]
+Quaternion,Quaternion::Slerp,0x00646590,STATE_CHANGE,writes field: fld [esi+0xC]
+RadBeam,RadBeam::Allocate,0x00659110,STATE_CHANGE,name: RadBeam::Allocate
+RadSiteClass,RadSiteClass::RadSiteClass,0x0065B1E0,HOOK_REACHABLE,"hook 0x0065B28D (Phobos.dll, 6 bytes) inside own body, also constructor/operator: RadSiteClass::RadSiteClass"
+RadSiteClass,RadSiteClass::GetSpread,0x0065B4B0,SAFE_READ,"getter/predicate, pure body, no hooks"
+RadSiteClass,RadSiteClass::SetBaseCell,0x0065B4C0,STATE_CHANGE,name: RadSiteClass::SetBaseCell
+RadSiteClass,RadSiteClass::SetSpread,0x0065B4D0,STATE_CHANGE,name: RadSiteClass::SetSpread
+RadSiteClass,RadSiteClass::SetRadLevel,0x0065B4F0,STATE_CHANGE,name: RadSiteClass::SetRadLevel
+RadSiteClass,RadSiteClass::GetRadLevel,0x0065B510,SAFE_READ,"getter/predicate, pure body, no hooks"
+RadSiteClass,RadSiteClass::Add,0x0065B530,HOOK_REACHABLE,"reaches hook 0x0065BB67 (Phobos.dll) through direct calls, also name: RadSiteClass::Add"
+RadSiteClass,RadSiteClass::Activate,0x0065B580,HOOK_REACHABLE,"hook 0x0065B5FB (Ares.dll, 0 bytes) inside own body, also writes field: mov [edi+0x0]"
+RadSiteClass,RadSiteClass::GetRadLevelAt,0x0065B8F0,STATE_CHANGE,writes global: fld [0x007E2800]
+RadSiteClass,RadSiteClass::Radiate,0x0065B9C0,HOOK_REACHABLE,"hook 0x0065BAC1 (Phobos.dll, 8 bytes) inside own body, also calls STATE_CHANGE 0x00487CE0"
+RadSiteClass,RadSiteClass::Deactivate,0x0065BB50,HOOK_REACHABLE,"hook 0x0065BB67 (Phobos.dll, 6 bytes) inside own body, also writes global: fld [0x007E2800]"
+RadSiteClass,RadSiteClass::DecreaseRadiation,0x0065BD00,HOOK_REACHABLE,"hook 0x0065BE01 (Phobos.dll, 6 bytes) inside own body, also writes global: fld [0x007E2800]"
+RadSiteClass,RadSiteClass::DecreaseLight,0x0065BE90,HOOK_REACHABLE,"reaches hook 0x00554D0A (CnCNet-Spawner.dll) through direct calls, also calls STATE_CHANGE 0x00554AA0"
+RadarClass,RadarClass::CreateEmptyMap,0x00653F50,HOOK_REACHABLE,"reaches hook 0x0047BDA1 (Phobos.dll) through direct calls, also name: RadarClass::CreateEmptyMap"
+RadarClass,RadarClass::SetVisibleRect,0x00654490,HOOK_REACHABLE,"reaches hook 0x0056730E (CnCNet-Spawner.dll) through direct calls, also name: RadarClass::SetVisibleRect"
+RadarClass,RadarClass::GetCrdOnRadar,0x006557F0,STATE_CHANGE,writes field: fmul [edi+0x1488]
+RadarClass,RadarClass::RefreshCrd,0x006562D0,STATE_CHANGE,name: RadarClass::RefreshCrd
+RadioClass,RadioClass::RadioClass,0x0065A750,STATE_CHANGE,constructor/operator: RadioClass::RadioClass
+RadioClass,RadioClass::ContainsLink,0x0065AD50,SAFE_READ,"getter/predicate, pure body, no hooks"
+RadioClass,RadioClass::FindLinkIndex,0x0065AD90,UNKNOWN,name is not a getter/predicate
+RadioClass,RadioClass::HasFreeLink,0x0065ADC0,SAFE_READ,"getter/predicate, pure body, no hooks"
+RadioClass,RadioClass::HasFreeLink,0x0065ADF0,SAFE_READ,"getter/predicate, pure body, no hooks"
+RadioClass,RadioClass::HasAnyLink,0x0065AE30,SAFE_READ,"getter/predicate, pure body, no hooks"
+RadioClass,RadioClass::SetLinkCount,0x0065AE60,STATE_CHANGE,name: RadioClass::SetLinkCount
+RawFileClass,RawFileClass::GetFileName,0x00401940,SAFE_READ,"getter/predicate, pure body, no hooks"
+RawFileClass,RawFileClass::CDCheck,0x0065CA70,UNKNOWN,name is not a getter/predicate
+RawFileClass,RawFileClass::RawFileClass,0x0065CA80,STATE_CHANGE,constructor/operator: RawFileClass::RawFileClass
+RawFileClass,RawFileClass::SetFileName,0x0065CAC0,STATE_CHANGE,name: RawFileClass::SetFileName
+RawFileClass,RawFileClass::OpenEx,0x0065CB30,UNKNOWN,name is not a getter/predicate
+RawFileClass,RawFileClass::Open,0x0065CB50,STATE_CHANGE,writes field: mov [esi+0x8]
+RawFileClass,RawFileClass::Exists,0x0065CBF0,STATE_CHANGE,writes field: mov [esi+0x14]
+RawFileClass,RawFileClass::Close,0x0065CCA0,STATE_CHANGE,writes field: mov [esi+0x14]
+RawFileClass,RawFileClass::ReadBytes,0x0065CCE0,STATE_CHANGE,name: RawFileClass::ReadBytes
+RawFileClass,RawFileClass::WriteBytes,0x0065CDD0,STATE_CHANGE,name: RawFileClass::WriteBytes
+RawFileClass,RawFileClass::Seek,0x0065CF00,UNKNOWN,name is not a getter/predicate
+RawFileClass,RawFileClass::GetFileSize,0x0065D0D0,STATE_CHANGE,writes field: mov [esi+0x10]
+RawFileClass,RawFileClass::CreateFile,0x0065D150,STATE_CHANGE,name: RawFileClass::CreateFile
+RawFileClass,RawFileClass::DeleteFile,0x0065D190,STATE_CHANGE,name: RawFileClass::DeleteFile
+RawFileClass,RawFileClass::GetFileTime,0x0065D1F0,UNKNOWN,impure body: indirect call/jump
+RawFileClass,RawFileClass::SetFileTime,0x0065D240,STATE_CHANGE,name: RawFileClass::SetFileTime
+RawFileClass,RawFileClass::Bias,0x0065D2B0,STATE_CHANGE,writes field: mov [esi+0xC]
+RawFileClass,RawFileClass::HasHandle,0x0065D420,SAFE_READ,"getter/predicate, pure body, no hooks"
+RecoilData,RecoilData::Fire,0x0070ECE0,STATE_CHANGE,name: RecoilData::Fire
+RecoilData,RecoilData::Update,0x0070ED10,STATE_CHANGE,name: RecoilData::Update
+RulesClass,RulesClass::RulesClass,0x00665650,HOOK_REACHABLE,"hook 0x00667A1D (Ares.dll, 5 bytes) inside own body, also constructor/operator: RulesClass::RulesClass"
+RulesClass,RulesClass::~RulesClass,0x00667A30,HOOK_REACHABLE,"hook 0x00667A30 (Ares.dll, 5 bytes) inside own body, also constructor/operator: RulesClass::~RulesClass"
+RulesClass,RulesClass::Init,0x006686C0,HOOK_REACHABLE,"reaches hook 0x005276D0 (Phobos.dll) through direct calls, also name: RulesClass::Init"
+RulesClass,RulesClass::Read_File,0x00668BF0,HOOK_REACHABLE,"hook 0x00668BF0 (Ares.dll, 5 bytes) inside own body, also name: RulesClass::Read_File"
+RulesClass,RulesClass::Read_SpecialWeapons,0x00668FB0,HOOK_REACHABLE,"reaches hook 0x00528A10 (Ares.dll) through direct calls, also name: RulesClass::Read_SpecialWeapons"
+RulesClass,RulesClass::Read_AudioVisual,0x006691E0,HOOK_REACHABLE,"reaches hook 0x005276D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_AudioVisual"
+RulesClass,RulesClass::Read_CrateRules,0x0066B900,HOOK_REACHABLE,"reaches hook 0x005295F0 (Phobos.dll) through direct calls, also name: RulesClass::Read_CrateRules"
+RulesClass,RulesClass::Read_CombatDamage,0x0066BBB0,HOOK_REACHABLE,"hook 0x0066BC71 (Ares.dll, 9 bytes) inside own body, also name: RulesClass::Read_CombatDamage"
+RulesClass,RulesClass::Read_Radiation,0x0066CF70,HOOK_REACHABLE,"reaches hook 0x005276D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_Radiation"
+RulesClass,RulesClass::Read_ElevationModel,0x0066D150,HOOK_REACHABLE,"reaches hook 0x005276D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_ElevationModel"
+RulesClass,RulesClass::Read_WallModel,0x0066D1F0,HOOK_REACHABLE,"reaches hook 0x005295F0 (Phobos.dll) through direct calls, also name: RulesClass::Read_WallModel"
+RulesClass,RulesClass::Read_Difficulty,0x0066D270,HOOK_REACHABLE,"reaches hook 0x005283D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_Difficulty"
+RulesClass,RulesClass::Read_Colors,0x0066D3A0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_Colors"
+RulesClass,RulesClass::Read_ColorAdd,0x0066D480,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_ColorAdd"
+RulesClass,RulesClass::Read_General,0x0066D530,HOOK_REACHABLE,"hook 0x0066D55E (Ares.dll, 6 bytes) inside own body, also name: RulesClass::Read_General"
+RulesClass,RulesClass::Read_MultiplayerDialogSettings,0x00671EA0,HOOK_REACHABLE,"reaches hook 0x005276D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_MultiplayerDialogSettings"
+RulesClass,RulesClass::Read_Maximums,0x00672230,HOOK_REACHABLE,"reaches hook 0x005276D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_Maximums"
+RulesClass,RulesClass::Read_InfantryTypes,0x00672280,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_InfantryTypes"
+RulesClass,RulesClass::Read_Countries,0x006722F0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_Countries"
+RulesClass,RulesClass::Read_VehicleTypes,0x00672360,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_VehicleTypes"
+RulesClass,RulesClass::Read_AircraftTypes,0x006723D0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_AircraftTypes"
+RulesClass,RulesClass::Read_Sides,0x00672440,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: RulesClass::Read_Sides"
+RulesClass,RulesClass::Read_SuperWeaponTypes,0x006725F0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_SuperWeaponTypes"
+RulesClass,RulesClass::Read_BuildingTypes,0x00672660,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_BuildingTypes"
+RulesClass,RulesClass::Read_TerrainTypes,0x006726D0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_TerrainTypes"
+RulesClass,RulesClass::Read_Teams_Obsolete,0x00672740,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_Teams_Obsolete"
+RulesClass,RulesClass::Read_SmudgeTypes,0x006727D0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_SmudgeTypes"
+RulesClass,RulesClass::Read_OverlayTypes,0x00672840,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_OverlayTypes"
+RulesClass,RulesClass::Read_Animations,0x006728B0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_Animations"
+RulesClass,RulesClass::Read_VoxelAnims,0x00672920,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_VoxelAnims"
+RulesClass,RulesClass::Read_Warheads,0x00672990,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_Warheads"
+RulesClass,RulesClass::Read_Particles,0x00672A00,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_Particles"
+RulesClass,RulesClass::Read_ParticleSystems,0x00672A70,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_ParticleSystems"
+RulesClass,RulesClass::Read_AI,0x00672AE0,HOOK_REACHABLE,"hook 0x00672B0E (Ares.dll, 6 bytes) inside own body, also name: RulesClass::Read_AI"
+RulesClass,RulesClass::Read_Powerups,0x00673E80,HOOK_REACHABLE,"reaches hook 0x00528A10 (Ares.dll) through direct calls, also name: RulesClass::Read_Powerups"
+RulesClass,RulesClass::Read_LandCharacteristics,0x00674000,HOOK_REACHABLE,"reaches hook 0x005283D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_LandCharacteristics"
+RulesClass,RulesClass::Read_IQ,0x00674240,HOOK_REACHABLE,"reaches hook 0x005276D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_IQ"
+RulesClass,RulesClass::Read_JumpjetControls,0x006743D0,HOOK_REACHABLE,"hook 0x006744E4 (Phobos.dll, 7 bytes) inside own body, also name: RulesClass::Read_JumpjetControls"
+RulesClass,RulesClass::Read_Difficulties,0x00674500,HOOK_REACHABLE,"reaches hook 0x005283D0 (Phobos.dll) through direct calls, also name: RulesClass::Read_Difficulties"
+RulesClass,RulesClass::Read_Movies,0x00674550,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: RulesClass::Read_Movies"
+RulesClass,RulesClass::Read_AdvancedCommandBar,0x00674650,HOOK_REACHABLE,"reaches hook 0x00528A10 (Ares.dll) through direct calls, also name: RulesClass::Read_AdvancedCommandBar"
+RulesClass,RulesClass::PointerGotInvalid,0x00678850,STATE_CHANGE,writes field: mov [esi+0x10]
+RulesClass,RulesClass::LoadTypesFromINI,0x00679A10,HOOK_REACHABLE,"hook 0x00679A15 (Ares.dll, 6 bytes) inside own body, also name: RulesClass::LoadTypesFromINI"
+SHPReference,SHPReference::SHPReference,0x0069E430,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also constructor/operator: SHPReference::SHPReference"
+SHPStruct,SHPStruct::Load,0x0069E090,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also name: SHPStruct::Load"
+SHPStruct,SHPStruct::Unload,0x0069E100,STATE_CHANGE,name: SHPStruct::Unload
+SHPStruct,SHPStruct::~SHPStruct,0x0069E500,STATE_CHANGE,constructor/operator: SHPStruct::~SHPStruct
+SHPStruct,SHPStruct::GetData,0x0069E580,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also writes field: mov [edi+0x0]"
+SHPStruct,SHPStruct::GetPixels,0x0069E740,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also writes field: mov [esi+0xC]"
+SHPStruct,SHPStruct::GetFrameBounds,0x0069E7E0,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also writes field: mov [ebx+0x0]"
+SHPStruct,SHPStruct::GetColor,0x0069E860,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also writes field: mov [edx+0x0]"
+SHPStruct,SHPStruct::HasCompression,0x0069E900,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x0069E580"
+SavegameInformation,SavegameInformation::ReadFromFile,0x0067FD20,HOOK_REACHABLE,"hook 0x0067FD9D (Phobos.dll, 7 bytes) inside own body, also name: SavegameInformation::ReadFromFile"
+SavegameInformation,SavegameInformation::SavegameInformation,0x00680FF0,STATE_CHANGE,constructor/operator: SavegameInformation::SavegameInformation
+SavegameInformation,SavegameInformation::Write,0x006812E0,STATE_CHANGE,name: SavegameInformation::Write
+SavegameInformation,SavegameInformation::Read,0x00681840,STATE_CHANGE,name: SavegameInformation::Read
+ScenarioClass,ScenarioClass::UpdateCellLighting,0x004AE4C0,STATE_CHANGE,name: ScenarioClass::UpdateCellLighting
+ScenarioClass,ScenarioClass::UpdateHashPalLighting,0x0053AC80,STATE_CHANGE,name: ScenarioClass::UpdateHashPalLighting
+ScenarioClass,ScenarioClass::RecalcLighting,0x0053AD00,HOOK_REACHABLE,"hook 0x0053AD85 (Phobos.dll, 5 bytes) inside own body, also name: ScenarioClass::RecalcLighting"
+ScenarioClass,ScenarioClass::UpdateLighting,0x0053C280,HOOK_REACHABLE,"hook 0x0053C280 (Ares.dll, 5 bytes) inside own body, also name: ScenarioClass::UpdateLighting"
+ScenarioClass,ScenarioClass::ScenarioLighting,0x00555AC0,STATE_CHANGE,writes field: mov [esi+0x0]
+ScenarioClass,ScenarioClass::~ScenarioClass,0x00667A30,HOOK_REACHABLE,"hook 0x00667A30 (Ares.dll, 5 bytes) inside own body, also constructor/operator: RulesClass::~RulesClass"
+ScenarioClass,ScenarioClass::SaveGame,0x0067CEF0,HOOK_REACHABLE,"hook 0x0067D04E (Ares.dll, 7 bytes) inside own body, also name: ScenarioClass::SaveGame"
+ScenarioClass,ScenarioClass::LoadGame,0x0067E440,HOOK_REACHABLE,"hook 0x0067E6DA (Phobos.dll, 6 bytes) inside own body, also name: ScenarioClass::LoadGame"
+ScenarioClass,ScenarioClass::ScenarioClass,0x006832C0,HOOK_REACHABLE,"hook 0x00683549 (Phobos.dll, 9 bytes) inside own body, also constructor/operator: ScenarioClass::ScenarioClass"
+ScenarioClass,ScenarioClass::StartScenario,0x00683AB0,HOOK_REACHABLE,"hook 0x00683C70 (Ares.dll, 7 bytes) inside own body, also name: ScenarioClass::StartScenario"
+ScenarioClass,ScenarioClass::PauseGame,0x00683EB0,HOOK_REACHABLE,"hook 0x00683F66 (Phobos.dll, 5 bytes) inside own body, also writes field: mov [esi+0x0]"
+ScenarioClass,ScenarioClass::ResumeGame,0x00683FB0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [esi+0x0]"
+ScenarioClass,ScenarioClass::AssignHouses,0x00687F10,HOOK_REACHABLE,"reaches hook 0x004F6532 (Ares.dll) through direct calls, also name: ScenarioClass::AssignHouses"
+ScenarioClass,ScenarioClass::ReadStartPoints,0x00689D30,HOOK_REACHABLE,"reaches hook 0x005276D0 (Phobos.dll) through direct calls, also name: ScenarioClass::ReadStartPoints"
+ScenarioClass,ScenarioClass::GetWaypointCoords,0x0068BCC0,HOOK_REACHABLE,"hook 0x0068BCC0 (Phobos.dll, 11 bytes) inside own body, also writes field: mov [eax+0x0]"
+ScenarioClass,ScenarioClass::IsDefinedWaypoint,0x0068BD80,HOOK_REACHABLE,"hook 0x0068BD80 (Phobos.dll, 5 bytes) inside own body"
+ScriptTypeClass,ScriptTypeClass::ScriptTypeClass,0x006916B0,HOOK_REACHABLE,"reaches hook 0x0041088D (Ares.dll) through direct calls, also constructor/operator: ScriptTypeClass::ScriptTypeClass"
+ScriptTypeClass,ScriptTypeClass::LoadFromINIList,0x00691970,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: ScriptTypeClass::LoadFromINIList"
+ScriptTypeClass,ScriptTypeClass::FindOrAllocate,0x00691C00,HOOK_REACHABLE,"reaches hook 0x0041088D (Ares.dll) through direct calls, also writes field: mov [esi+0x9C]"
+SelectClass,SelectClass::Zap,0x005565F0,STATE_CHANGE,writes field: mov [ecx+0x4]
+SessionClass,SessionClass::Destroy_Connection,0x005DA750,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: SessionClass::Destroy_Connection"
+SessionClass,SessionClass::CreateConnections,0x00697B70,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: SessionClass::CreateConnections"
+SessionClass,SessionClass::Am_I_Master,0x00697E70,STATE_CHANGE,calls STATE_CHANGE 0x007DD0F8
+SessionClass,SessionClass::ReadScenarioDescriptions,0x00699980,HOOK_REACHABLE,"hook 0x00699C1C (Ares.dll, 7 bytes) inside own body, also name: SessionClass::ReadScenarioDescriptions"
+SessionClass,SessionClass::Resume,0x0069BAB0,HOOK_REACHABLE,"hook 0x0069BAE7 (Phobos.dll, 10 bytes) inside own body, also writes field: mov [ecx+0x30D8]"
+ShapeButtonClass,ShapeButtonClass::operator=,0x004B5630,STATE_CHANGE,constructor/operator: ShapeButtonClass::operator=
+ShapeButtonClass,ShapeButtonClass::ShapeButtonClass,0x0069DCF0,STATE_CHANGE,constructor/operator: ShapeButtonClass::ShapeButtonClass
+ShapeButtonClass,ShapeButtonClass::ShapeButtonClass,0x0069DD30,STATE_CHANGE,constructor/operator: ShapeButtonClass::ShapeButtonClass
+ShapeButtonClass,ShapeButtonClass::ClearShape,0x0069DE70,STATE_CHANGE,name: ShapeButtonClass::ClearShape
+ShapeButtonClass,ShapeButtonClass::SetLoadedStatus,0x0069DEA0,STATE_CHANGE,name: ShapeButtonClass::SetLoadedStatus
+ShapeButtonClass,ShapeButtonClass::StartFlashing,0x0069DFC0,STATE_CHANGE,name: ShapeButtonClass::StartFlashing
+ShapeButtonClass,ShapeButtonClass::StopFlashing,0x0069DFF0,STATE_CHANGE,name: ShapeButtonClass::StopFlashing
+ShapeButtonClass,ShapeButtonClass::AI,0x0069E010,STATE_CHANGE,writes field: mov [ecx+0x34]
+ShapeButtonClass,ShapeButtonClass::IsFlashing,0x0069E050,SAFE_READ,"getter/predicate, pure body, no hooks"
+ShapeButtonClass,ShapeButtonClass::FindIndex,0x006CFCC0,UNKNOWN,name is not a getter/predicate
+ShapeButtonClass,ShapeButtonClass::GetButton,0x006CFD40,SAFE_READ,"getter/predicate, pure body, no hooks"
+ShapeButtonClass,ShapeButtonClass::SetToolTip,0x006D09C0,STATE_CHANGE,name: ShapeButtonClass::SetToolTip
+SidebarClass,SidebarClass::OnTechnoDestroyed,0x006A5F20,HOOK_REACHABLE,"hook 0x006A5F6E (Phobos.dll, 8 bytes) inside own body, also writes field: mov [edi+0x53A6]"
+SidebarClass,SidebarClass::RepaintSidebar,0x006A60A0,STATE_CHANGE,writes field: mov [ecx+0x53A6]
+SidebarClass,SidebarClass::AddCameo,0x006A6300,HOOK_REACHABLE,"hook 0x006A63B7 (Ares.dll, 0 bytes) inside own body, also name: SidebarClass::AddCameo"
+SidebarClass,SidebarClass::UpdateScrollButtons,0x006A6610,STATE_CHANGE,name: SidebarClass::UpdateScrollButtons
+SidebarClass,SidebarClass::Scroll,0x006A6A00,STATE_CHANGE,writes field: mov [esi+0x48]
+SidebarClass,SidebarClass::Draw,0x006A6C30,HOOK_REACHABLE,"hook 0x006A6EB1 (Phobos.dll, 6 bytes) inside own body, also writes field: mov [eax+0x0]"
+SidebarClass,SidebarClass::BlitSidebar,0x006A70E0,STATE_CHANGE,writes field: mov [edi+0x53A8]
+SidebarClass,SidebarClass::SetTab,0x006A7590,HOOK_REACHABLE,"hook 0x006A75B9 (Ares.dll, 6 bytes) inside own body, also name: SidebarClass::SetTab"
+SidebarClass,SidebarClass::GetObjectTabIdx,0x006ABC60,HOOK_REACHABLE,"hook 0x006ABC9D (Phobos.dll, 5 bytes) inside own body"
+SidebarClass,SidebarClass::GetObjectTabIdx,0x006ABCD0,SAFE_READ,"getter/predicate, pure body, no hooks"
+SidebarClass,SidebarClass::GetVisibleCameoCount,0x006AC430,SAFE_READ,"getter/predicate, pure body, no hooks"
+SlaveManagerClass,SlaveManagerClass::SlaveManagerClass,0x006AF1A0,STATE_CHANGE,constructor/operator: SlaveManagerClass::SlaveManagerClass
+SlaveManagerClass,SlaveManagerClass::SetOwner,0x006AF580,HOOK_REACHABLE,"reaches hook 0x006B0C2C (Phobos.dll) through direct calls, also name: SlaveManagerClass::SetOwner"
+SlaveManagerClass,SlaveManagerClass::CreateSlave,0x006AF650,STATE_CHANGE,name: SlaveManagerClass::CreateSlave
+SlaveManagerClass,SlaveManagerClass::LostSlave,0x006B0A20,STATE_CHANGE,writes field: mov [edx+0x2DC]
+SlaveManagerClass,SlaveManagerClass::Killed,0x006B0AE0,HOOK_REACHABLE,"hook 0x006B0C2C (Phobos.dll, 5 bytes) inside own body, also name: SlaveManagerClass::Killed"
+SlaveManagerClass,SlaveManagerClass::AllGuard,0x006B0C80,STATE_CHANGE,writes field: mov [edi+0x5C]
+SlaveManagerClass,SlaveManagerClass::Deploy2,0x006B0D60,STATE_CHANGE,writes field: mov [esi+0x5C]
+SlaveManagerClass,SlaveManagerClass::ShouldWakeUpNow,0x006B1020,HOOK_REACHABLE,"hook 0x006B1065 (Ares.dll, 5 bytes) inside own body"
+SpawnManagerClass,SpawnManagerClass::SpawnManagerClass,0x006B6C90,HOOK_REACHABLE,"hook 0x006B6D60 (Ares.dll, 6 bytes) inside own body, also constructor/operator: SpawnManagerClass::SpawnManagerClass"
+SpawnManagerClass,SpawnManagerClass::KillNodes,0x006B7100,STATE_CHANGE,name: SpawnManagerClass::KillNodes
+SpawnManagerClass,SpawnManagerClass::SetTarget,0x006B7B90,STATE_CHANGE,name: SpawnManagerClass::SetTarget
+SpawnManagerClass,SpawnManagerClass::ResetTarget,0x006B7BB0,HOOK_REACHABLE,"reaches hook 0x006B7CE4 (Phobos.dll) through direct calls, also name: SpawnManagerClass::ResetTarget"
+SpawnManagerClass,SpawnManagerClass::UpdateTarget,0x006B7C40,STATE_CHANGE,name: SpawnManagerClass::UpdateTarget
+SpawnManagerClass,SpawnManagerClass::UnlinkPointer,0x006B7C60,HOOK_REACHABLE,"hook 0x006B7CE4 (Phobos.dll, 6 bytes) inside own body, also writes field: mov [esi+0x68]"
+SpawnManagerClass,SpawnManagerClass::CountAliveSpawns,0x006B7D30,UNKNOWN,name is not a getter/predicate
+SpawnManagerClass,SpawnManagerClass::CountDockedSpawns,0x006B7D50,HOOK_REACHABLE,"hook 0x006B7D50 (Ares.dll, 6 bytes) inside own body"
+SpawnManagerClass,SpawnManagerClass::CountLaunchingSpawns,0x006B7D80,UNKNOWN,name is not a getter/predicate
+StorageClass,StorageClass::GetTotalValue,0x006C9600,STATE_CHANGE,writes field: fld [esi+0x0]
+StorageClass,StorageClass::GetTotalAmount,0x006C9650,STATE_CHANGE,writes field: fadd [esi+0x0]
+StorageClass,StorageClass::GetAmount,0x006C9680,STATE_CHANGE,writes field: fld [ecx+0x0]
+StorageClass,StorageClass::AddAmount,0x006C9690,STATE_CHANGE,name: StorageClass::AddAmount
+StorageClass,StorageClass::RemoveAmount,0x006C96B0,STATE_CHANGE,name: StorageClass::RemoveAmount
+StripClass,StripClass::Initialize,0x006A8220,HOOK_REACHABLE,"hook 0x006A8220 (Ares.dll, 7 bytes) inside own body, also name: StripClass::Initialize"
+StripClass,StripClass::Activate,0x006A8330,HOOK_REACHABLE,"hook 0x006A8330 (Ares.dll, 5 bytes) inside own body, also writes global: mov [0x00884B8F]"
+StripClass,StripClass::Deactivate,0x006A83E0,HOOK_REACHABLE,"hook 0x006A83E0 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x004F4450"
+StripClass,StripClass::AddButtons,0x006A93F0,HOOK_REACHABLE,"hook 0x006A93F0 (Ares.dll, 6 bytes) inside own body, also name: StripClass::AddButtons"
+StripClass,StripClass::RemoveButtons,0x006A94B0,HOOK_REACHABLE,"hook 0x006A94B0 (Ares.dll, 6 bytes) inside own body, also name: StripClass::RemoveButtons"
+SuperClass,SuperClass::SuperClass,0x006CAF90,STATE_CHANGE,constructor/operator: SuperClass::SuperClass
+SuperClass,SuperClass::CreateChronoAnim,0x006CB3A0,HOOK_REACHABLE,"reaches hook 0x00421EA0 (Phobos.dll) through direct calls, also name: SuperClass::CreateChronoAnim"
+SuperClass,SuperClass::SetOnHold,0x006CB4D0,HOOK_REACHABLE,"hook 0x006CB4D0 (Ares.dll, 6 bytes) inside own body, also name: SuperClass::SetOnHold"
+SuperClass,SuperClass::Grant,0x006CB560,HOOK_REACHABLE,"hook 0x006CB70C (Ares.dll, 10 bytes) inside own body, also writes field: mov [esi+0x6D]"
+SuperClass,SuperClass::Lose,0x006CB7B0,HOOK_REACHABLE,"hook 0x006CB7B0 (Ares.dll, 6 bytes) inside own body, also writes field: mov [ecx+0x6F]"
+SuperClass,SuperClass::SetReadiness,0x006CB820,STATE_CHANGE,name: SuperClass::SetReadiness
+SuperClass,SuperClass::StopPreclickAnim,0x006CB830,STATE_CHANGE,name: SuperClass::StopPreclickAnim
+SuperClass,SuperClass::ClickFire,0x006CB920,HOOK_REACHABLE,"hook 0x006CB920 (Ares.dll, 5 bytes) inside own body, also writes field: mov [esi+0x7C]"
+SuperClass,SuperClass::HasChargeProgressed,0x006CBCA0,HOOK_REACHABLE,"hook 0x006CBDD7 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x50]"
+SuperClass,SuperClass::AnimStage,0x006CBEE0,HOOK_REACHABLE,"hook 0x006CBF5B (Ares.dll, 9 bytes) inside own body, also writes field: fmul [eax+0x760]"
+SuperClass,SuperClass::SetCharge,0x006CC1E0,HOOK_REACHABLE,"hook 0x006CC1E6 (Phobos.dll, 5 bytes) inside own body, also name: SuperClass::SetCharge"
+SuperClass,SuperClass::GetRechargeTime,0x006CC260,SAFE_READ,"getter/predicate, pure body, no hooks"
+SuperClass,SuperClass::SetRechargeTime,0x006CC280,STATE_CHANGE,name: SuperClass::SetRechargeTime
+SuperClass,SuperClass::ResetRechargeTime,0x006CC290,STATE_CHANGE,name: SuperClass::ResetRechargeTime
+SuperClass,SuperClass::NameReadiness,0x006CC2B0,HOOK_REACHABLE,"hook 0x006CC2B0 (Ares.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x00734E60"
+SuperClass,SuperClass::CanFire,0x006CC360,SAFE_READ,"getter/predicate, pure body, no hooks"
+SuperClass,SuperClass::Launch,0x006CC390,HOOK_REACHABLE,"hook 0x006CC390 (Ares.dll, 6 bytes) inside own body"
+SuperClass,SuperClass::ShouldDrawProgress,0x006CDE90,SAFE_READ,"getter/predicate, pure body, no hooks"
+SuperClass,SuperClass::Reset,0x006CE0B0,STATE_CHANGE,name: SuperClass::Reset
+SuperClass,SuperClass::ShouldFlashTab,0x006CE1A0,UNKNOWN,impure body: jmp outside analysed code 0x006CE1C4
+SuperWeaponTypeClass,SuperWeaponTypeClass::SuperWeaponTypeClass,0x006CE5B0,HOOK_REACHABLE,"hook 0x006CE6F6 (Ares.dll, 5 bytes) inside own body, also constructor/operator: SuperWeaponTypeClass::SuperWeaponTypeClass"
+SuperWeaponTypeClass,SuperWeaponTypeClass::FindFirstOfAction,0x006CEEB0,HOOK_REACHABLE,"hook 0x006CEEB0 (Ares.dll, 8 bytes) inside own body"
+SwizzleManagerClass,SwizzleManagerClass::SwizzleManagerClass,0x006CF180,STATE_CHANGE,constructor/operator: SwizzleManagerClass::SwizzleManagerClass
+TActionClass,TActionClass::TActionClass,0x006DD000,STATE_CHANGE,constructor/operator: TActionClass::TActionClass
+TActionClass,TActionClass::PrepareSaveToINI,0x006DD300,HOOK_REACHABLE,"reaches hook 0x006E3B60 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00763610"
+TActionClass,TActionClass::LoadFromINI,0x006DD5B0,STATE_CHANGE,name: TActionClass::LoadFromINI
+TActionClass,TActionClass::Execute,0x006DD8B0,HOOK_REACHABLE,"hook 0x006DE0D3 (Ares.dll, 6 bytes) inside own body, also name: TActionClass::Execute"
+TActionClass,TActionClass::GetMode,0x006E3B60,HOOK_REACHABLE,"hook 0x006E3B60 (Ares.dll, 8 bytes) inside own body"
+TActionClass,TActionClass::GetFlags,0x006E3EE0,HOOK_REACHABLE,"hook 0x006E3EE0 (Ares.dll, 5 bytes) inside own body"
+TActionClass,TActionClass::FindHouseByIndex,0x006E45E0,UNKNOWN,name is not a getter/predicate
+TEventClass,TEventClass::TEventClass,0x0071E6A0,HOOK_REACHABLE,"hook 0x0071E7F8 (Ares.dll, 5 bytes) inside own body, also constructor/operator: TEventClass::TEventClass"
+TEventClass,TEventClass::HasOccured,0x0071E940,HOOK_REACHABLE,"hook 0x0071E949 (Ares.dll, 7 bytes) inside own body"
+TEventClass,TEventClass::PrepareSaveToINI,0x0071F390,HOOK_REACHABLE,"hook 0x0071F39B (Ares.dll, 5 bytes) inside own body"
+TEventClass,TEventClass::LoadFromINI,0x0071F4E0,STATE_CHANGE,name: TEventClass::LoadFromINI
+TEventClass,TEventClass::GetAttachType,0x0071F680,HOOK_REACHABLE,"hook 0x0071F683 (Ares.dll, 5 bytes) inside own body"
+TEventClass,TEventClass::GetStateA,0x0071F950,UNKNOWN,impure body: indirect call/jump
+TEventClass,TEventClass::GetStateB,0x0071F9C0,HOOK_REACHABLE,"hook 0x0071F9C0 (Ares.dll, 6 bytes) inside own body"
+TacticalClass,TacticalClass::CoordsToScreen,0x006D1F10,STATE_CHANGE,writes field: mov [eax+0x0]
+TacticalClass,TacticalClass::ApplyMatrix_Pixel,0x006D2070,STATE_CHANGE,name: TacticalClass::ApplyMatrix_Pixel
+TacticalClass,TacticalClass::CoordsToClient,0x006D2140,STATE_CHANGE,writes field: mov [eax+0x0]
+TacticalClass,TacticalClass::ClientToCoords,0x006D2280,STATE_CHANGE,writes field: mov [edi+0x0]
+TacticalClass,TacticalClass::FocusOn,0x006D2420,STATE_CHANGE,writes field: mov [esi+0xDC]
+TacticalClass,TacticalClass::RegisterDirtyArea,0x006D2790,STATE_CHANGE,name: TacticalClass::RegisterDirtyArea
+TacticalClass,TacticalClass::Render,0x006D3D10,HOOK_REACHABLE,"hook 0x006D49D1 (Ares.dll, 5 bytes) inside own body, also writes field: mov [eax+0x0]"
+TacticalClass,TacticalClass::DrawTimer,0x006D4B50,HOOK_REACHABLE,"hook 0x006D4B50 (Phobos.dll, 6 bytes) inside own body, also writes field: mov [esi+0x0]"
+TacticalClass,TacticalClass::SetTacticalPosition,0x006D6000,STATE_CHANGE,name: TacticalClass::SetTacticalPosition
+TacticalClass,TacticalClass::SetTacticalPosition,0x006D6070,STATE_CHANGE,name: TacticalClass::SetTacticalPosition
+TacticalClass,TacticalClass::CoordsToCell,0x006D6590,STATE_CHANGE,writes field: mov [eax+0x0]
+TacticalClass,TacticalClass::GetOcclusion,0x006D8700,STATE_CHANGE,calls STATE_CHANGE 0x005657A0
+TacticalClass,TacticalClass::AddSelectable,0x006D9EF0,STATE_CHANGE,name: TacticalClass::AddSelectable
+TacticalClass,TacticalClass::RegisterCellAsVisible,0x006DA7D0,STATE_CHANGE,name: TacticalClass::RegisterCellAsVisible
+TacticalClass,TacticalClass::StartDrawActionLineTimer,0x0070D150,STATE_CHANGE,name: TacticalClass::StartDrawActionLineTimer
+TagClass,TagClass::TagClass,0x006E4DE0,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also constructor/operator: TagClass::TagClass"
+TagClass,TagClass::Destroy,0x006E5230,STATE_CHANGE,name: TagClass::Destroy
+TagClass,TagClass::GetInstance,0x006E52A0,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also calls STATE_CHANGE 0x006E4DE0"
+TagClass,TagClass::HasCrossesVerticalLineEvent,0x006E5300,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagClass,TagClass::HasCrossesHorizontalLineEvent,0x006E5320,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagClass,TagClass::HasZoneEntryByEvent,0x006E5340,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagClass,TagClass::HasAllowWinAction,0x006E5360,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagClass,TagClass::ContainsTrigger,0x006E5380,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagClass,TagClass::RaiseEvent,0x006E53A0,HOOK_REACHABLE,"reaches hook 0x00726577 (Phobos.dll) through direct calls, also name: TagClass::RaiseEvent"
+TagClass,TagClass::DeleteAll,0x006E5570,STATE_CHANGE,name: TagClass::DeleteAll
+TagClass,TagClass::GlobalChanged,0x006E55A0,HOOK_REACHABLE,"reaches hook 0x00727024 (Phobos.dll) through direct calls, also calls STATE_CHANGE 0x007263A0"
+TagClass,TagClass::LocalChanged,0x006E55B0,HOOK_REACHABLE,"reaches hook 0x00727064 (Phobos.dll) through direct calls, also calls STATE_CHANGE 0x007263D0"
+TagClass,TagClass::AddTrigger,0x006E55C0,STATE_CHANGE,name: TagClass::AddTrigger
+TagClass,TagClass::RemoveTrigger,0x006E55D0,STATE_CHANGE,name: TagClass::RemoveTrigger
+TagClass,TagClass::ShouldReplace,0x006E57C0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagClass,TagClass::NotifyGlobalChanged,0x006E57F0,HOOK_REACHABLE,"reaches hook 0x00727024 (Phobos.dll) through direct calls, also name: TagClass::NotifyGlobalChanged"
+TagClass,TagClass::NotifyLocalChanged,0x006E5820,HOOK_REACHABLE,"reaches hook 0x00727064 (Phobos.dll) through direct calls, also name: TagClass::NotifyLocalChanged"
+TagClass,TagClass::IsOnlyInstanceOfType,0x006E5850,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagTypeClass,TagTypeClass::TagTypeClass,0x005447C0,HOOK_REACHABLE,"reaches hook 0x0041088D (Ares.dll) through direct calls, also constructor/operator: TagTypeClass::TagTypeClass"
+TagTypeClass,TagTypeClass::AddTrigger,0x006E5DD0,STATE_CHANGE,name: TagTypeClass::AddTrigger
+TagTypeClass,TagTypeClass::RemoveTrigger,0x006E5E00,STATE_CHANGE,name: TagTypeClass::RemoveTrigger
+TagTypeClass,TagTypeClass::FindByNameOrID,0x006E5E70,STATE_CHANGE,calls STATE_CHANGE 0x007C8D20
+TagTypeClass,TagTypeClass::LoadFromINIList,0x006E5ED0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: TagTypeClass::LoadFromINIList"
+TagTypeClass,TagTypeClass::SaveToINIList,0x006E5FE0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: TagTypeClass::SaveToINIList"
+TagTypeClass,TagTypeClass::GetFlags,0x006E61F0,HOOK_REACHABLE,reaches hook 0x007271F9 (Phobos.dll) through direct calls
+TagTypeClass,TagTypeClass::HasAllowWinAction,0x006E6220,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagTypeClass,TagTypeClass::HasCrossesHorizontalLineEvent,0x006E6250,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagTypeClass,TagTypeClass::HasCrossesVerticalLineEvent,0x006E6280,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagTypeClass,TagTypeClass::HasZoneEntryByEvent,0x006E62B0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TagTypeClass,TagTypeClass::ContainsTrigger,0x006E62E0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TargetClass,TargetClass::TargetClass,0x006E6AB0,STATE_CHANGE,constructor/operator: TargetClass::TargetClass
+TargetClass,TargetClass::TargetClass,0x006E6B20,STATE_CHANGE,constructor/operator: TargetClass::TargetClass
+TargetClass,TargetClass::TargetClass,0x006E6B70,STATE_CHANGE,constructor/operator: TargetClass::TargetClass
+TaskForceClass,TaskForceClass::TaskForceClass,0x006E7E80,HOOK_REACHABLE,"reaches hook 0x0041088D (Ares.dll) through direct calls, also constructor/operator: TaskForceClass::TaskForceClass"
+TeamClass,TeamClass::TeamClass,0x006E8A90,HOOK_REACHABLE,"hook 0x006E8B46 (Phobos.dll, 7 bytes) inside own body, also constructor/operator: TeamClass::TeamClass"
+TeamClass,TeamClass::AssignMissionTarget,0x006E9050,STATE_CHANGE,name: TeamClass::AssignMissionTarget
+TeamClass,TeamClass::AddMember,0x006EA500,HOOK_REACHABLE,"reaches hook 0x005F6515 (Ares.dll) through direct calls, also name: TeamClass::AddMember"
+TeamClass,TeamClass::LiberateMember,0x006EA870,STATE_CHANGE,writes field: dec [edi+0x88]
+TeamClass,TeamClass::ScanLimit,0x006EC3A0,STATE_CHANGE,name: TeamClass::ScanLimit
+TeamClass,TeamClass::FetchALeader,0x006EC3D0,UNKNOWN,name is not a getter/predicate
+TeamClass,TeamClass::GetTaskForceMissingMemberTypes,0x006EF4D0,STATE_CHANGE,writes field: mov [esi+0x10]
+TeamTypeClass,TeamTypeClass::TeamTypeClass,0x006F06E0,HOOK_REACHABLE,"reaches hook 0x0041088D (Ares.dll) through direct calls, also constructor/operator: TeamTypeClass::TeamTypeClass"
+TeamTypeClass,TeamTypeClass::CreateTeam,0x006F09C0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: TeamTypeClass::CreateTeam"
+TeamTypeClass,TeamTypeClass::DestroyAllInstances,0x006F0A70,STATE_CHANGE,name: TeamTypeClass::DestroyAllInstances
+TeamTypeClass,TeamTypeClass::CanRecruitUnit,0x006F1320,UNKNOWN,no size in functions.csv and JSON
+TeamTypeClass,TeamTypeClass::GetGroup,0x006F1870,SAFE_READ,"getter/predicate, pure body, no hooks"
+TeamTypeClass,TeamTypeClass::GetWaypoint,0x006F18A0,HOOK_REACHABLE,"reaches hook 0x0068BCC0 (Phobos.dll) through direct calls, also writes field: mov [eax+0x0]"
+TeamTypeClass,TeamTypeClass::GetTransportWaypoint,0x006F18E0,HOOK_REACHABLE,"reaches hook 0x0068BCC0 (Phobos.dll) through direct calls, also writes field: mov [eax+0x0]"
+TeamTypeClass,TeamTypeClass::LoadFromINIList,0x006F19B0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: TeamTypeClass::LoadFromINIList"
+TeamTypeClass,TeamTypeClass::FlashAllInstances,0x006F1F30,STATE_CHANGE,calls STATE_CHANGE 0x006EF5F0
+TeamTypeClass,TeamTypeClass::FindFirstInstance,0x006F1F70,UNKNOWN,name is not a getter/predicate
+TeamTypeClass,TeamTypeClass::ProcessTaskForce,0x006F1FA0,STATE_CHANGE,name: TeamTypeClass::ProcessTaskForce
+TeamTypeClass,TeamTypeClass::ProcessAllTaskforces,0x006F2040,STATE_CHANGE,name: TeamTypeClass::ProcessAllTaskforces
+TeamTypeClass,TeamTypeClass::GetHouse,0x006F2070,UNKNOWN,impure body: calls non-pure 0x00510ED0 (jmp outside analysed code 0x00510F2E)
+TechnoClass,TechnoClass::IsAbsorbAllowed,0x004598A0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TechnoClass,TechnoClass::CanBePermaMindControlled,0x0053C450,HOOK_REACHABLE,"hook 0x0053C450 (Ares.dll, 5 bytes) inside own body"
+TechnoClass,TechnoClass::GetControllingHouse,0x006339B0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TechnoClass,TechnoClass::TryNextPlanningTokenNode,0x006385C0,STATE_CHANGE,writes field: rep movsd [edi+0x0]
+TechnoClass,TechnoClass::ClearPlanningTokens,0x006386E0,STATE_CHANGE,name: TechnoClass::ClearPlanningTokens
+TechnoClass,TechnoClass::TechnoClass,0x006F2B40,HOOK_REACHABLE,"hook 0x006F3260 (Ares.dll, 5 bytes) inside own body, also constructor/operator: TechnoClass::TechnoClass"
+TechnoClass,TechnoClass::GetCrewCount,0x006F3950,HOOK_REACHABLE,"hook 0x006F3950 (Ares.dll, 8 bytes) inside own body"
+TechnoClass,TechnoClass::CombatDamage,0x006F3970,UNKNOWN,name is not a getter/predicate
+TechnoClass,TechnoClass::TimeToBuild,0x006F47A0,HOOK_REACHABLE,"hook 0x006F47A0 (Ares.dll, 5 bytes) inside own body, also writes field: fmul [eax+0x608]"
+TechnoClass,TechnoClass::Limbo,0x006F6AC0,HOOK_REACHABLE,"hook 0x006F6AC9 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x508]"
+TechnoClass,TechnoClass::ShouldSuppress,0x006F79A0,STATE_CHANGE,writes global: fmul [0x007E1738]
+TechnoClass,TechnoClass::CanAutoTargetObject,0x006F7CA0,HOOK_REACHABLE,"hook 0x006F826E (Ares.dll, 5 bytes) inside own body, also writes field: fld [ecx+0xA0]"
+TechnoClass,TechnoClass::TryAutoTargetObject,0x006F8960,HOOK_REACHABLE,"hook 0x006F89F4 (Phobos.dll, 6 bytes) inside own body, also writes field: mov [eax+0x0]"
+TechnoClass,TechnoClass::GreatestThreat,0x006F8DF0,HOOK_REACHABLE,"hook 0x006F8F1F (Ares.dll, 6 bytes) inside own body, also writes field: mov [edi+0x10]"
+TechnoClass,TechnoClass::Flash,0x006F9DD0,STATE_CHANGE,writes field: mov [esi+0xF0]
+TechnoClass,TechnoClass::StartReloading,0x006FB080,HOOK_REACHABLE,"hook 0x006FB086 (Phobos.dll, 8 bytes) inside own body, also name: TechnoClass::StartReloading"
+TechnoClass,TechnoClass::ShouldNotBeCloaked,0x006FBC90,HOOK_REACHABLE,"hook 0x006FBC90 (Ares.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x005657A0"
+TechnoClass,TechnoClass::IsReadyToCloak,0x006FBDC0,HOOK_REACHABLE,"hook 0x006FBDC0 (Ares.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x005657A0"
+TechnoClass,TechnoClass::Select,0x006FBFA0,HOOK_REACHABLE,"hook 0x006FBFD7 (CnCNet-Spawner.dll, 5 bytes) inside own body, also calls STATE_CHANGE 0x005F4520"
+TechnoClass,TechnoClass::SetTarget,0x006FCDB0,HOOK_REACHABLE,"hook 0x006FCF53 (Ares.dll, 6 bytes) inside own body, also name: TechnoClass::SetTarget"
+TechnoClass,TechnoClass::CreateLaser,0x006FD210,HOOK_REACHABLE,"hook 0x006FD438 (Ares.dll, 6 bytes) inside own body, also name: TechnoClass::CreateLaser"
+TechnoClass,TechnoClass::NearbyLocation,0x00703590,HOOK_REACHABLE,"reaches hook 0x004834E5 (Phobos.dll) through direct calls, also writes field: mov [eax+0x0]"
+TechnoClass,TechnoClass::Uncloak,0x007036C0,HOOK_REACHABLE,"hook 0x0070375B (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x220]"
+TechnoClass,TechnoClass::Cloak,0x00703770,HOOK_REACHABLE,"hook 0x0070380A (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x220]"
+TechnoClass,TechnoClass::GetDrawer,0x00705D70,HOOK_REACHABLE,"hook 0x00705D74 (Phobos.dll, 8 bytes) inside own body"
+TechnoClass,TechnoClass::DrawVoxelShadow,0x00706BD0,HOOK_REACHABLE,"reaches hook 0x007072A1 (Phobos.dll) through direct calls, also writes field: rep movsd [edi+0x0]"
+TechnoClass,TechnoClass::KillPassengers,0x00707CB0,STATE_CHANGE,name: TechnoClass::KillPassengers
+TechnoClass,TechnoClass::BaseIsAttacked,0x00708080,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also writes field: rep stosd [edi+0x0]"
+TechnoClass,TechnoClass::CanRetaliateToAttacker,0x007087C0,HOOK_REACHABLE,"hook 0x007087EB (Ares.dll, 6 bytes) inside own body, also writes field: fld [ecx+0xA0]"
+TechnoClass,TechnoClass::CanPassiveAcquireTargets,0x007091D0,HOOK_REACHABLE,"hook 0x007091D6 (Ares.dll, 6 bytes) inside own body"
+TechnoClass,TechnoClass::CanOpportunityFire,0x00709290,HOOK_REACHABLE,"hook 0x007093F8 (Phobos.dll, 5 bytes) inside own body"
+TechnoClass,TechnoClass::SetArchiveTarget,0x0070C610,STATE_CHANGE,name: TechnoClass::SetArchiveTarget
+TechnoClass,TechnoClass::ThreatCoeffients,0x0070CD10,HOOK_REACHABLE,"hook 0x0070CEA0 (Ares.dll, 6 bytes) inside own body, also writes field: fmul [eax+0xA0]"
+TechnoClass,TechnoClass::HasAbility,0x0070D0D0,STATE_CHANGE,calls STATE_CHANGE 0x0074FF90
+TechnoClass,TechnoClass::FireDeathWeapon,0x0070D690,HOOK_REACHABLE,"hook 0x0070D77F (Phobos.dll, 8 bytes) inside own body, also name: TechnoClass::FireDeathWeapon"
+TechnoClass,TechnoClass::SetCurrentWeaponStage,0x0070DDD0,STATE_CHANGE,name: TechnoClass::SetCurrentWeaponStage
+TechnoClass,TechnoClass::sub_70DE00,0x0070DE00,STATE_CHANGE,writes field: mov [ecx+0x144]
+TechnoClass,TechnoClass::GattlingRateUp,0x0070DE70,HOOK_REACHABLE,"hook 0x0070DEBA (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x144]"
+TechnoClass,TechnoClass::GattlingRateDown,0x0070E000,STATE_CHANGE,writes field: mov [esi+0x4B8]
+TechnoClass,TechnoClass::GetPrimaryWeapon,0x0070E1A0,HOOK_REACHABLE,"hook 0x0070E1A0 (Phobos.dll, 5 bytes) inside own body"
+TechnoClass,TechnoClass::GetTurretWeapon,0x0070E1A0,HOOK_REACHABLE,"hook 0x0070E1A0 (Phobos.dll, 5 bytes) inside own body"
+TechnoClass,TechnoClass::DisguiseAs,0x0070E280,STATE_CHANGE,writes field: mov [ecx+0x1D8]
+TechnoClass,TechnoClass::GetEffectTintIntensity,0x0070E360,HOOK_REACHABLE,reaches hook 0x0070E380 (Phobos.dll) through direct calls
+TechnoClass,TechnoClass::GetInvulnerabilityTintIntensity,0x0070E380,HOOK_REACHABLE,"hook 0x0070E380 (Phobos.dll, 6 bytes) inside own body"
+TechnoClass,TechnoClass::GetAirstrikeTintIntensity,0x0070E4B0,UNKNOWN,impure body: indirect call/jump
+TechnoClass,TechnoClass::UpdateThreatInCell,0x0070F6E0,HOOK_REACHABLE,"reaches hook 0x0056BC54 (Ares.dll) through direct calls, also name: TechnoClass::UpdateThreatInCell"
+TechnoClass,TechnoClass::TargetingTimerFinished,0x0070F7E0,UNKNOWN,name is not a getter/predicate
+TechnoClass,TechnoClass::GetOriginalOwner,0x0070F820,HOOK_REACHABLE,"hook 0x0070F82A (CnCNet-Spawner.dll, 7 bytes) inside own body"
+TechnoClass,TechnoClass::Reactivate,0x0070FBE0,HOOK_REACHABLE,"hook 0x0070FBE0 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x1C8]"
+TechnoClass,TechnoClass::Deactivate,0x0070FC90,HOOK_REACHABLE,"hook 0x0070FC90 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x1C8]"
+TechnoClass,TechnoClass::ReleaseLocomotor,0x0070FEE0,STATE_CHANGE,writes field: mov [eax+0x2B0]
+TechnoClass,TechnoClass::ImbueLocomotor,0x00710000,HOOK_REACHABLE,"hook 0x007101CF (Ares.dll, 7 bytes) inside own body, also writes field: mov [edi+0x0]"
+TechnoClass,TechnoClass::EnteredOpenTopped,0x00710470,HOOK_REACHABLE,"reaches hook 0x005519BB (CnCNet-Spawner.dll) through direct calls, also writes field: mov [esi+0x82]"
+TechnoClass,TechnoClass::ExitedOpenTopped,0x007104A0,STATE_CHANGE,writes field: mov [eax+0x82]
+TechnoClass,TechnoClass::MarkPassengersAsExited,0x007104C0,STATE_CHANGE,writes field: mov [eax+0x82]
+TechnoClass,TechnoClass::SetTargetForPassengers,0x00710550,HOOK_REACHABLE,"hook 0x00710552 (Phobos.dll, 6 bytes) inside own body, also name: TechnoClass::SetTargetForPassengers"
+TechnoClass,TechnoClass::IsMindControlled,0x007105E0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TechnoClass,TechnoClass::IsPlayerAliveUnitOf,0x00732770,HOOK_REACHABLE,"hook 0x007327AA (Ares.dll, 8 bytes) inside own body, also calls STATE_CHANGE 0x005F3E50"
+TechnoClass,TechnoClass::ClearSidebarTabObject,0x00734270,STATE_CHANGE,name: TechnoClass::ClearSidebarTabObject
+TechnoTypeClass,TechnoTypeClass::GetByTypeAndIndex,0x0048DCD0,UNKNOWN,impure body: indirect call/jump
+TechnoTypeClass,TechnoTypeClass::TechnoTypeClass,0x00710AF0,HOOK_REACHABLE,"hook 0x00711835 (Ares.dll, 5 bytes) inside own body, also constructor/operator: TechnoTypeClass::TechnoTypeClass"
+TechnoTypeClass,TechnoTypeClass::GetWeapon,0x007177C0,HOOK_REACHABLE,"hook 0x007177C0 (Ares.dll, 11 bytes) inside own body"
+TechnoTypeClass,TechnoTypeClass::GetEliteWeapon,0x007177E0,HOOK_REACHABLE,"hook 0x007177E0 (Ares.dll, 11 bytes) inside own body"
+TechnoTypeClass,TechnoTypeClass::GetParticleSysOffset,0x007178C0,STATE_CHANGE,writes field: mov [edx+0x0]
+TemporalClass,TemporalClass::TemporalClass,0x0071A4E0,STATE_CHANGE,constructor/operator: TemporalClass::TemporalClass
+TemporalClass,TemporalClass::GetWarpPerStep,0x0071AB10,HOOK_REACHABLE,"hook 0x0071AB10 (Ares.dll, 6 bytes) inside own body, also writes field: mov [esi+0x4C]"
+TemporalClass,TemporalClass::LetGo,0x0071ABC0,HOOK_REACHABLE,"reaches hook 0x00452210 (Ares.dll) through direct calls, also writes field: mov [eax+0x278]"
+TemporalClass,TemporalClass::JustLetGo,0x0071AD40,HOOK_REACHABLE,"reaches hook 0x0071ADE4 (Phobos.dll) through direct calls, also writes field: mov [eax+0x270]"
+TemporalClass,TemporalClass::Detach,0x0071ADE0,HOOK_REACHABLE,"hook 0x0071ADE4 (Phobos.dll, 5 bytes) inside own body, also name: TemporalClass::Detach"
+TemporalClass,TemporalClass::CanWarpTarget,0x0071AE50,HOOK_REACHABLE,"hook 0x0071AE50 (Ares.dll, 8 bytes) inside own body, also calls STATE_CHANGE 0x00565730"
+TemporalClass,TemporalClass::Fire,0x0071AF20,HOOK_REACHABLE,"hook 0x0071AF76 (Ares.dll, 9 bytes) inside own body, also name: TemporalClass::Fire"
+ThemeClass,ThemeClass::Scan,0x007207F0,HOOK_REACHABLE,"reaches hook 0x0047AE36 (Ares.dll) through direct calls, also name: ThemeClass::Scan"
+ThemeClass,ThemeClass::GetName,0x00720940,SAFE_READ,"getter/predicate, pure body, no hooks"
+ThemeClass,ThemeClass::GetUIName,0x007209B0,SAFE_READ,"getter/predicate, pure body, no hooks"
+ThemeClass,ThemeClass::AI,0x007209D0,HOOK_REACHABLE,"hook 0x00720A61 (Ares.dll, 5 bytes) inside own body, also writes field: mov [esi+0x8]"
+ThemeClass,ThemeClass::GetRandomIndex,0x00720A80,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also calls STATE_CHANGE 0x0065C7E0"
+ThemeClass,ThemeClass::Queue,0x00720B20,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [esi+0x8]"
+ThemeClass,ThemeClass::Play,0x00720BB0,HOOK_REACHABLE,"hook 0x00720C42 (Ares.dll, 5 bytes) inside own body, also writes field: mov [esi+0x0]"
+ThemeClass,ThemeClass::GetFilename,0x00720E10,STATE_CHANGE,calls STATE_CHANGE 0x007C9FF0
+ThemeClass,ThemeClass::GetLength,0x00720E50,STATE_CHANGE,writes field: fld [edx+0x284]
+ThemeClass,ThemeClass::Stop,0x00720EA0,HOOK_REACHABLE,"hook 0x00720F37 (Ares.dll, 5 bytes) inside own body, also name: ThemeClass::Stop"
+ThemeClass,ThemeClass::Suspend,0x00720F70,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [esi+0x0]"
+ThemeClass,ThemeClass::IsAvailable,0x00721140,SAFE_READ,"getter/predicate, pure body, no hooks"
+ThemeClass,ThemeClass::IsNormal,0x007211E0,SAFE_READ,"getter/predicate, pure body, no hooks"
+ThemeClass,ThemeClass::FindIndex,0x00721210,STATE_CHANGE,calls STATE_CHANGE 0x007C8D20
+ThemeClass,ThemeClass::GetID,0x00721270,SAFE_READ,"getter/predicate, pure body, no hooks"
+TiberiumClass,TiberiumClass::FindIndex,0x005FDD20,HOOK_REACHABLE,"hook 0x005FDDA4 (Ares.dll, 6 bytes) inside own body, also writes field: rep movsd [edi+0x0]"
+TiberiumClass,TiberiumClass::TiberiumClass,0x007216C0,HOOK_REACHABLE,"hook 0x00721876 (Ares.dll, 5 bytes) inside own body, also constructor/operator: TiberiumClass::TiberiumClass"
+TiberiumClass,TiberiumClass::RegisterForSpread,0x00722AF0,HOOK_REACHABLE,"reaches hook 0x0065C7D0 (Phobos.dll) through direct calls, also name: TiberiumClass::RegisterForSpread"
+TiberiumClass,TiberiumClass::RegisterForGrowth,0x007235A0,HOOK_REACHABLE,"reaches hook 0x0065C7D0 (Phobos.dll) through direct calls, also name: TiberiumClass::RegisterForGrowth"
+ToolTipManager,ToolTipManager::ToolTipManager,0x00724000,STATE_CHANGE,constructor/operator: ToolTipManager::ToolTipManager
+ToolTipManager,ToolTipManager::SetState,0x007241A0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: ToolTipManager::SetState"
+ToolTipManager,ToolTipManager::ProcessMessage,0x00724200,STATE_CHANGE,name: ToolTipManager::ProcessMessage
+ToolTipManager,ToolTipManager::GetTimerDelay,0x00724510,SAFE_READ,"getter/predicate, pure body, no hooks"
+ToolTipManager,ToolTipManager::SetTimerDelay,0x00724520,STATE_CHANGE,name: ToolTipManager::SetTimerDelay
+ToolTipManager,ToolTipManager::SaveTimerDelay,0x00724530,STATE_CHANGE,name: ToolTipManager::SaveTimerDelay
+ToolTipManager,ToolTipManager::RestoreTimeDelay,0x00724540,STATE_CHANGE,writes field: mov [ecx+0x228]
+ToolTipManager,ToolTipManager::GetLifeTime,0x00724550,SAFE_READ,"getter/predicate, pure body, no hooks"
+ToolTipManager,ToolTipManager::SetLifeTime,0x00724560,STATE_CHANGE,name: ToolTipManager::SetLifeTime
+ToolTipManager,ToolTipManager::GetToolTipCount,0x00724570,SAFE_READ,"getter/predicate, pure body, no hooks"
+ToolTipManager,ToolTipManager::Add,0x00724580,STATE_CHANGE,name: ToolTipManager::Add
+ToolTipManager,ToolTipManager::Remove,0x00724730,STATE_CHANGE,name: ToolTipManager::Remove
+ToolTipManager,ToolTipManager::Find,0x007248C0,STATE_CHANGE,writes field: mov [esi+0x25C]
+ToolTipManager,ToolTipManager::FindFromPosition,0x00724A30,UNKNOWN,name is not a getter/predicate
+ToolTipManager,ToolTipManager::Process,0x00724AD0,HOOK_REACHABLE,"reaches hook 0x00734E83 (Ares.dll) through direct calls, also name: ToolTipManager::Process"
+ToolTipManager,ToolTipManager::Hide,0x00724BE0,UNKNOWN,name is not a getter/predicate
+ToolTipManager,ToolTipManager::IsToolTipShowing,0x00724C00,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerClass,TriggerClass::TriggerClass,0x00725FA0,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also constructor/operator: TriggerClass::TriggerClass"
+TriggerClass,TriggerClass::HasCrossesHorizontalLineEvent,0x00726250,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerClass,TriggerClass::HasCrossesVerticalLineEvent,0x00726290,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerClass,TriggerClass::HasZoneEntryByEvent,0x007262D0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerClass,TriggerClass::HasAllowWinAction,0x00726310,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerClass,TriggerClass::HasGlobalSetOrClearedEvent,0x00726350,HOOK_REACHABLE,reaches hook 0x00727024 (Phobos.dll) through direct calls
+TriggerClass,TriggerClass::NotifyGlobalChanged,0x007263A0,HOOK_REACHABLE,"reaches hook 0x00727024 (Phobos.dll) through direct calls, also name: TriggerClass::NotifyGlobalChanged"
+TriggerClass,TriggerClass::NotifyLocalChanged,0x007263D0,HOOK_REACHABLE,"reaches hook 0x00727064 (Phobos.dll) through direct calls, also name: TriggerClass::NotifyLocalChanged"
+TriggerClass,TriggerClass::ResetTimers,0x00726400,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also name: TriggerClass::ResetTimers"
+TriggerClass,TriggerClass::RegisterEvent,0x007264C0,HOOK_REACHABLE,"hook 0x00726577 (Phobos.dll, 7 bytes) inside own body, also name: TriggerClass::RegisterEvent"
+TriggerClass,TriggerClass::FireActions,0x007265C0,HOOK_REACHABLE,"reaches hook 0x006DE0D3 (Ares.dll) through direct calls, also name: TriggerClass::FireActions"
+TriggerClass,TriggerClass::GetInstance,0x00726630,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also calls STATE_CHANGE 0x00725FA0"
+TriggerClass,TriggerClass::Destroy,0x00726720,STATE_CHANGE,name: TriggerClass::Destroy
+TriggerTypeClass,TriggerTypeClass::TriggerTypeClass,0x00726C80,HOOK_REACHABLE,"reaches hook 0x0041088D (Ares.dll) through direct calls, also constructor/operator: TriggerTypeClass::TriggerTypeClass"
+TriggerTypeClass,TriggerTypeClass::HasCrossesVerticalLineEvent,0x00726F50,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerTypeClass,TriggerTypeClass::HasCrossesHorizontalLineEvent,0x00726F80,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerTypeClass,TriggerTypeClass::HasZoneEntryByEvent,0x00726FB0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerTypeClass,TriggerTypeClass::HasAllowWinAction,0x00726FE0,SAFE_READ,"getter/predicate, pure body, no hooks"
+TriggerTypeClass,TriggerTypeClass::HasGlobalSetOrClearedEvent,0x00727010,HOOK_REACHABLE,"hook 0x00727024 (Phobos.dll, 5 bytes) inside own body"
+TriggerTypeClass,TriggerTypeClass::HasLocalSetOrClearedEvent,0x00727050,HOOK_REACHABLE,"hook 0x00727064 (Phobos.dll, 5 bytes) inside own body"
+TriggerTypeClass,TriggerTypeClass::FindByNameOrID,0x00727120,STATE_CHANGE,calls STATE_CHANGE 0x007C8D20
+TriggerTypeClass,TriggerTypeClass::GetFlags,0x007271E0,HOOK_REACHABLE,"hook 0x007271F9 (Phobos.dll, 5 bytes) inside own body"
+TriggerTypeClass,TriggerTypeClass::LoadFromINIList,0x007275D0,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: TriggerTypeClass::LoadFromINIList"
+TriggerTypeClass,TriggerTypeClass::SaveToINIList,0x00727880,HOOK_REACHABLE,"reaches hook 0x00526CC0 (Ares.dll) through direct calls, also name: TriggerTypeClass::SaveToINIList"
+TriggerTypeClass,TriggerTypeClass::RemoveAction,0x007279E0,STATE_CHANGE,name: TriggerTypeClass::RemoveAction
+TriggerTypeClass,TriggerTypeClass::RemoveEvent,0x00727A40,STATE_CHANGE,name: TriggerTypeClass::RemoveEvent
+UnitClass,UnitClass::IsDeactivated,0x0070FBD0,SAFE_READ,"getter/predicate, pure body, no hooks"
+UnitClass,UnitClass::UnitClass,0x007353C0,HOOK_REACHABLE,"hook 0x00735678 (Ares.dll, 6 bytes) inside own body, also constructor/operator: UnitClass::UnitClass"
+UnitClass,UnitClass::UpdateTube,0x007359F0,HOOK_REACHABLE,"hook 0x00735A26 (Phobos.dll, 6 bytes) inside own body, also name: UnitClass::UpdateTube"
+UnitClass,UnitClass::UpdateRotation,0x00736990,HOOK_REACHABLE,"hook 0x00736B60 (Phobos.dll, 6 bytes) inside own body, also name: UnitClass::UpdateRotation"
+UnitClass,UnitClass::UpdateEdgeOfWorld,0x00736C10,STATE_CHANGE,name: UnitClass::UpdateEdgeOfWorld
+UnitClass,UnitClass::UpdateFiring,0x00736DF0,HOOK_REACHABLE,"hook 0x00736E8E (Ares.dll, 6 bytes) inside own body, also name: UnitClass::UpdateFiring"
+UnitClass,UnitClass::UpdateVisceroid,0x00737180,HOOK_REACHABLE,"reaches hook 0x0065C88A (Phobos.dll) through direct calls, also name: UnitClass::UpdateVisceroid"
+UnitClass,UnitClass::Explode,0x00738680,HOOK_REACHABLE,"hook 0x00738749 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x00421EA0"
+UnitClass,UnitClass::GotoClearSpot,0x00738D30,HOOK_REACHABLE,"reaches hook 0x005051E0 (Ares.dll) through direct calls, also writes field: mov [eax+0x1F1]"
+UnitClass,UnitClass::TryToDeploy,0x007393C0,HOOK_REACHABLE,"hook 0x00739956 (Ares.dll, 6 bytes) inside own body, also writes field: mov [ebx+0x214]"
+UnitClass,UnitClass::Deploy,0x00739AC0,HOOK_REACHABLE,"hook 0x00739ADA (Ares.dll, 10 bytes) inside own body, also writes field: mov [esi+0x134]"
+UnitClass,UnitClass::Undeploy,0x00739CD0,HOOK_REACHABLE,"hook 0x00739E5A (Phobos.dll, 6 bytes) inside own body, also writes field: mov [esi+0x6E0]"
+UnitClass,UnitClass::DrawObject,0x0073B140,HOOK_REACHABLE,"hook 0x0073B2A2 (Phobos.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x005657A0"
+UnitClass,UnitClass::DrawAsVXL,0x0073B470,HOOK_REACHABLE,"hook 0x0073B6E3 (Ares.dll, 6 bytes) inside own body, also writes field: rep movsd [edi+0x0]"
+UnitClass,UnitClass::DrawAsSHP,0x0073C5F0,HOOK_REACHABLE,"hook 0x0073C725 (Ares.dll, 6 bytes) inside own body, also writes field: rep movsd [edi+0x0]"
+UnitClass,UnitClass::Harvesting,0x0073D450,HOOK_REACHABLE,"hook 0x0073D49E (Phobos.dll, 7 bytes) inside own body, also writes field: mov [esi+0xF8]"
+UnitClass,UnitClass::MouseOverObject,0x0073FD50,HOOK_REACHABLE,"hook 0x00740031 (Ares.dll, 6 bytes) inside own body, also writes global: fld [0x0089EA40]"
+UnitClass,UnitClass::MouseOverCell,0x007404B0,HOOK_REACHABLE,"hook 0x007404B9 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x00565730"
+UnitClass,UnitClass::FlagAttach,0x00740DF0,STATE_CHANGE,writes field: mov [ecx+0x6CC]
+UnitClass,UnitClass::FlagRemove,0x00740E20,STATE_CHANGE,writes field: mov [ecx+0x6CC]
+UnitClass,UnitClass::APCCloseDoor,0x00740E60,STATE_CHANGE,calls STATE_CHANGE 0x004A5240
+UnitClass,UnitClass::APCOpenDoor,0x00740E80,STATE_CHANGE,calls STATE_CHANGE 0x004A51F0
+UnitClass,UnitClass::GetFireError,0x00740FD0,HOOK_REACHABLE,"hook 0x00741206 (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x004C93D0"
+UnitClass,UnitClass::ReadINI,0x00743270,HOOK_REACHABLE,"hook 0x007435DE (Phobos.dll, 6 bytes) inside own body, also name: UnitClass::ReadINI"
+UnitClass,UnitClass::WriteINI,0x007436E0,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: UnitClass::WriteINI"
+UnitClass,UnitClass::ShouldCrashIt,0x007438F0,STATE_CHANGE,calls STATE_CHANGE 0x004CAC40
+UnitClass,UnitClass::MarkAllOccupationBits,0x007441B0,HOOK_REACHABLE,"hook 0x007441B6 (Ares.dll, 6 bytes) inside own body, also writes field: mov [edi+0x128]"
+UnitClass,UnitClass::UnmarkAllOccupationBits,0x00744210,HOOK_REACHABLE,"hook 0x00744216 (Ares.dll, 6 bytes) inside own body, also writes field: mov [edi+0x128]"
+UnitClass,UnitClass::AssignDestination_7447B0,0x007447B0,HOOK_REACHABLE,"reaches hook 0x004834E5 (Phobos.dll) through direct calls, also name: UnitClass::AssignDestination_7447B0"
+UnitClass,UnitClass::AStarAttempt,0x00746000,STATE_CHANGE,calls STATE_CHANGE 0x0042D170
+UnitClass,UnitClass::UpdateDisguise,0x007468C0,HOOK_REACHABLE,"hook 0x0074691D (Phobos.dll, 6 bytes) inside own body, also name: UnitClass::UpdateDisguise"
+UnitTrackerClass,UnitTrackerClass::UnitTrackerClass,0x00748FD0,STATE_CHANGE,constructor/operator: UnitTrackerClass::UnitTrackerClass
+UnitTrackerClass,UnitTrackerClass::IncrementUnitCount,0x00749020,STATE_CHANGE,writes field: inc [ecx+0x0]
+UnitTrackerClass,UnitTrackerClass::DecrementUnitCount,0x00749040,STATE_CHANGE,writes field: dec [ecx+0x0]
+UnitTrackerClass,UnitTrackerClass::PopulateUnitCount,0x00749060,HOOK_REACHABLE,"hook 0x00749088 (Ares.dll, 6 bytes) inside own body, also name: UnitTrackerClass::PopulateUnitCount"
+UnitTrackerClass,UnitTrackerClass::GetUnitCount,0x007490A0,SAFE_READ,"getter/predicate, pure body, no hooks"
+UnitTrackerClass,UnitTrackerClass::GetArray,0x007490C0,SAFE_READ,"getter/predicate, pure body, no hooks"
+UnitTrackerClass,UnitTrackerClass::ClearUnitCount,0x007490D0,STATE_CHANGE,name: UnitTrackerClass::ClearUnitCount
+UnitTrackerClass,UnitTrackerClass::ToNetworkFormat,0x00749100,STATE_CHANGE,writes field: mov [esi+0x0]
+UnitTrackerClass,UnitTrackerClass::ToPCFormat,0x00749150,STATE_CHANGE,writes field: mov [esi+0x0]
+UnitTypeClass,UnitTypeClass::UnitTypeClass,0x007470D0,HOOK_REACHABLE,"reaches hook 0x00711835 (Ares.dll) through direct calls, also constructor/operator: UnitTypeClass::UnitTypeClass"
+UnitTypeClass,UnitTypeClass::FindOrAllocate,0x007480D0,HOOK_REACHABLE,"reaches hook 0x00711835 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x007470D0"
+VeinholeMonsterClass,VeinholeMonsterClass::VeinholeMonsterClass,0x0074C5B0,HOOK_REACHABLE,"hook 0x0074C775 (CnCNet-Spawner.dll, 6 bytes) inside own body, also constructor/operator: VeinholeMonsterClass::VeinholeMonsterClass"
+VeinholeMonsterClass,VeinholeMonsterClass::~VeinholeMonsterClass,0x0074C9F0,HOOK_REACHABLE,"hook 0x0074CBEE (CnCNet-Spawner.dll, 7 bytes) inside own body, also constructor/operator: VeinholeMonsterClass::~VeinholeMonsterClass"
+VeinholeMonsterClass,VeinholeMonsterClass::GetVeinholeMonsterFrom,0x0074CD60,UNKNOWN,impure body: jmp outside analysed code 0x0074CD7B
+VeinholeMonsterClass,VeinholeMonsterClass::GetVeinholeMonsterAt,0x0074CDB0,SAFE_READ,"getter/predicate, pure body, no hooks"
+VeinholeMonsterClass,VeinholeMonsterClass::UpdateAllVeinholes,0x0074CDF0,STATE_CHANGE,name: VeinholeMonsterClass::UpdateAllVeinholes
+VeinholeMonsterClass,VeinholeMonsterClass::Update,0x0074CE50,HOOK_REACHABLE,"reaches hook 0x0046B640 (CnCNet-Spawner.dll) through direct calls, also name: VeinholeMonsterClass::Update"
+VeinholeMonsterClass,VeinholeMonsterClass::DrawAll,0x0074D430,HOOK_REACHABLE,"reaches hook 0x00437CCC (Ares.dll) through direct calls, also calls STATE_CHANGE 0x0074D490"
+VeinholeMonsterClass,VeinholeMonsterClass::LoadVeinholeArt,0x0074D450,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: VeinholeMonsterClass::LoadVeinholeArt"
+VeinholeMonsterClass,VeinholeMonsterClass::TheaterInit,0x0074D450,HOOK_REACHABLE,"reaches hook 0x004A1DE0 (Ares.dll) through direct calls, also name: VeinholeMonsterClass::LoadVeinholeArt"
+VeinholeMonsterClass,VeinholeMonsterClass::DrawIt,0x0074D490,HOOK_REACHABLE,"reaches hook 0x00437CCC (Ares.dll) through direct calls, also calls STATE_CHANGE 0x004AED70"
+VeinholeMonsterClass,VeinholeMonsterClass::ReceiveDamage,0x0074D5D0,HOOK_REACHABLE,"reaches hook 0x005F57B5 (Ares.dll) through direct calls, also writes field: mov [esi+0xCC]"
+VeinholeMonsterClass,VeinholeMonsterClass::IsCellEligibleForVeinHole,0x0074D670,STATE_CHANGE,calls STATE_CHANGE 0x005657A0
+VeinholeMonsterClass,VeinholeMonsterClass::DeleteAll,0x0074D760,STATE_CHANGE,name: VeinholeMonsterClass::DeleteAll
+VeinholeMonsterClass,VeinholeMonsterClass::UpdateGrowth,0x0074D7C0,HOOK_REACHABLE,"reaches hook 0x0065C7D0 (Phobos.dll) through direct calls, also name: VeinholeMonsterClass::UpdateGrowth"
+VeinholeMonsterClass,VeinholeMonsterClass::Func_74DC00,0x0074DC00,HOOK_REACHABLE,"reaches hook 0x0065C7D0 (Phobos.dll) through direct calls, also writes field: mov [eax+0x4]"
+VeinholeMonsterClass,VeinholeMonsterClass::InitVeinGrowthData,0x0074DE90,STATE_CHANGE,name: VeinholeMonsterClass::InitVeinGrowthData
+VeinholeMonsterClass,VeinholeMonsterClass::ClearVeinGrowthData,0x0074E100,STATE_CHANGE,name: VeinholeMonsterClass::ClearVeinGrowthData
+VeinholeMonsterClass,VeinholeMonsterClass::Func_74E1C0_RecalculateCellVector,0x0074E1C0,STATE_CHANGE,writes field: mov [esi+0xAC]
+VeinholeMonsterClass,VeinholeMonsterClass::RecalculateSpread,0x0074E6B0,STATE_CHANGE,name: VeinholeMonsterClass::RecalculateSpread
+VeinholeMonsterClass,VeinholeMonsterClass::DeleteVeinholeGrowthData,0x0074E880,STATE_CHANGE,name: VeinholeMonsterClass::DeleteVeinholeGrowthData
+VeinholeMonsterClass,VeinholeMonsterClass::Recalculate,0x0074E930,HOOK_REACHABLE,"reaches hook 0x00483D94 (Ares.dll) through direct calls, also name: VeinholeMonsterClass::Recalculate"
+VeinholeMonsterClass,VeinholeMonsterClass::ClearVector,0x0074EA30,STATE_CHANGE,name: VeinholeMonsterClass::ClearVector
+VeinholeMonsterClass,VeinholeMonsterClass::DestroyAll,0x0074EA30,STATE_CHANGE,name: VeinholeMonsterClass::ClearVector
+VeinholeMonsterClass,VeinholeMonsterClass::LoadVector,0x0074EA70,HOOK_REACHABLE,"reaches hook 0x006CF2C0 (Ares.dll) through direct calls, also name: VeinholeMonsterClass::LoadVector"
+VeinholeMonsterClass,VeinholeMonsterClass::SaveVector,0x0074ED60,STATE_CHANGE,name: VeinholeMonsterClass::SaveVector
+VeinholeMonsterClass,VeinholeMonsterClass::Save,0x0074EEE0,STATE_CHANGE,name: VeinholeMonsterClass::Save
+VeinholeMonsterClass,VeinholeMonsterClass::GetTerrainType,0x0074EF00,SAFE_READ,"getter/predicate, pure body, no hooks"
+VeinholeMonsterClass,VeinholeMonsterClass::RemoveFrom,0x0074EF10,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also name: VeinholeMonsterClass::RemoveFrom"
+VeinholeMonsterClass,VeinholeMonsterClass::GetClassID,0x0074F2D0,STATE_CHANGE,writes field: mov [eax+0x0]
+VeinholeMonsterClass,VeinholeMonsterClass::WhatAmI,0x0074F310,UNKNOWN,name is not a getter/predicate
+VeinholeMonsterClass,VeinholeMonsterClass::Size,0x0074F320,UNKNOWN,name is not a getter/predicate
+VersionClass,VersionClass::~VersionClass,0x004E7DE0,STATE_CHANGE,constructor/operator: VersionClass::~VersionClass
+VersionClass,VersionClass::VersionClass,0x0074F730,STATE_CHANGE,constructor/operator: VersionClass::VersionClass
+VersionClass,VersionClass::Version_Number,0x0074F760,STATE_CHANGE,writes field: mov [esi+0x39]
+VersionClass,VersionClass::Major_Version,0x0074F960,STATE_CHANGE,writes field: mov [esi+0x39]
+VersionClass,VersionClass::Minor_Version,0x0074FA20,STATE_CHANGE,writes field: mov [esi+0x39]
+VersionClass,VersionClass::Version_Name,0x0074FAE0,HOOK_REACHABLE,"hook 0x0074FAE0 (Ares.dll, 5 bytes) inside own body, also writes field: mov [esi+0x39]"
+VersionClass,VersionClass::Read_Text_String,0x0074FC80,STATE_CHANGE,name: VersionClass::Read_Text_String
+VersionClass,VersionClass::Version_Protocol,0x0074FD20,UNKNOWN,name is not a getter/predicate
+VersionClass,VersionClass::Init_Clipping,0x0074FD50,STATE_CHANGE,name: VersionClass::Init_Clipping
+VersionClass,VersionClass::Clip_Version,0x0074FD60,STATE_CHANGE,writes field: mov [ecx+0x3C]
+VersionClass,VersionClass::Min_Version,0x0074FDA0,UNKNOWN,name is not a getter/predicate
+VersionClass,VersionClass::Max_Version,0x0074FDB0,UNKNOWN,name is not a getter/predicate
+VocClass,VocClass::PlayGlobal,0x00750920,STATE_CHANGE,writes global: fmul [0x007EF38C]
+VocClass,VocClass::PlayAt,0x007509E0,STATE_CHANGE,writes global: fmul [0x007EF38C]
+VocClass,VocClass::PlayIndexAtPos,0x00750E20,STATE_CHANGE,writes field: mov [esi+0x30]
+VocClass,VocClass::FindIndex,0x007514D0,STATE_CHANGE,calls STATE_CHANGE 0x007C8D20
+VoxLib,VoxLib::VoxLib,0x00755CD0,STATE_CHANGE,constructor/operator: VoxLib::VoxLib
+VoxLib,VoxLib::~VoxLib,0x00755D10,STATE_CHANGE,constructor/operator: VoxLib::~VoxLib
+VoxLib,VoxLib::ReadFile,0x00755DB0,STATE_CHANGE,name: VoxLib::ReadFile
+VoxLib,VoxLib::leaSectionHeader,0x007564A0,UNKNOWN,name is not a getter/predicate
+VoxLib,VoxLib::leaSectionTailer,0x007564B0,UNKNOWN,name is not a getter/predicate
+VoxelAnimClass,VoxelAnimClass::VoxelAnimClass,0x007493B0,HOOK_REACHABLE,"hook 0x0074942E (Phobos.dll, 12 bytes) inside own body, also constructor/operator: VoxelAnimClass::VoxelAnimClass"
+VoxelAnimTypeClass,VoxelAnimTypeClass::VoxelAnimTypeClass,0x0074AD80,HOOK_REACHABLE,"hook 0x0074AEB0 (Phobos.dll, 11 bytes) inside own body, also constructor/operator: VoxelAnimTypeClass::VoxelAnimTypeClass"
+WWMouseClass,WWMouseClass::GetRefCount,0x007B89F0,SAFE_READ,"getter/predicate, pure body, no hooks"
+WWMouseClass,WWMouseClass::Draw,0x007B8A00,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [esi+0x4]"
+WWMouseClass,WWMouseClass::func_3C,0x007B90C0,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [edx+0x0]"
+WWMouseClass,WWMouseClass::func_40,0x007B92D0,HOOK_REACHABLE,reaches hook 0x004068E0 (Ares.dll) through direct calls
+WWMouseClass,WWMouseClass::ShowCursor,0x007B9750,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [esi+0xC]"
+WWMouseClass,WWMouseClass::HideCursor,0x007B9930,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [esi+0xC]"
+WWMouseClass,WWMouseClass::CaptureMouse,0x007B9A60,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [esi+0x10]"
+WWMouseClass,WWMouseClass::ReleaseMouse,0x007B9C30,HOOK_REACHABLE,"reaches hook 0x004068E0 (Ares.dll) through direct calls, also writes field: mov [esi+0x10]"
+WWMouseClass,WWMouseClass::func_20,0x007B9D70,UNKNOWN,name is not a getter/predicate
+WWMouseClass,WWMouseClass::CallFunc10,0x007B9D80,STATE_CHANGE,name: WWMouseClass::CallFunc10
+WWMouseClass,WWMouseClass::func_44,0x007B9D90,STATE_CHANGE,writes field: mov [eax+0x0]
+WWMouseClass,WWMouseClass::IsRefCountNegative,0x007BA320,SAFE_READ,"getter/predicate, pure body, no hooks"
+WWMouseClass,WWMouseClass::IsCaptured,0x007BA330,SAFE_READ,"getter/predicate, pure body, no hooks"
+WWMouseClass,WWMouseClass::GetX,0x007BA340,SAFE_READ,"getter/predicate, pure body, no hooks"
+WWMouseClass,WWMouseClass::GetY,0x007BA350,SAFE_READ,"getter/predicate, pure body, no hooks"
+WWMouseClass,WWMouseClass::GetCoords,0x007BA360,STATE_CHANGE,writes field: mov [eax+0x0]
+WWMouseClass,WWMouseClass::SetCoords,0x007BA380,STATE_CHANGE,name: WWMouseClass::SetCoords
+WarheadTypeClass,WarheadTypeClass::WarheadTypeClass,0x0075CEC0,HOOK_REACHABLE,"hook 0x0075D1A9 (Ares.dll, 7 bytes) inside own body, also constructor/operator: WarheadTypeClass::WarheadTypeClass"
+WarheadTypeClass,WarheadTypeClass::FindOrAllocate,0x0075E3B0,HOOK_REACHABLE,"reaches hook 0x0075D1A9 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x0075CEC0"
+WaveClass,WaveClass::WaveClass,0x0075E950,HOOK_REACHABLE,"reaches hook 0x005F6612 (Ares.dll) through direct calls, also constructor/operator: WaveClass::WaveClass"
+WaveClass,WaveClass::DamageArea,0x0075F330,HOOK_REACHABLE,"hook 0x0075F38F (Ares.dll, 6 bytes) inside own body, also calls STATE_CHANGE 0x00480CB0"
+WaveClass,WaveClass::Draw_NonMagnetic,0x00761640,STATE_CHANGE,writes field: mov [ecx+0x0]
+WaveClass,WaveClass::Draw_Magnetic,0x00762070,STATE_CHANGE,writes field: mov [ecx+0x0]
+WaveClass,WaveClass::Update_Wave,0x00762AF0,HOOK_REACHABLE,"hook 0x00762B62 (Ares.dll, 6 bytes) inside own body, also name: WaveClass::Update_Wave"
+WaypointPathClass,WaypointPathClass::WaypointPathClass,0x00763810,STATE_CHANGE,constructor/operator: WaypointPathClass::WaypointPathClass
+WaypointPathClass,WaypointPathClass::GetWaypoint,0x00763980,SAFE_READ,"getter/predicate, pure body, no hooks"
+WaypointPathClass,WaypointPathClass::WaypointExistsAt,0x00763A50,STATE_CHANGE,writes field: mov [eax+0x24]
+WaypointPathClass,WaypointPathClass::GetWaypointAfter,0x00763BA0,UNKNOWN,impure body: indirect call/jump
+WeaponTypeClass,WeaponTypeClass::WeaponTypeClass,0x00771C70,HOOK_REACHABLE,"hook 0x00771EE9 (Ares.dll, 5 bytes) inside own body, also constructor/operator: WeaponTypeClass::WeaponTypeClass"
+WeaponTypeClass,WeaponTypeClass::CalculateSpeed,0x007729F0,HOOK_REACHABLE,"hook 0x00772A0A (Phobos.dll, 6 bytes) inside own body, also writes field: fild [ecx+0x16B8]"
+WeaponTypeClass,WeaponTypeClass::AllowedThreats,0x00772A90,HOOK_REACHABLE,"hook 0x00772AA2 (Phobos.dll, 5 bytes) inside own body"
+WeaponTypeClass,WeaponTypeClass::FindOrAllocate,0x00772FA0,HOOK_REACHABLE,"reaches hook 0x00771EE9 (Ares.dll) through direct calls, also calls STATE_CHANGE 0x00771C70"
+XSurface,XSurface::XSurface,0x005FE020,STATE_CHANGE,constructor/operator: XSurface::XSurface
+ZBuffer,ZBuffer::ZBuffer,0x007BC970,STATE_CHANGE,constructor/operator: ZBuffer::ZBuffer
+ZBuffer,ZBuffer::BlitTo,0x007BCA50,STATE_CHANGE,writes field: mov [edi+0x0]
+ZBuffer,ZBuffer::ReleaseSurface,0x007BCAE0,UNKNOWN,name is not a getter/predicate
+ZBuffer,ZBuffer::Blitter,0x007BCAF0,STATE_CHANGE,writes field: mov [edx+0x0]
+ZBuffer,ZBuffer::BlitAt,0x007BCB50,STATE_CHANGE,writes field: mov [esi+0x10]
+ZBuffer,ZBuffer::Fill,0x007BCF50,UNKNOWN,name is not a getter/predicate
+ZBuffer,ZBuffer::FillRect,0x007BCF90,UNKNOWN,name is not a getter/predicate
+ZBuffer,ZBuffer::BlitRect,0x007BCFB0,STATE_CHANGE,writes field: mov [edx+0x0]
+ZBuffer,ZBuffer::GetBuffer,0x007BD130,UNKNOWN,impure body: indirect call/jump

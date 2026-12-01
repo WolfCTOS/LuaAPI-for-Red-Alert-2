@@ -1,0 +1,4864 @@
+{
+ "classes_total": 283,
+ "classes_bound": 54,
+ "roots": [
+  "AbstractClass",
+  "AircraftClass",
+  "AirstrikeClass",
+  "AlphaShapeClass",
+  "AnimClass",
+  "BuildingClass",
+  "BulletClass",
+  "CaptureManagerClass",
+  "ColorScheme",
+  "ConvertClass",
+  "DiskLaserClass",
+  "EBolt",
+  "FactoryClass",
+  "FootClass",
+  "LightConvertClass",
+  "LineTrail",
+  "MixFileClass",
+  "NodeNameType",
+  "ParasiteClass",
+  "ParticleClass",
+  "PlanningTokenClass",
+  "RadBeam",
+  "RadSiteClass",
+  "SlaveManagerClass",
+  "SpawnManagerClass",
+  "SuperClass",
+  "TeamClass",
+  "TechnoTypeClass",
+  "TemporalClass",
+  "UnitClass",
+  "VeinholeMonsterClass",
+  "VocClass",
+  "VoxelAnimClass",
+  "WaveClass"
+ ],
+ "hand_bound": {
+  "HouseClass": "src/bindings_house.cpp (LuaAPI.House)",
+  "TechnoClass": "src/bindings_techno.cpp (LuaAPI.Techno)",
+  "TagClass": "src/bindings_tag_trigger.cpp (LuaAPI.Tag)",
+  "TriggerClass": "src/bindings_tag_trigger.cpp (LuaAPI.Trigger)"
+ },
+ "class_deny": {
+  "TEventClass": "event dispatch: хуки Ares/Phobos в обработке событий; по ТЗ отдаётся nil/true",
+  "TActionClass": "action dispatch: хуки Ares/Phobos в обработке действий; по ТЗ отдаётся nil/true",
+  "IsometricTileClass": "third_party/YRpp/IsometricTileClass.h не компилируется: Draw() объявлен const override, а ObjectClass::Draw не const (error C3668); класс исключён из сборки целиком"
+ },
+ "coverage": {
+  "AbstractClass": {
+   "size": 36,
+   "fields": 3,
+   "functions": 0,
+   "entry": {
+    "element": "AbstractClass",
+    "address": 11597600,
+    "bound": true
+   },
+   "fields_list": [
+    "UniqueID",
+    "RefCount",
+    "Dirty"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "AbstractFlags",
+     "AbstractFlags",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_18",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "return type is not a scalar": [
+     "AbstractClass::GetRTTIName"
+    ],
+    "verdict": [
+     "AbstractClass::AnnounceExpiredPointer",
+     "AbstractClass::BecomeUntargetable",
+     "AbstractClass::DistanceFrom",
+     "AbstractClass::DistanceFrom3D",
+     "AbstractClass::GetTargetDirection",
+     "AbstractClass::RemoveAllInactive"
+    ]
+   }
+  },
+  "AircraftClass": {
+   "size": 1752,
+   "fields": 9,
+   "functions": 0,
+   "entry": {
+    "element": "AircraftClass",
+    "address": 11068304,
+    "bound": true
+   },
+   "fields_list": [
+    "Type",
+    "ShouldLoseAmmo",
+    "HasPassengers",
+    "IsKamikaze",
+    "DockNowHeadingTo",
+    "IsLocked",
+    "NumParadropsLeft",
+    "IsCarryallNotLanding",
+    "IsReturningFromAttackRun"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "unknown_bool_6D0",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6D1",
+     "bool",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "AircraftClass::AircraftClass",
+     "AircraftClass::FindFireLocation"
+    ]
+   }
+  },
+  "AirstrikeClass": {
+   "size": 96,
+   "fields": 13,
+   "functions": 0,
+   "entry": {
+    "element": "AirstrikeClass",
+    "address": 8953784,
+    "bound": true
+   },
+   "fields_list": [
+    "AirstrikeTeam",
+    "EliteAirstrikeTeam",
+    "AirstrikeTeamTypeIndex",
+    "EliteAirstrikeTeamTypeIndex",
+    "IsOnMission",
+    "TeamDissolveFrame",
+    "AirstrikeRechargeTime",
+    "EliteAirstrikeRechargeTime",
+    "Owner",
+    "Target",
+    "AirstrikeTeamType",
+    "EliteAirstrikeTeamType",
+    "FirstObject"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "unknown_34",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_38",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_3D",
+     "bool",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "AirstrikeClass::AirstrikeClass",
+     "AirstrikeClass::ClearTarget",
+     "AirstrikeClass::InvalidatePointer",
+     "AirstrikeClass::ResetTarget",
+     "AirstrikeClass::StartMission"
+    ]
+   }
+  },
+  "AlphaShapeClass": {
+   "size": 64,
+   "fields": 3,
+   "functions": 0,
+   "entry": {
+    "element": "AlphaShapeClass",
+    "address": 8954096,
+    "bound": true
+   },
+   "fields_list": [
+    "AttachedTo",
+    "AlphaImage",
+    "IsObjectGone"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Rect",
+     "RectangleStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "AlphaShapeClass::AlphaShapeClass"
+    ]
+   }
+  },
+  "AnimClass": {
+   "size": 456,
+   "fields": 31,
+   "functions": 0,
+   "entry": {
+    "element": "AnimClass",
+    "address": 11069864,
+    "bound": true
+   },
+   "fields_list": [
+    "Type",
+    "OwnerObject",
+    "LightConvert",
+    "LightConvertIndex",
+    "TintColor",
+    "ZAdjust",
+    "YSortAdjust",
+    "FlamingGuyRetries",
+    "IsBuildingAnim",
+    "UnderTemporal",
+    "Paused",
+    "Unpaused",
+    "PausedAnimFrame",
+    "Reverse",
+    "TranslucencyLevel",
+    "TimeToDie",
+    "AttachedBullet",
+    "Owner",
+    "LoopDelay",
+    "Accum",
+    "HasExtras",
+    "RemainingIterations",
+    "UseCellLightConvert",
+    "DeleteOnMapCleanup",
+    "IsInert",
+    "IsFogged",
+    "FlamingGuyExpire",
+    "UnableToContinue",
+    "SkipProcessOnce",
+    "Invisible",
+    "PowerOff"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Animation",
+     "class StageClass",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Bounce",
+     "class BounceClass",
+     "member not found in the YRpp header"
+    ],
+    [
+     "StartSoundAudioController",
+     "struct AudioController",
+     "member not found in the YRpp header"
+    ],
+    [
+     "StopSoundAudioController",
+     "struct AudioController",
+     "member not found in the YRpp header"
+    ],
+    [
+     "unknown_D0",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PaletteName",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "FlamingGuyCoords",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AnimFlags",
+     "BlitterFlags",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "AnimClass::AnimClass",
+     "AnimClass::Middle",
+     "AnimClass::PointerExpired",
+     "AnimClass::SetOwnerObject",
+     "AnimClass::Start"
+    ]
+   }
+  },
+  "AnimTypeClass": {
+   "size": 888,
+   "fields": 65,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "ArrayIndex",
+    "MiddleFrameIndex",
+    "MiddleFrameWidth",
+    "MiddleFrameHeight",
+    "Damage",
+    "Rate",
+    "Start",
+    "LoopStart",
+    "LoopEnd",
+    "End",
+    "LoopCount",
+    "Next",
+    "SpawnsParticle",
+    "NumParticles",
+    "DetailLevel",
+    "TranslucencyDetailLevel",
+    "Translucency",
+    "Spawns",
+    "SpawnCount",
+    "Report",
+    "StopSound",
+    "BounceAnim",
+    "ExpireAnim",
+    "TrailerAnim",
+    "TrailerSeperation",
+    "Elasticity",
+    "MinZVel",
+    "MaxXYVel",
+    "Warhead",
+    "DamageRadius",
+    "TiberiumSpawnType",
+    "TiberiumSpreadRadius",
+    "YSortAdjust",
+    "YDrawOffset",
+    "ZAdjust",
+    "MakeInfantry",
+    "RunningFrames",
+    "IsFlamingGuy",
+    "IsVeins",
+    "IsMeteor",
+    "TiberiumChainReaction",
+    "IsTiberium",
+    "HideIfNoOre",
+    "Bouncer",
+    "Tiled",
+    "ShouldUseCellDrawer",
+    "UseNormalLight",
+    "DemandLoad",
+    "FreeLoad",
+    "IsAnimatedTiberium",
+    "AltPalette",
+    "Normalized",
+    "DoubleThick",
+    "Flat",
+    "Translucent",
+    "Scorch",
+    "Flamer",
+    "Crater",
+    "ForceBigCraters",
+    "Sticky",
+    "PingPong",
+    "Reverse",
+    "Shadow",
+    "PsiWarning",
+    "ShouldFogRemove"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "unknown_2A4",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RandomLoopDelay",
+     "RandomStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RandomRate",
+     "RandomStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_double_320",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Layer",
+     "Layer",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "AnimTypeClass::AnimTypeClass",
+     "AnimTypeClass::FindOrAllocate"
+    ]
+   }
+  },
+  "BombClass": {
+   "size": 92,
+   "fields": 9,
+   "functions": 1,
+   "entry": null,
+   "fields_list": [
+    "Owner",
+    "OwnerHouse",
+    "Target",
+    "DeathBomb",
+    "PlantingFrame",
+    "DetonationFrame",
+    "TickSound",
+    "ShouldPlayTickingSound",
+    "Harmless"
+   ],
+   "functions_list": [
+    "BombClass::IsDeathBomb"
+   ],
+   "skipped_fields": [
+    [
+     "Audio",
+     "AudioController",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "BombClass::BombClass",
+     "BombClass::Detonate",
+     "BombClass::Disarm",
+     "BombClass::GetCurrentFlickerFrame",
+     "BombClass::TimeToExplode"
+    ]
+   }
+  },
+  "BuildingClass": {
+   "size": 1824,
+   "fields": 46,
+   "functions": 1,
+   "entry": {
+    "element": "BuildingClass",
+    "address": 11070272,
+    "bound": true
+   },
+   "fields_list": [
+    "Type",
+    "Factory",
+    "BState",
+    "QueueBState",
+    "OwnerCountryIndex",
+    "C4AppliedBy",
+    "FirestormAnim",
+    "PsiWarnAnim",
+    "RequiresDamageFires",
+    "FiringSWType",
+    "Spotlight",
+    "LightSource",
+    "LaserFenceFrame",
+    "FirestormWallFrame",
+    "HasPower",
+    "IsOverpowered",
+    "RegisteredAsPoweredUnitSource",
+    "SupportingPrisms",
+    "HasExtraPowerBonus",
+    "HasExtraPowerDrain",
+    "FiringOccupantIndex",
+    "WasOnline",
+    "ShowRealName",
+    "BeingProduced",
+    "ShouldRebuild",
+    "HasEngineer",
+    "AI_Sellable",
+    "IsReadyToCommence",
+    "NeedsRepairs",
+    "C4Applied",
+    "NoCrew",
+    "HasBeenCaptured",
+    "ActuallyPlacedOnMap",
+    "IsDamaged",
+    "IsFogged",
+    "IsBeingRepaired",
+    "HasBuildUp",
+    "StuffEnabled",
+    "HasCloakingData",
+    "CloakRadius",
+    "Translucency",
+    "StorageFilledSlots",
+    "SecretProduction",
+    "UpgradeLevel",
+    "GateStage",
+    "DelayBeforeFiring"
+   ],
+   "functions_list": [
+    "BuildingClass::IsBeingDrained"
+   ],
+   "skipped_fields": [
+    [
+     "align_5C5",
+     "char[3]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "C4Timer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_544",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "FactoryRetryTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Anims",
+     "AnimClass *",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AnimStates",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DamageFireAnims",
+     "AnimClass *",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Upgrades",
+     "BuildingTypeClass *",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_5FC",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "GateTimer",
+     "RateTimer",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RepairProgress",
+     "StageClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_rect_63C",
+     "RectangleStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_coord_64C",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_int_658",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_65C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Overpowerers",
+     "DynamicVectorClass<InfantryClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Occupants",
+     "DynamicVectorClass<InfantryClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Audio7",
+     "AudioController",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Audio8",
+     "AudioController",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "CashProductionTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6E1",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6E2",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6E5",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ColorAdd",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_int_6FC",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_short_700",
+     "short",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PrismStage",
+     "PrismChargeState",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PrismTargetCoords",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "TankBunkerState",
+     "TankBunkerState",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "BuildingClass::AfterDestruction",
+     "BuildingClass::BeginMode",
+     "BuildingClass::BuildingClass",
+     "BuildingClass::CanBeOccupiedBy",
+     "BuildingClass::CheckFog",
+     "BuildingClass::ClearBunker",
+     "BuildingClass::CreateEndPost",
+     "BuildingClass::DestroyNthAnim",
+     "BuildingClass::DisableStuff",
+     "BuildingClass::DisableTemporal",
+     "BuildingClass::DrawInfoTipAndSpiedSelection",
+     "BuildingClass::EmptyBunker",
+     "BuildingClass::EnableStuff",
+     "BuildingClass::EnableTemporal",
+     "BuildingClass::FireLaser",
+     "BuildingClass::FirstActiveSWIdx",
+     "BuildingClass::Flash",
+     "BuildingClass::FreezeInFog",
+     "BuildingClass::GetCrewCount",
+     "BuildingClass::GetCurrentFrame",
+     "BuildingClass::GetFWFlags",
+     "BuildingClass::GetPowerDrain",
+     "BuildingClass::GetPowerOutput",
+     "BuildingClass::GetRadialIndicatorRange",
+     "BuildingClass::GetShapeNumber",
+     "BuildingClass::GetVoxelBarrelOffsetMatrix",
+     "BuildingClass::GoOffline",
+     "BuildingClass::GoOnline",
+     "BuildingClass::IsAllFogged",
+     "BuildingClass::IsTraversable",
+     "BuildingClass::KillOccupants",
+     "BuildingClass::MakeTraversable",
+     "BuildingClass::PlayAnim",
+     "BuildingClass::PlayNthAnim",
+     "BuildingClass::SecondActiveSWIdx",
+     "BuildingClass::SetRallypoint",
+     "BuildingClass::ToggleDamagedAnims",
+     "BuildingClass::UnloadBunker",
+     "BuildingClass::UpdateAnimations",
+     "BuildingClass::UpdateBunker"
+    ]
+   }
+  },
+  "BuildingTypeClass": {
+   "size": 6040,
+   "fields": 169,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "ArrayIndex",
+    "FoundationData",
+    "Buildup",
+    "BuildupLoaded",
+    "align_E24",
+    "GateCloseDelay",
+    "LightVisibility",
+    "LightIntensity",
+    "LightRedTint",
+    "LightGreenTint",
+    "LightBlueTint",
+    "ToOverlay",
+    "ToTile",
+    "BuildupSound",
+    "PackupSound",
+    "CreateUnitSound",
+    "UnitEnterSound",
+    "UnitExitSound",
+    "WorkingSound",
+    "NotWorkingSound",
+    "FreeUnit",
+    "SecretInfantry",
+    "SecretUnit",
+    "SecretBuilding",
+    "field_EB0",
+    "Adjacent",
+    "FoundationOutside",
+    "StartFacing",
+    "DeployFacing",
+    "PowerBonus",
+    "PowerDrain",
+    "ExtraPowerBonus",
+    "ExtraPowerDrain",
+    "Height",
+    "OccupyHeight",
+    "MidPoint",
+    "DoorStages",
+    "Upgrades",
+    "DeployingAnim",
+    "DeployingAnimLoaded",
+    "UnderDoorAnim",
+    "UnderDoorAnimLoaded",
+    "Rubble",
+    "RubbleLoaded",
+    "RoofDeployingAnim",
+    "RoofDeployingAnimLoaded",
+    "UnderRoofDoorAnim",
+    "UnderRoofDoorAnimLoaded",
+    "DoorAnim",
+    "SpecialZOverlay",
+    "SpecialZOverlayZAdjust",
+    "BibShape",
+    "BibShapeLoaded",
+    "NormalZAdjust",
+    "AntiAirValue",
+    "AntiArmorValue",
+    "AntiInfantryValue",
+    "ExtraLight",
+    "TogglePower",
+    "HasSpotlight",
+    "IsTemple",
+    "IsPlug",
+    "HoverPad",
+    "BaseNormal",
+    "EligibileForAllyBuilding",
+    "EligibleForDelayKill",
+    "NeedsEngineer",
+    "CaptureEvaEvent",
+    "ProduceCashStartup",
+    "ProduceCashAmount",
+    "ProduceCashDelay",
+    "InfantryGainSelfHeal",
+    "UnitsGainSelfHeal",
+    "RefinerySmokeFrames",
+    "Bib",
+    "Wall",
+    "Capturable",
+    "Powered",
+    "PoweredSpecial",
+    "Overpowerable",
+    "Spyable",
+    "CanC4",
+    "WantsExtraSpace",
+    "Unsellable",
+    "ClickRepairable",
+    "CanBeOccupied",
+    "CanOccupyFire",
+    "MaxNumberOccupants",
+    "ShowOccupantPips",
+    "NumberImpassableRows",
+    "Radar",
+    "SpySat",
+    "ChargeAnim",
+    "IsAnimDelayedFire",
+    "SiloDamage",
+    "UnitRepair",
+    "UnitReload",
+    "Bunker",
+    "Cloning",
+    "Grinding",
+    "UnitAbsorb",
+    "InfantryAbsorb",
+    "SecretLab",
+    "DoubleThick",
+    "Flat",
+    "DockUnload",
+    "Recoilless",
+    "HasStupidGuardMode",
+    "BridgeRepairHut",
+    "Gate",
+    "SAM",
+    "ConstructionYard",
+    "NukeSilo",
+    "Refinery",
+    "Weeder",
+    "WeaponsFactory",
+    "LaserFencePost",
+    "LaserFence",
+    "FirestormWall",
+    "Hospital",
+    "Armory",
+    "EMPulseCannon",
+    "TickTank",
+    "TurretAnimIsVoxel",
+    "BarrelAnimIsVoxel",
+    "CloakGenerator",
+    "SensorArray",
+    "ICBMLauncher",
+    "Artillary",
+    "Helipad",
+    "OrePurifier",
+    "FactoryPlant",
+    "InfantryCostBonus",
+    "UnitsCostBonus",
+    "AircraftCostBonus",
+    "BuildingsCostBonus",
+    "DefensesCostBonus",
+    "GDIBarracks",
+    "NODBarracks",
+    "YuriBarracks",
+    "ChargedAnimTime",
+    "DelayedFireDelay",
+    "SuperWeapon",
+    "SuperWeapon2",
+    "GateStages",
+    "PowersUpToLevel",
+    "DamagedDoor",
+    "InvisibleInGame",
+    "TerrainPalette",
+    "PlaceAnywhere",
+    "ExtraDamageStage",
+    "AIBuildThis",
+    "IsBaseDefense",
+    "CloakRadiusInCells",
+    "ConcentricRadialIndicator",
+    "PsychicDetectionRadius",
+    "BarrelStartPitch",
+    "VoxelBarrelScale",
+    "DemandLoad",
+    "DemandLoadBuildup",
+    "FreeBuildup",
+    "IsThreatRatingNode",
+    "PrimaryFireDualOffset",
+    "ProtectWithWall",
+    "CanHideThings",
+    "CrateBeneath",
+    "LeaveRubble",
+    "CrateBeneathIsMoney",
+    "NumberOfDocks"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "align_1794",
+     "DWORD",
+     "member not found in the YRpp header"
+    ],
+    [
+     "BuildCat",
+     "BuildCat",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "HalfDamageSmokeLocation1",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "HalfDamageSmokeLocation2",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PrimaryFirePixelOffset",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SecondaryFirePixelOffset",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "BuildupFile",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PowersUpBuilding",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Factory",
+     "AbstractType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "TargetCoordOffset",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ExitCoord",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Foundation",
+     "Foundation",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "BuildingAnimFrame",
+     "BuildingAnimFrameStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "BuildingAnim",
+     "BuildingAnimStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ZShapePointMove",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_1538",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_153C",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_1540",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_1544",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "MuzzleFlash",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DamageFireOffset",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "QueueingCell",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RemoveOccupy",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AddOccupy",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoxelBarrelFile",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoxelBarrelOffsetToPitchPivotPoint",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoxelBarrelOffsetToRotatePivotPoint",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoxelBarrelOffsetToBuildingPivotPoint",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoxelBarrelOffsetToBarrelEnd",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "TheaterSpecificID",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DockingOffsets",
+     "VectorClass<CoordStruct>",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "BuildingTypeClass::BuildingTypeClass",
+     "BuildingTypeClass::CanPlaceHere",
+     "BuildingTypeClass::ClearBuildUp",
+     "BuildingTypeClass::FindOrAllocate",
+     "BuildingTypeClass::GetFoundationHeight",
+     "BuildingTypeClass::GetFoundationWidth",
+     "BuildingTypeClass::IsVehicle"
+    ]
+   }
+  },
+  "BulletClass": {
+   "size": 352,
+   "fields": 16,
+   "functions": 0,
+   "entry": {
+    "element": "BulletClass",
+    "address": 11070784,
+    "bound": true
+   },
+   "fields_list": [
+    "Type",
+    "Owner",
+    "Bright",
+    "CourseLock",
+    "CourseLockCounter",
+    "Target",
+    "Speed",
+    "InheritedColor",
+    "WH",
+    "AnimFrame",
+    "AnimRateCounter",
+    "WeaponType",
+    "DamageMultiplier",
+    "NextAnim",
+    "SpawnNextAnim",
+    "Range"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "unknown_B4",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Data",
+     "BulletData",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_E4",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Velocity",
+     "BulletVelocity",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_100",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_104",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_118",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_11C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_120",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SourceCoords",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "TargetCoords",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LastMapCoords",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "BulletClass::ApplyRadiationToCell",
+     "BulletClass::BulletClass",
+     "BulletClass::Construct",
+     "BulletClass::Detonate",
+     "BulletClass::Explode",
+     "BulletClass::InitScalable",
+     "BulletClass::LoseTarget",
+     "BulletClass::NukeMaker",
+     "BulletClass::Shrapnel"
+    ]
+   }
+  },
+  "BulletTypeClass": {
+   "size": 760,
+   "fields": 42,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "Airburst",
+    "Floater",
+    "SubjectToCliffs",
+    "SubjectToElevation",
+    "SubjectToWalls",
+    "VeryHigh",
+    "Shadow",
+    "Arcing",
+    "Dropping",
+    "Level",
+    "Inviso",
+    "Proximity",
+    "Ranged",
+    "NoRotate",
+    "Inaccurate",
+    "FlakScatter",
+    "AA",
+    "AG",
+    "Degenerates",
+    "Bouncy",
+    "AnimPalette",
+    "FirersPalette",
+    "Cluster",
+    "AirburstWeapon",
+    "ShrapnelWeapon",
+    "ShrapnelCount",
+    "DetonationAltitude",
+    "Vertical",
+    "Elasticity",
+    "Acceleration",
+    "Color",
+    "Trailer",
+    "ROT",
+    "CourseLockDuration",
+    "SpawnDelay",
+    "ScaledSpawnDelay",
+    "Scalable",
+    "Arm",
+    "AnimLow",
+    "AnimHigh",
+    "AnimRate",
+    "Flat"
+   ],
+   "functions_list": [],
+   "skipped_fields": [],
+   "skipped_functions": {
+    "verdict": [
+     "BulletTypeClass::BulletTypeClass",
+     "BulletTypeClass::CreateBullet",
+     "BulletTypeClass::FindOrAllocate"
+    ]
+   }
+  },
+  "CaptureManagerClass": {
+   "size": 80,
+   "fields": 6,
+   "functions": 3,
+   "entry": {
+    "element": "CaptureManagerClass",
+    "address": 9036016,
+    "bound": true
+   },
+   "fields_list": [
+    "MaxControlNodes",
+    "InfiniteMindControl",
+    "OverloadDeathSoundPlayed",
+    "OverloadPipState",
+    "Owner",
+    "OverloadDamageDelay"
+   ],
+   "functions_list": [
+    "CaptureManagerClass::CannotControlAnyMore",
+    "CaptureManagerClass::IsControllingSomething",
+    "CaptureManagerClass::GetControlledCount"
+   ],
+   "skipped_fields": [
+    [
+     "ControlNodes",
+     "DynamicVectorClass<ControlNode*>",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "CaptureManagerClass::CanCapture",
+     "CaptureManagerClass::CaptureManagerClass",
+     "CaptureManagerClass::CaptureUnit",
+     "CaptureManagerClass::DecideUnitFate",
+     "CaptureManagerClass::DrawLinks",
+     "CaptureManagerClass::FreeAll",
+     "CaptureManagerClass::FreeUnit",
+     "CaptureManagerClass::HandleOverload",
+     "CaptureManagerClass::IsOverloading",
+     "CaptureManagerClass::NeedsToDrawLinks"
+    ],
+    "parameter is not a scalar": [
+     "CaptureManagerClass::GetOriginalOwner"
+    ]
+   }
+  },
+  "CellClass": {
+   "size": 328,
+   "fields": 43,
+   "functions": 1,
+   "entry": null,
+   "fields_list": [
+    "BridgeOwnerCell",
+    "LightConvert",
+    "IsoTileTypeIndex",
+    "AttachedTag",
+    "Rubble",
+    "OverlayTypeIndex",
+    "SmudgeTypeIndex",
+    "WallOwnerIndex",
+    "InfantryOwnerIndex",
+    "AltInfantryOwnerIndex",
+    "RedrawFrame",
+    "CloakedByHouses",
+    "BaseSpacerOfHouses",
+    "Jumpjet",
+    "FirstObject",
+    "AltObject",
+    "RadLevel",
+    "RadSite",
+    "PixelFX",
+    "OccupyHeightsCoveringMe",
+    "Intensity",
+    "Ambient",
+    "Intensity_Normal",
+    "Intensity_Terrain",
+    "Color1_Blue",
+    "Color2_Red",
+    "Color2_Green",
+    "Color2_Blue",
+    "TubeIndex",
+    "IsIceGrowthAllowed",
+    "Height",
+    "Level",
+    "SlopeIndex",
+    "OverlayData",
+    "SmudgeData",
+    "Visibility",
+    "Foggedness",
+    "BlockedNeighbours",
+    "OccupationFlags",
+    "AltOccupationFlags",
+    "ShroudCounter",
+    "GapsCoveringThisCell",
+    "VisibilityChanged"
+   ],
+   "functions_list": [
+    "CellClass::GetTunnel"
+   ],
+   "skipped_fields": [
+    [
+     "SensorsOfHouses",
+     "unsigned short[24]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "DisguiseSensorsOfHouses",
+     "unsigned short[24]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_123",
+     "BYTE",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_139",
+     "BYTE[3]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "MapCoords",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "FoggedObjects",
+     "DynamicVectorClass<FoggedObjectClass*>*",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_30",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Passability",
+     "PassabilityType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_5C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_60",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "InViewportRect",
+     "RectangleStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LandType",
+     "LandType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_118",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_11D",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AltFlags",
+     "AltCellFlags",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_13C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Flags",
+     "CellFlags",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "CellClass::ActivateVeins",
+     "CellClass::AddContent",
+     "CellClass::BlowUpBridge",
+     "CellClass::CalculateLightSourceLighting",
+     "CellClass::CanThisExistHere",
+     "CellClass::CanTiberiumGerminate",
+     "CellClass::CellClass",
+     "CellClass::ChainReaction",
+     "CellClass::CleanFog",
+     "CellClass::ClearFoggedObjects",
+     "CellClass::CollectCrate",
+     "CellClass::ConnectsToOverlay",
+     "CellClass::DamageWall",
+     "CellClass::DrawObjectsCloaked",
+     "CellClass::DrawOverlay",
+     "CellClass::DrawOverlayShadow",
+     "CellClass::FindInfantrySubposition",
+     "CellClass::FindObjectOfType",
+     "CellClass::FindTechnoNearestTo",
+     "CellClass::FogCell",
+     "CellClass::GetAircraft",
+     "CellClass::GetBuilding",
+     "CellClass::GetCellCoords",
+     "CellClass::GetContainedTiberiumIndex",
+     "CellClass::GetContainedTiberiumValue",
+     "CellClass::GetContainingRect",
+     "CellClass::GetFloorHeight",
+     "CellClass::GetInfantry",
+     "CellClass::GetNeighbourCell",
+     "CellClass::GetRadLevel",
+     "CellClass::GetSomeObject",
+     "CellClass::GetTerrain",
+     "CellClass::GetUIName",
+     "CellClass::GetUnit",
+     "CellClass::IncreaseShroudCounter",
+     "CellClass::IncreaseTiberium",
+     "CellClass::InitLightConvert",
+     "CellClass::IsClearToMove",
+     "CellClass::IsFogged",
+     "CellClass::IsRadiated",
+     "CellClass::IsShrouded",
+     "CellClass::MarkForRedraw",
+     "CellClass::ProcessColourComponents",
+     "CellClass::RadLevel_Decrease",
+     "CellClass::RadLevel_Increase",
+     "CellClass::RecalcAttributes",
+     "CellClass::ReduceShroudCounter",
+     "CellClass::ReduceTiberium",
+     "CellClass::RemoveContent",
+     "CellClass::ReplaceTag",
+     "CellClass::RevealCellObjects",
+     "CellClass::ScatterContent",
+     "CellClass::SetMapCoords",
+     "CellClass::SetWallOwner",
+     "CellClass::SetupLAT",
+     "CellClass::ShapeRect",
+     "CellClass::SpreadTiberium",
+     "CellClass::TryAssignJumpjet",
+     "CellClass::Unshroud",
+     "CellClass::UpdateCellLighting",
+     "CellClass::UpdateThreat"
+    ]
+   }
+  },
+  "ColorScheme": {
+   "size": 828,
+   "fields": 4,
+   "functions": 0,
+   "entry": {
+    "element": "ColorScheme",
+    "address": 11556048,
+    "bound": true
+   },
+   "fields_list": [
+    "ArrayIndex",
+    "LightConvert",
+    "ShadeCount",
+    "MainShadeIndex"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Colors",
+     "BytePalette",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ID",
+     "char*",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "BaseColor",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "ColorScheme::ColorScheme",
+     "ColorScheme::FindByName",
+     "ColorScheme::GeneratePalette",
+     "ColorScheme::GetNumberOfSchemes",
+     "ColorScheme::GetPaletteSchemesFromIterator",
+     "ColorScheme::~ColorScheme"
+    ]
+   }
+  },
+  "ConvertClass": {
+   "size": 392,
+   "fields": 8,
+   "functions": 0,
+   "entry": {
+    "element": "ConvertClass",
+    "address": 9039096,
+    "bound": true
+   },
+   "fields_list": [
+    "BytesPerPixel",
+    "ShadeCount",
+    "FullColorData",
+    "PaletteData",
+    "ByteColorData",
+    "CurrentZRemap",
+    "HalfTranslucencyMask",
+    "QuatTranslucencyMask"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "ConvertClass vftable pointer",
+     "",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Blitters",
+     "Blitter*",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RLEBlitters",
+     "RLEBlitter*",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "ConvertClass::ConvertClass",
+     "ConvertClass::CreateFromFile",
+     "ConvertClass::SelectPlainBlitter",
+     "ConvertClass::SelectRLEBlitter"
+    ]
+   }
+  },
+  "DiskLaserClass": {
+   "size": 64,
+   "fields": 4,
+   "functions": 0,
+   "entry": {
+    "element": "DiskLaserClass",
+    "address": 9044488,
+    "bound": true
+   },
+   "fields_list": [
+    "Owner",
+    "Target",
+    "Weapon",
+    "Damage"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "unknown_30",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_34",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_38",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "DiskLaserClass::DiskLaserClass",
+     "DiskLaserClass::Fire",
+     "DiskLaserClass::PointerGotInvalid"
+    ]
+   }
+  },
+  "EBolt": {
+   "size": 48,
+   "fields": 5,
+   "functions": 0,
+   "entry": {
+    "element": "EBolt",
+    "address": 9047688,
+    "bound": true
+   },
+   "fields_list": [
+    "Random",
+    "Owner",
+    "WeaponSlot",
+    "Lifetime",
+    "AlternateColor"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Point1",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Point2",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_18",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "EBolt::ClearOwner",
+     "EBolt::EBolt",
+     "EBolt::Fire",
+     "EBolt::GetSourceCoords",
+     "EBolt::SetOwner",
+     "EBolt::~EBolt"
+    ]
+   }
+  },
+  "FactoryClass": {
+   "size": 116,
+   "fields": 9,
+   "functions": 3,
+   "entry": {
+    "element": "FactoryClass",
+    "address": 11025968,
+    "bound": true
+   },
+   "fields_list": [
+    "Object",
+    "OnHold",
+    "IsDifferent",
+    "Balance",
+    "OriginalBalance",
+    "SpecialItem",
+    "Owner",
+    "IsSuspended",
+    "IsManual"
+   ],
+   "functions_list": [
+    "FactoryClass::GetProgress",
+    "FactoryClass::IsDone",
+    "FactoryClass::GetCostPerStep"
+   ],
+   "skipped_fields": [
+    [
+     "align_5E",
+     "BYTE[2]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Production",
+     "StageClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "QueuedObjects",
+     "DynamicVectorClass<TechnoTypeClass*>",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "FactoryClass::AbandonProduction",
+     "FactoryClass::CompletedProduction",
+     "FactoryClass::CountTotal",
+     "FactoryClass::DemandProduction",
+     "FactoryClass::FactoryClass",
+     "FactoryClass::GetBuildTimeFrames",
+     "FactoryClass::HasProgressChanged",
+     "FactoryClass::RemoveOneFromQueue",
+     "FactoryClass::SetObject",
+     "FactoryClass::StartProduction",
+     "FactoryClass::Suspend",
+     "FactoryClass::Unsuspend"
+    ],
+    "parameter is not a scalar": [
+     "FactoryClass::IsQueued"
+    ]
+   }
+  },
+  "FootClass": {
+   "size": 1728,
+   "fields": 34,
+   "functions": 0,
+   "entry": {
+    "element": "FootClass",
+    "address": 9125312,
+    "bound": true
+   },
+   "fields_list": [
+    "PlanningPathIdx",
+    "WalkedFramesSoFar",
+    "IsMoveSoundPlaying",
+    "MoveSoundDelay",
+    "SpeedPercentage",
+    "SpeedMultiplier",
+    "Destination",
+    "LastDestination",
+    "MegaDestination",
+    "MegaTarget",
+    "HaveAttackMoveTarget",
+    "Team",
+    "NextTeamMember",
+    "PathWaitTimes",
+    "TubeIndex",
+    "TubeFaceIndex",
+    "WaypointIndex",
+    "ShouldScatterInNextIdle",
+    "IsScanLimited",
+    "IsInitiated",
+    "ShouldScanForTarget",
+    "IsDeploying",
+    "IsFiring",
+    "ShouldEnterAbsorber",
+    "ShouldEnterOccupiable",
+    "ShouldGarrisonStructure",
+    "ParasiteEatingMe",
+    "LastBeParasitedStartFrame",
+    "ParasiteImUsing",
+    "IsAttackedByLocomotor",
+    "IsLetGoByLocomotor",
+    "IsCrushingSomething",
+    "FrozenStill",
+    "IsWaitingBlockagePath"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "MoveSoundAudioController",
+     "struct AudioController",
+     "member not found in the YRpp header"
+    ],
+    [
+     "NavQueue",
+     "class DynamicVectorClass<class AbstractClass *>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "PathDelayTimer",
+     "struct TimerStruct<struct FrameTimer>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "SightTimer",
+     "struct TimerStruct<struct FrameTimer>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "BlockagePathTimer",
+     "struct TimerStruct<struct FrameTimer>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Locomotor",
+     "class _com_ptr_t<class _com_IIID_getter<struct ILocomotion, &__ILocomotion_IID_getter> >",
+     "member not found in the YRpp header"
+    ],
+    [
+     "ParalysisTimer",
+     "struct TimerStruct<struct FrameTimer>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "WaypointNearbyAccessibleCellDelta",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaypointCell",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_52C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_530",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_534",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "CurrentMapCoords",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LastMapCoords",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LastFlightMapCoords",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "CurrentJumpjetMapCoords",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "CurrentTunnelCoords",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_5A0",
+     "AbstractClass*",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "MegaMission",
+     "Mission",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_5D0",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_5DC",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PathDirections",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_point3d_678",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_68B",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_68E",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6AC",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6AF",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6B0",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6B1",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6B2",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6B3",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6B4",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_6B8",
+     "bool",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "FootClass::AbortMotion",
+     "FootClass::CanBeRecruited",
+     "FootClass::ClearNavigationList",
+     "FootClass::CreateWakes",
+     "FootClass::EnterAsPassenger",
+     "FootClass::FindPath",
+     "FootClass::FootClass",
+     "FootClass::FootClass_ImbueLocomotor",
+     "FootClass::GreatestThreat",
+     "FootClass::Jumpjet_LocationClear",
+     "FootClass::Jumpjet_OccupyCell",
+     "FootClass::Mission_AreaGuard",
+     "FootClass::MoveToTiberium",
+     "FootClass::MoveToWeed",
+     "FootClass::QueueNavigationList",
+     "FootClass::RemoveFirstPassenger",
+     "FootClass::RemovePassenger",
+     "FootClass::UpdatePassengerCoords",
+     "FootClass::UpdatePathfinding"
+    ]
+   }
+  },
+  "InfantryTypeClass": {
+   "size": 3792,
+   "fields": 31,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "ArrayIndex",
+    "Sequence",
+    "FireUp",
+    "FireProne",
+    "SecondaryFire",
+    "SecondaryProne",
+    "EnterWaterSound",
+    "LeaveWaterSound",
+    "Cyborg",
+    "NotHuman",
+    "Ivan",
+    "DirectionDistance",
+    "Occupier",
+    "Assaulter",
+    "HarvestRate",
+    "Fearless",
+    "Crawls",
+    "Infiltrate",
+    "Fraidycat",
+    "TiberiumProof",
+    "Civilian",
+    "C4",
+    "Engineer",
+    "Agent",
+    "Thief",
+    "VehicleThief",
+    "Doggie",
+    "Deployer",
+    "DeployedCrushable",
+    "UseOwnName",
+    "JumpJetTurn"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "align_ECC",
+     "DWORD",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Pip",
+     "PipIndex",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "OccupyPip",
+     "PipIndex",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "OccupyWeapon",
+     "WeaponStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "EliteOccupyWeapon",
+     "WeaponStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DeadBodies",
+     "TypeList<AnimTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DeathAnims",
+     "TypeList<AnimTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceComment",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "InfantryTypeClass::FindOrAllocate",
+     "InfantryTypeClass::InfantryTypeClass"
+    ]
+   }
+  },
+  "LightConvertClass": {
+   "size": 436,
+   "fields": 5,
+   "functions": 0,
+   "entry": {
+    "element": "LightConvertClass",
+    "address": 8910488,
+    "bound": true
+   },
+   "fields_list": [
+    "UsedPalette1",
+    "UsedPalette2",
+    "IndexesToIgnore",
+    "RefCount",
+    "Tinted"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "align_1B1",
+     "BYTE[3]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Color1",
+     "TintStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Color2",
+     "TintStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "LightConvertClass::InitLightConvert",
+     "LightConvertClass::LightConvertClass",
+     "LightConvertClass::UpdateColors"
+    ]
+   }
+  },
+  "LineTrail": {
+   "size": 528,
+   "fields": 3,
+   "functions": 0,
+   "entry": {
+    "element": "LineTrail",
+    "address": 11258744,
+    "bound": true
+   },
+   "fields_list": [
+    "Owner",
+    "Decrement",
+    "ActiveSlot"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Color",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Trails",
+     "LineTrailNode",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "LineTrail::DeleteAll",
+     "LineTrail::LineTrail",
+     "LineTrail::SetDecrement",
+     "LineTrail::~LineTrail"
+    ]
+   }
+  },
+  "MixFileClass": {
+   "size": 40,
+   "fields": 7,
+   "functions": 0,
+   "entry": {
+    "element": "MixFileClass",
+    "address": 8932752,
+    "bound": true
+   },
+   "fields_list": [
+    "Blowfish",
+    "Encryption",
+    "CountFiles",
+    "FileSize",
+    "FileStartOffset",
+    "Headers",
+    "field_24"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "class Node<class MixFileClass> (primary base)",
+     "",
+     "member not found in the YRpp header"
+    ],
+    [
+     "FileName",
+     "const char*",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "MixFileClass::Bootstrap",
+     "MixFileClass::DestroyCache",
+     "MixFileClass::MixFileClass",
+     "MixFileClass::Offset",
+     "MixFileClass::Retrieve"
+    ]
+   }
+  },
+  "NodeNameType": {
+   "size": 133,
+   "fields": 12,
+   "functions": 0,
+   "entry": {
+    "element": "NodeNameType",
+    "address": 11065972,
+    "bound": true
+   },
+   "fields_list": [
+    "Country",
+    "InitialCountry",
+    "Color",
+    "InitialColor",
+    "StartPoint",
+    "InitialStartPoint",
+    "Team",
+    "InitialTeam",
+    "SpectatorFlag",
+    "HouseIndex",
+    "Time",
+    "Clan"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Name",
+     "wchar_t[20]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Address",
+     "sockaddr_in",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Serial",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_int_77",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_int_7F",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_byte_83",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_byte_84",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {}
+  },
+  "ObjectClass": {
+   "size": 172,
+   "fields": 23,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "FallRate",
+    "NextObject",
+    "AttachedTag",
+    "AttachedBomb",
+    "CustomSound",
+    "BombVisible",
+    "Health",
+    "EstimatedHealth",
+    "IsOnMap",
+    "NeedsRedraw",
+    "InLimbo",
+    "InOpenToppedTransport",
+    "IsSelected",
+    "HasParachute",
+    "Parachute",
+    "OnBridge",
+    "IsFallingDown",
+    "WasFallingDown",
+    "IsABomb",
+    "IsAlive",
+    "IsInLogic",
+    "IsVisible",
+    "LineTrailer"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "AmbientSoundController",
+     "struct AudioController",
+     "member not found in the YRpp header"
+    ],
+    [
+     "CustomSoundController",
+     "struct AudioController",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_69",
+     "BYTE[3]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_75",
+     "BYTE[3]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_85",
+     "BYTE[3]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_91",
+     "BYTE[3]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_99",
+     "BYTE[2]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "unknown_24",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_28",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_78",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_7C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LastLayer",
+     "Layer",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Location",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "ObjectClass::AttachTrigger",
+     "ObjectClass::DrawALinkTo",
+     "ObjectClass::GetCellLevel",
+     "ObjectClass::GetHealthStatus",
+     "ObjectClass::GetRenderCoords",
+     "ObjectClass::GetYSort",
+     "ObjectClass::IsCrushable",
+     "ObjectClass::IsGreenHP",
+     "ObjectClass::IsInAir",
+     "ObjectClass::IsOnFloor",
+     "ObjectClass::IsRedHP",
+     "ObjectClass::IsSurfaced",
+     "ObjectClass::IsYellowHP",
+     "ObjectClass::ReplaceTag",
+     "ObjectClass::SetHealthPercentage",
+     "ObjectClass::SpawnParachuted",
+     "ObjectClass::UnInit"
+    ]
+   }
+  },
+  "OverlayTypeClass": {
+   "size": 700,
+   "fields": 18,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "ArrayIndex",
+    "CellAnim",
+    "DamageLevels",
+    "Strength",
+    "Wall",
+    "Tiberium",
+    "Crate",
+    "CrateTrigger",
+    "NoUseTileLandType",
+    "IsVeinholeMonster",
+    "IsVeins",
+    "ImageLoaded",
+    "Explodes",
+    "ChainReaction",
+    "Overrides",
+    "DrawFlat",
+    "IsRubble",
+    "IsARock"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "LandType",
+     "LandType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RadarColor",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "OverlayTypeClass::OverlayTypeClass"
+    ]
+   }
+  },
+  "ParasiteClass": {
+   "size": 88,
+   "fields": 6,
+   "functions": 0,
+   "entry": {
+    "element": "ParasiteClass",
+    "address": 11290896,
+    "bound": true
+   },
+   "fields_list": [
+    "Owner",
+    "Victim",
+    "GrappleAnim",
+    "GrappleAnimFrame",
+    "GrappleAnimDelay",
+    "GrappleAnimGotInvalid"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "SuppressionTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DamageDeliveryTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "GrappleState",
+     "ParasiteState",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "ParasiteClass::CanExistOnVictimCell",
+     "ParasiteClass::CanInfect",
+     "ParasiteClass::ExitUnit",
+     "ParasiteClass::ParasiteClass",
+     "ParasiteClass::TryInfect",
+     "ParasiteClass::UpdateGrapple",
+     "ParasiteClass::UpdateSquid"
+    ]
+   }
+  },
+  "ParticleClass": {
+   "size": 312,
+   "fields": 8,
+   "functions": 0,
+   "entry": {
+    "element": "ParticleClass",
+    "address": 11025864,
+    "bound": true
+   },
+   "fields_list": [
+    "Type",
+    "Speed",
+    "ParticleSystem",
+    "RemainingEC",
+    "RemainingDC",
+    "StateAIAdvance",
+    "StartStateAI",
+    "Translucency"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "unknown_B0",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_B1",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_B2",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_B4",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_B8",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_BC",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Velocity",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_CC",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_double_D0",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_D8",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_DC",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_E0",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_coords_E8",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_coords_F4",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_coords_100",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_vector3d_10C",
+     "Vector3D<float>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_vector3d_118",
+     "Vector3D<float>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_12D",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_130",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_131",
+     "BYTE",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "ParticleClass::ParticleClass"
+    ]
+   }
+  },
+  "ParticleSystemTypeClass": {
+   "size": 784,
+   "fields": 20,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "HoldsWhat",
+    "Spawns",
+    "SpawnFrames",
+    "Slowdown",
+    "ParticleCap",
+    "SpawnRadius",
+    "SpawnCutoff",
+    "SpawnTranslucencyCutoff",
+    "Lifetime",
+    "ParticlesPerCoord",
+    "SpiralDeltaPerCoord",
+    "SpiralRadius",
+    "PositionPerturbationCoefficient",
+    "MovementPerturbationCoefficient",
+    "VelocityPerturbationCoefficient",
+    "SpawnSparkPercentage",
+    "SparkSpawnFrames",
+    "LightSize",
+    "Laser",
+    "OneFrameLight"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "BehavesLike",
+     "BehavesLike",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SpawnDirection",
+     "Vector3D<float>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LaserColor",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "ParticleSystemTypeClass::FindOrAllocate",
+     "ParticleSystemTypeClass::ParticleSystemTypeClass"
+    ]
+   }
+  },
+  "ParticleTypeClass": {
+   "size": 792,
+   "fields": 25,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "XVelocity",
+    "YVelocity",
+    "MinZVelocity",
+    "ZVelocityRange",
+    "ColorSpeed",
+    "MaxDC",
+    "MaxEC",
+    "Warhead",
+    "Damage",
+    "StartFrame",
+    "NumLoopFrames",
+    "Translucency",
+    "WindEffect",
+    "Velocity",
+    "Deacc",
+    "Radius",
+    "DeleteOnStateLimit",
+    "EndStateAI",
+    "StartStateAI",
+    "StateAIAdvance",
+    "FinalDamageState",
+    "Translucent25State",
+    "Translucent50State",
+    "Normalized",
+    "NextParticle"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "NextParticleOffset",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ColorList",
+     "TypeList<RGBClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "StartColor1",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "StartColor2",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "BehavesLike",
+     "BehavesLike",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "ParticleTypeClass::ParticleTypeClass"
+    ]
+   }
+  },
+  "PlanningTokenClass": {
+   "size": 156,
+   "fields": 7,
+   "functions": 0,
+   "entry": {
+    "element": "PlanningTokenClass",
+    "address": 11291768,
+    "bound": true
+   },
+   "fields_list": [
+    "field_1C",
+    "field_1D",
+    "field_8C",
+    "ClosedLoopNodeCount",
+    "StepsToClosedLoop",
+    "field_98",
+    "field_99"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "OwnerUnit",
+     "TechnoClass *",
+     "member not found in the YRpp header"
+    ],
+    [
+     "PlanningNodes",
+     "DynamicVectorClass<PlanningNodeClass*>",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {}
+  },
+  "RGBClass": {
+   "size": 3,
+   "fields": 2,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "Green",
+    "Blue"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Red",
+     "unsigned char",
+     "member not found in the YRpp header"
+    ]
+   ],
+   "skipped_functions": {}
+  },
+  "RadBeam": {
+   "size": 200,
+   "fields": 3,
+   "functions": 0,
+   "entry": {
+    "element": "RadBeam",
+    "address": 11553376,
+    "bound": true
+   },
+   "fields_list": [
+    "Owner",
+    "Period",
+    "Amplitude"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "unknown_0",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_8",
+     "byte",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Type",
+     "RadBeamType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_14",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_18",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Color",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SourceLocation",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "TargetLocation",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_48",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_50",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_54",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_58",
+     "byte",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_5C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_60",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_64",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_68",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AnotherLocation",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_7C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_80",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_88",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_8C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AndAnotherLocation",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_9C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_A0",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_A4",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_A8",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_AC",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_B0",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_B4",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_B8",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_C0",
+     "byte",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_C4",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "RadBeam::Allocate"
+    ]
+   }
+  },
+  "RadSiteClass": {
+   "size": 116,
+   "fields": 10,
+   "functions": 2,
+   "entry": {
+    "element": "RadSiteClass",
+    "address": 11553744,
+    "bound": true
+   },
+   "fields_list": [
+    "LightSource",
+    "Spread",
+    "SpreadInLeptons",
+    "RadLevel",
+    "LevelSteps",
+    "Intensity",
+    "IntensitySteps",
+    "IntensityDecrement",
+    "RadDuration",
+    "RadTimeLeft"
+   ],
+   "functions_list": [
+    "RadSiteClass::GetSpread",
+    "RadSiteClass::GetRadLevel"
+   ],
+   "skipped_fields": [
+    [
+     "RadLevelTimer",
+     "struct TimerStruct<struct FrameTimer>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "RadLightTimer",
+     "struct TimerStruct<struct FrameTimer>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "BaseCell",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Tint",
+     "TintStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "RadSiteClass::Activate",
+     "RadSiteClass::Add",
+     "RadSiteClass::Deactivate",
+     "RadSiteClass::DecreaseLight",
+     "RadSiteClass::DecreaseRadiation",
+     "RadSiteClass::GetRadLevelAt",
+     "RadSiteClass::RadSiteClass",
+     "RadSiteClass::Radiate",
+     "RadSiteClass::SetBaseCell",
+     "RadSiteClass::SetRadLevel",
+     "RadSiteClass::SetSpread"
+    ]
+   }
+  },
+  "SHPStruct": {
+   "size": 8,
+   "fields": 4,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "Type",
+    "Width",
+    "Height",
+    "Frames"
+   ],
+   "functions_list": [],
+   "skipped_fields": [],
+   "skipped_functions": {
+    "verdict": [
+     "SHPStruct::GetColor",
+     "SHPStruct::GetData",
+     "SHPStruct::GetFrameBounds",
+     "SHPStruct::GetPixels",
+     "SHPStruct::HasCompression",
+     "SHPStruct::Load",
+     "SHPStruct::Unload",
+     "SHPStruct::~SHPStruct"
+    ]
+   }
+  },
+  "ScriptTypeClass": {
+   "size": 564,
+   "fields": 3,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "ArrayIndex",
+    "IsGlobal",
+    "ActionsCount"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "ScriptActions",
+     "ScriptActionNode",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "ScriptTypeClass::FindOrAllocate",
+     "ScriptTypeClass::LoadFromINIList",
+     "ScriptTypeClass::ScriptTypeClass"
+    ]
+   }
+  },
+  "SlaveManagerClass": {
+   "size": 100,
+   "fields": 6,
+   "functions": 0,
+   "entry": {
+    "element": "SlaveManagerClass",
+    "address": 11580912,
+    "bound": true
+   },
+   "fields_list": [
+    "Owner",
+    "SlaveType",
+    "SlaveCount",
+    "RegenRate",
+    "ReloadRate",
+    "LastScanFrame"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "SlaveNodes",
+     "DynamicVectorClass<SlaveControl*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RespawnTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "State",
+     "SlaveManagerStatus",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "SlaveManagerClass::AllGuard",
+     "SlaveManagerClass::CreateSlave",
+     "SlaveManagerClass::Deploy2",
+     "SlaveManagerClass::Killed",
+     "SlaveManagerClass::LostSlave",
+     "SlaveManagerClass::SetOwner",
+     "SlaveManagerClass::ShouldWakeUpNow",
+     "SlaveManagerClass::SlaveManagerClass"
+    ]
+   }
+  },
+  "SpawnManagerClass": {
+   "size": 116,
+   "fields": 7,
+   "functions": 0,
+   "entry": {
+    "element": "SpawnManagerClass",
+    "address": 11581568,
+    "bound": true
+   },
+   "fields_list": [
+    "Owner",
+    "SpawnType",
+    "SpawnCount",
+    "RegenRate",
+    "ReloadRate",
+    "Target",
+    "NewTarget"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "SpawnedNodes",
+     "DynamicVectorClass<SpawnControl*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "UpdateTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SpawnTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Status",
+     "SpawnManagerStatus",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "SpawnManagerClass::CountAliveSpawns",
+     "SpawnManagerClass::CountDockedSpawns",
+     "SpawnManagerClass::CountLaunchingSpawns",
+     "SpawnManagerClass::KillNodes",
+     "SpawnManagerClass::ResetTarget",
+     "SpawnManagerClass::SetTarget",
+     "SpawnManagerClass::SpawnManagerClass",
+     "SpawnManagerClass::UnlinkPointer",
+     "SpawnManagerClass::UpdateTarget"
+    ]
+   }
+  },
+  "SuperClass": {
+   "size": 128,
+   "fields": 14,
+   "functions": 3,
+   "entry": {
+    "element": "SuperClass",
+    "address": 11025592,
+    "bound": true
+   },
+   "fields_list": [
+    "CustomChargeTime",
+    "Type",
+    "Owner",
+    "BlinkState",
+    "SpecialSoundDuration",
+    "CanHold",
+    "Animation",
+    "AnimationGotInvalid",
+    "IsPresent",
+    "IsOneTime",
+    "IsReady",
+    "IsSuspended",
+    "ReadyFrame",
+    "CameoChargeState"
+   ],
+   "functions_list": [
+    "SuperClass::GetRechargeTime",
+    "SuperClass::CanFire",
+    "SuperClass::ShouldDrawProgress"
+   ],
+   "skipped_fields": [
+    [
+     "RechargeTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "BlinkTimer",
+     "LARGE_INTEGER",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SpecialSoundLocation",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ChronoMapCoords",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ChargeDrainState",
+     "ChargeDrainState",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "SuperClass::AnimStage",
+     "SuperClass::ClickFire",
+     "SuperClass::CreateChronoAnim",
+     "SuperClass::Grant",
+     "SuperClass::HasChargeProgressed",
+     "SuperClass::Launch",
+     "SuperClass::Lose",
+     "SuperClass::NameReadiness",
+     "SuperClass::Reset",
+     "SuperClass::ResetRechargeTime",
+     "SuperClass::SetCharge",
+     "SuperClass::SetOnHold",
+     "SuperClass::SetReadiness",
+     "SuperClass::SetRechargeTime",
+     "SuperClass::ShouldFlashTab",
+     "SuperClass::StopPreclickAnim",
+     "SuperClass::SuperClass"
+    ]
+   }
+  },
+  "SuperWeaponTypeClass": {
+   "size": 256,
+   "fields": 23,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "ArrayIndex",
+    "WeaponType",
+    "RechargeVoice",
+    "ChargingVoice",
+    "ImpatientVoice",
+    "SuspendVoice",
+    "RechargeTime",
+    "SidebarImage",
+    "SpecialSound",
+    "StartSound",
+    "AuxBuilding",
+    "UseChargeDrain",
+    "IsPowered",
+    "DisableableFromShell",
+    "FlashSidebarTabFrames",
+    "AIDefendAgainst",
+    "PreClick",
+    "PostClick",
+    "PreDependent",
+    "ShowTimer",
+    "ManualControl",
+    "Range",
+    "LineMultiplier"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Type",
+     "SuperWeaponType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Action",
+     "Action",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SidebarImageFile",
+     "char",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "SuperWeaponTypeClass::FindFirstOfAction",
+     "SuperWeaponTypeClass::SuperWeaponTypeClass"
+    ]
+   }
+  },
+  "TaskForceClass": {
+   "size": 212,
+   "fields": 3,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "Group",
+    "CountEntries",
+    "IsGlobal"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Entries",
+     "TaskForceEntryStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "TaskForceClass::TaskForceClass"
+    ]
+   }
+  },
+  "TeamClass": {
+   "size": 160,
+   "fields": 30,
+   "functions": 0,
+   "entry": {
+    "element": "TeamClass",
+    "address": 9126120,
+    "bound": true
+   },
+   "fields_list": [
+    "Type",
+    "CurrentScript",
+    "Owner",
+    "Target",
+    "SpawnCell",
+    "ClosestMember",
+    "QueuedFocus",
+    "Focus",
+    "TotalObjects",
+    "TotalThreatValue",
+    "CreationFrame",
+    "FirstUnit",
+    "Tag",
+    "IsTransient",
+    "NeedsReGrouping",
+    "GuardSlowerIsNotUnderStrength",
+    "IsForcedActive",
+    "IsHasBeen",
+    "IsFullStrength",
+    "IsUnderStrength",
+    "IsReforming",
+    "IsLagging",
+    "NeedsToDisappear",
+    "JustDisappeared",
+    "IsMoving",
+    "StepCompleted",
+    "TargetNotAssigned",
+    "IsLeavingMap",
+    "IsSuspended",
+    "AchievedGreatSuccess"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "unknown_44",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "GuardAreaTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SuspendTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "CountObjects",
+     "int",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "TeamClass::AddMember",
+     "TeamClass::AssignMissionTarget",
+     "TeamClass::FetchALeader",
+     "TeamClass::GetTaskForceMissingMemberTypes",
+     "TeamClass::LiberateMember",
+     "TeamClass::ScanLimit",
+     "TeamClass::TeamClass"
+    ]
+   }
+  },
+  "TeamTypeClass": {
+   "size": 248,
+   "fields": 42,
+   "functions": 1,
+   "entry": null,
+   "fields_list": [
+    "ArrayIndex",
+    "Group",
+    "VeteranLevel",
+    "Loadable",
+    "Full",
+    "Annoyance",
+    "GuardSlower",
+    "Recruiter",
+    "Autocreate",
+    "Prebuild",
+    "Reinforce",
+    "Whiner",
+    "Aggressive",
+    "LooseRecruit",
+    "Suicide",
+    "Droppod",
+    "UseTransportOrigin",
+    "DropshipLoadout",
+    "OnTransOnly",
+    "Priority",
+    "Max",
+    "field_BC",
+    "MindControlDecision",
+    "Owner",
+    "idxHouse",
+    "TechLevel",
+    "Tag",
+    "Waypoint",
+    "TransportWaypoint",
+    "cntInstances",
+    "ScriptType",
+    "TaskForce",
+    "IsGlobal",
+    "field_EC",
+    "field_F0",
+    "field_F1",
+    "AvoidThreats",
+    "IonImmune",
+    "TransportsReturnOnUnload",
+    "AreTeamMembersRecruitable",
+    "IsBaseDefense",
+    "OnlyTargetHouseEnemy"
+   ],
+   "functions_list": [
+    "TeamTypeClass::GetGroup"
+   ],
+   "skipped_fields": [],
+   "skipped_functions": {
+    "verdict": [
+     "TeamTypeClass::CanRecruitUnit",
+     "TeamTypeClass::CreateTeam",
+     "TeamTypeClass::DestroyAllInstances",
+     "TeamTypeClass::FindFirstInstance",
+     "TeamTypeClass::FlashAllInstances",
+     "TeamTypeClass::GetHouse",
+     "TeamTypeClass::GetTransportWaypoint",
+     "TeamTypeClass::GetWaypoint",
+     "TeamTypeClass::LoadFromINIList",
+     "TeamTypeClass::ProcessAllTaskforces",
+     "TeamTypeClass::ProcessTaskForce",
+     "TeamTypeClass::TeamTypeClass"
+    ]
+   }
+  },
+  "TechnoTypeClass": {
+   "size": 3576,
+   "fields": 272,
+   "functions": 0,
+   "entry": {
+    "element": "TechnoTypeClass",
+    "address": 11070208,
+    "bound": true
+   },
+   "fields_list": [
+    "WalkRate",
+    "IdleRate",
+    "SpecialThreatValue",
+    "MyEffectivenessCoefficient",
+    "TargetEffectivenessCoefficient",
+    "TargetSpecialThreatCoefficient",
+    "TargetStrengthCoefficient",
+    "TargetDistanceCoefficient",
+    "ThreatAvoidanceCoefficient",
+    "SlowdownDistance",
+    "align_2FC",
+    "DecelerationFactor",
+    "AccelerationFactor",
+    "CloakingSpeed",
+    "align_35C",
+    "VoxelScaleX",
+    "VoxelScaleY",
+    "Weight",
+    "PhysicalSize",
+    "Size",
+    "SizeLimit",
+    "HoverAttack",
+    "VHPScan",
+    "align_39C",
+    "RollAngle",
+    "PitchSpeed",
+    "PitchAngle",
+    "BuildLimit",
+    "align_3C4",
+    "DeployTime",
+    "FireAngle",
+    "PipsDrawForAll",
+    "LeptonMindControlOffset",
+    "PixelSelectionBracketDelta",
+    "PipWrap",
+    "DeploysInto",
+    "UndeploysInto",
+    "PowersUnit",
+    "PoweredUnit",
+    "AuxSound1",
+    "AuxSound2",
+    "CreateSound",
+    "DamageSound",
+    "ImpactWaterSound",
+    "ImpactLandSound",
+    "CrashingSound",
+    "SinkingSound",
+    "VoiceFalling",
+    "VoiceCrashing",
+    "VoiceSinking",
+    "VoiceEnter",
+    "VoiceCapture",
+    "TurretRotateSound",
+    "EnterTransportSound",
+    "LeaveTransportSound",
+    "DeploySound",
+    "UndeploySound",
+    "ChronoInSound",
+    "ChronoOutSound",
+    "VoiceHarvest",
+    "VoicePrimaryWeaponAttack",
+    "VoicePrimaryEliteWeaponAttack",
+    "VoiceSecondaryWeaponAttack",
+    "VoiceSecondaryEliteWeaponAttack",
+    "VoiceDeploy",
+    "VoiceUndeploy",
+    "EnterGrinderSound",
+    "LeaveGrinderSound",
+    "EnterBioReactorSound",
+    "LeaveBioReactorSound",
+    "ActivateSound",
+    "DeactivateSound",
+    "MindClearedSound",
+    "GuardRange",
+    "MaxDebris",
+    "MinDebris",
+    "Passengers",
+    "OpenTopped",
+    "Sight",
+    "ResourceGatherer",
+    "ResourceDestination",
+    "RevealToAll",
+    "Drainable",
+    "SensorsSight",
+    "DetectDisguiseRange",
+    "BombSight",
+    "LeadershipRating",
+    "BuildTimeMultiplier",
+    "MindControlRingOffset",
+    "Cost",
+    "Soylent",
+    "FlightLevel",
+    "AirstrikeTeam",
+    "EliteAirstrikeTeam",
+    "AirstrikeTeamType",
+    "EliteAirstrikeTeamType",
+    "AirstrikeRechargeTime",
+    "EliteAirstrikeRechargeTime",
+    "TechLevel",
+    "ThreatPosed",
+    "Points",
+    "Speed",
+    "InitialAmmo",
+    "Ammo",
+    "IFVMode",
+    "AirRangeBonus",
+    "BerserkFriendly",
+    "SprayAttack",
+    "Pushy",
+    "Natural",
+    "Unnatural",
+    "CloseRange",
+    "Reload",
+    "EmptyReload",
+    "ReloadIncrement",
+    "RadialFireSegments",
+    "DeployFireWeapon",
+    "DeployFire",
+    "DeployToLand",
+    "MobileFire",
+    "OpportunityFire",
+    "DistributedFire",
+    "DamageReducesReadiness",
+    "ReadinessReductionMultiplier",
+    "UnloadingClass",
+    "DeployingAnim",
+    "AttackFriendlies",
+    "AttackCursorOnFriendlies",
+    "UndeployDelay",
+    "PreventAttackMove",
+    "OwnerFlags",
+    "AIBasePlanningSide",
+    "StupidHunt",
+    "AllowedToStartInMultiplayer",
+    "Cameo",
+    "CameoAllocated",
+    "AltCameo",
+    "AltCameoAllocated",
+    "RotCount",
+    "ROT",
+    "TurretOffset",
+    "CanBeHidden",
+    "Points2",
+    "NaturalParticleSystem",
+    "RefinerySmokeParticleSystem",
+    "DamSmkOffScrnRel",
+    "ShadowIndex",
+    "Storage",
+    "TurretNotExportedOnGround",
+    "Gunner",
+    "HasTurretTooltips",
+    "TurretCount",
+    "WeaponCount",
+    "IsChargeTurret",
+    "ClearAllWeapons",
+    "TypeImmune",
+    "MoveToShroud",
+    "Trainable",
+    "DamageSparks",
+    "TargetLaser",
+    "ImmuneToVeins",
+    "TiberiumHeal",
+    "CloakStop",
+    "IsTrain",
+    "IsDropship",
+    "ToProtect",
+    "Disableable",
+    "Unbuildable",
+    "DoubleOwned",
+    "Invisible",
+    "RadarVisible",
+    "HasPrimary",
+    "Sensors",
+    "Nominal",
+    "DontScore",
+    "DamageSelf",
+    "Turret",
+    "TurretRecoil",
+    "Repairable",
+    "Crewed",
+    "Naval",
+    "Remapable",
+    "Cloakable",
+    "GapGenerator",
+    "GapRadiusInCells",
+    "SuperGapRadiusInCells",
+    "Teleporter",
+    "IsGattling",
+    "WeaponStages",
+    "RateUp",
+    "RateDown",
+    "SelfHealing",
+    "Explodes",
+    "DeathWeapon",
+    "DeathWeaponDamageModifier",
+    "NoAutoFire",
+    "TurretSpins",
+    "TiltCrashJumpjet",
+    "Normalized",
+    "ManualReload",
+    "VisibleLoad",
+    "LightningRod",
+    "HunterSeeker",
+    "Crusher",
+    "OmniCrusher",
+    "OmniCrushResistant",
+    "TiltsWhenCrushes",
+    "IsSubterranean",
+    "AutoCrush",
+    "Bunkerable",
+    "CanDisguise",
+    "PermaDisguise",
+    "DetectDisguise",
+    "DisguiseWhenStill",
+    "CanApproachTarget",
+    "CanRecalcApproachTarget",
+    "ImmuneToPsionics",
+    "ImmuneToPsionicWeapons",
+    "ImmuneToRadiation",
+    "Parasiteable",
+    "DefaultToGuardArea",
+    "Warpable",
+    "ImmuneToPoison",
+    "ReselectIfLimboed",
+    "RejoinTeamIfLimboed",
+    "Slaved",
+    "Enslaves",
+    "SlavesNumber",
+    "SlaveRegenRate",
+    "SlaveReloadRate",
+    "OpenTransportWeapon",
+    "Spawned",
+    "Spawns",
+    "SpawnsNumber",
+    "SpawnRegenRate",
+    "SpawnReloadRate",
+    "MissileSpawn",
+    "Underwater",
+    "BalloonHover",
+    "SuppressionThreshold",
+    "JumpjetTurnRate",
+    "JumpjetSpeed",
+    "JumpjetClimb",
+    "JumpjetCrash",
+    "JumpjetHeight",
+    "JumpjetAccel",
+    "JumpjetWobbles",
+    "JumpjetNoWobbles",
+    "JumpjetDeviation",
+    "JumpJet",
+    "Crashable",
+    "ConsideredAircraft",
+    "Organic",
+    "NoShadow",
+    "CanPassiveAquire",
+    "CanRetaliate",
+    "RequiresStolenThirdTech",
+    "RequiresStolenSovietTech",
+    "RequiresStolenAlliedTech",
+    "RequiredHouses",
+    "ForbiddenHouses",
+    "SecretHouses",
+    "UseBuffer",
+    "IsSelectableCombatant",
+    "Accelerates",
+    "DisableVoxelCache",
+    "DisableShadowCache",
+    "ZFudgeCliff",
+    "ZFudgeColumn",
+    "ZFudgeTunnel",
+    "ZFudgeBridge",
+    "align_DF4"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "align_6EF",
+     "BYTE",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_70E",
+     "BYTE[2]",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_CC9",
+     "BYTE",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_CCA",
+     "BYTE",
+     "member not found in the YRpp header"
+    ],
+    [
+     "align_CCB",
+     "BYTE",
+     "member not found in the YRpp header"
+    ],
+    [
+     "VeteranAbilities",
+     "AbilitiesStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "EliteAbilities",
+     "AbilitiesStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DebrisTypes",
+     "TypeList<VoxelAnimTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DebrisMaximums",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Locomotor",
+     "_GUID",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_int_398",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Category",
+     "Category",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_3C0",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PipScale",
+     "PipScale",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Dock",
+     "TypeList<BuildingTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceSelect",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceSelectEnslaved",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceSelectDeactivated",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceMove",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceAttack",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceSpecialAttack",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceDie",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "VoiceFeedback",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "MoveSound",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DieSound",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "MovementZone",
+     "MovementZone",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DebrisAnims",
+     "TypeList<AnimTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "NavalTargeting",
+     "NavalTargetingType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LandTargeting",
+     "LandTargetingType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Prerequisite",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PrerequisiteOverride",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SpeedType",
+     "SpeedType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "CameoFile",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AltCameoFile",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Explosion",
+     "TypeList<AnimTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DestroyAnim",
+     "TypeList<AnimTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "NaturalParticleSystemLocation",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DamageParticleSystems",
+     "TypeList<ParticleSystemTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DestroyParticleSystems",
+     "TypeList<ParticleSystemTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DamageSmokeOffset",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DestroySmokeOffset",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RefinerySmokeOffsetOne",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RefinerySmokeOffsetTwo",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RefinerySmokeOffsetThree",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "RefinerySmokeOffsetFour",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "TurretWeapon",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AlternativeFLH",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Weapon",
+     "WeaponStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "EliteWeapon",
+     "WeaponStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "TurretAnimData",
+     "TurretControl",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_CB4",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "BarrelAnimData",
+     "TurretControl",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_CC8",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WeaponStage",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "EliteStage",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SecondSpawnOffset",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PaletteFile",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Palette",
+     "DynamicVectorClass<ColorScheme*>*",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "TechnoTypeClass::GetByTypeAndIndex",
+     "TechnoTypeClass::GetEliteWeapon",
+     "TechnoTypeClass::GetParticleSysOffset",
+     "TechnoTypeClass::GetWeapon",
+     "TechnoTypeClass::TechnoTypeClass"
+    ]
+   }
+  },
+  "TemporalClass": {
+   "size": 80,
+   "fields": 7,
+   "functions": 0,
+   "entry": {
+    "element": "TemporalClass",
+    "address": 11594848,
+    "bound": true
+   },
+   "fields_list": [
+    "Owner",
+    "Target",
+    "SourceSW",
+    "NextTemporal",
+    "PrevTemporal",
+    "WarpRemaining",
+    "WarpPerStep"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "LifeTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_pointer_38",
+     "void*",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "TemporalClass::CanWarpTarget",
+     "TemporalClass::Detach",
+     "TemporalClass::Fire",
+     "TemporalClass::GetWarpPerStep",
+     "TemporalClass::JustLetGo",
+     "TemporalClass::LetGo",
+     "TemporalClass::TemporalClass"
+    ]
+   }
+  },
+  "UnitClass": {
+   "size": 2280,
+   "fields": 14,
+   "functions": 1,
+   "entry": {
+    "element": "UnitClass",
+    "address": 9126152,
+    "bound": true
+   },
+   "fields_list": [
+    "CurrentFiringFrame",
+    "Type",
+    "FollowerCar",
+    "FlagHouseIndex",
+    "IsFollowerCar",
+    "Unloading",
+    "IsHarvesting",
+    "TerrainPalette",
+    "DeathFrameCounter",
+    "ElectricBolt",
+    "Deployed",
+    "Deploying",
+    "Undeploying",
+    "NonPassengerCount"
+   ],
+   "functions_list": [
+    "UnitClass::IsDeactivated"
+   ],
+   "skipped_fields": [
+    [
+     "unknown_int_6D4",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ToolTipText",
+     "wchar_t",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "UnitClass::APCCloseDoor",
+     "UnitClass::APCOpenDoor",
+     "UnitClass::AStarAttempt",
+     "UnitClass::AssignDestination_7447B0",
+     "UnitClass::Deploy",
+     "UnitClass::DrawAsSHP",
+     "UnitClass::DrawAsVXL",
+     "UnitClass::DrawObject",
+     "UnitClass::Explode",
+     "UnitClass::FlagAttach",
+     "UnitClass::FlagRemove",
+     "UnitClass::GetFireError",
+     "UnitClass::GotoClearSpot",
+     "UnitClass::Harvesting",
+     "UnitClass::MarkAllOccupationBits",
+     "UnitClass::MouseOverCell",
+     "UnitClass::MouseOverObject",
+     "UnitClass::ReadINI",
+     "UnitClass::ShouldCrashIt",
+     "UnitClass::TryToDeploy",
+     "UnitClass::Undeploy",
+     "UnitClass::UnitClass",
+     "UnitClass::UnmarkAllOccupationBits",
+     "UnitClass::UpdateDisguise",
+     "UnitClass::UpdateEdgeOfWorld",
+     "UnitClass::UpdateFiring",
+     "UnitClass::UpdateRotation",
+     "UnitClass::UpdateTube",
+     "UnitClass::UpdateVisceroid",
+     "UnitClass::WriteINI"
+    ]
+   }
+  },
+  "UnitTypeClass": {
+   "size": 3704,
+   "fields": 34,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "ArrayIndex",
+    "Passive",
+    "CrateGoodie",
+    "Harvester",
+    "Weeder",
+    "HasTurret",
+    "DeployToFire",
+    "IsSimpleDeployer",
+    "IsTilter",
+    "UseTurretShadow",
+    "TooBigToFitUnderBridge",
+    "CanBeach",
+    "SmallVisceroid",
+    "LargeVisceroid",
+    "CarriesCrate",
+    "NonVehicle",
+    "StandingFrames",
+    "DeathFrames",
+    "DeathFrameRate",
+    "StartStandFrame",
+    "StartWalkFrame",
+    "StartFiringFrame",
+    "StartDeathFrame",
+    "MaxDeathCounter",
+    "Facings",
+    "FiringSyncFrame0",
+    "FiringSyncFrame1",
+    "BurstDelay0",
+    "BurstDelay1",
+    "BurstDelay2",
+    "BurstDelay3",
+    "AltImage",
+    "WalkFrames",
+    "FiringFrames"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "MovementRestrictedTo",
+     "LandType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "HalfDamageSmokeLocation",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_E10",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AltImageFile",
+     "char",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "UnitTypeClass::FindOrAllocate",
+     "UnitTypeClass::UnitTypeClass"
+    ]
+   }
+  },
+  "VeinholeMonsterClass": {
+   "size": 264,
+   "fields": 10,
+   "functions": 0,
+   "entry": {
+    "element": "VeinholeMonsterClass",
+    "address": 11653776,
+    "bound": true
+   },
+   "fields_list": [
+    "CurrentState",
+    "NextState",
+    "MonsterFrameIdx",
+    "IsAnimationUpToDate",
+    "AnimationUpdatePeriod",
+    "MonsterFrameIdxChange",
+    "MonsterFrameToDraw",
+    "IsDead",
+    "DontPuffGas",
+    "VeinCount"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "GrowthLogic",
+     "class VeinholeLogic",
+     "member not found in the YRpp header"
+    ],
+    [
+     "UpdateAnimationFrameTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "UpdateStateTimer",
+     "CDTimerClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Position",
+     "CellStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "VeinholeMonsterClass::ClearVector",
+     "VeinholeMonsterClass::ClearVeinGrowthData",
+     "VeinholeMonsterClass::DeleteAll",
+     "VeinholeMonsterClass::DeleteVeinholeGrowthData",
+     "VeinholeMonsterClass::DestroyAll",
+     "VeinholeMonsterClass::DrawAll",
+     "VeinholeMonsterClass::DrawIt",
+     "VeinholeMonsterClass::Func_74DC00",
+     "VeinholeMonsterClass::Func_74E1C0_RecalculateCellVector",
+     "VeinholeMonsterClass::GetClassID",
+     "VeinholeMonsterClass::GetVeinholeMonsterFrom",
+     "VeinholeMonsterClass::InitVeinGrowthData",
+     "VeinholeMonsterClass::IsCellEligibleForVeinHole",
+     "VeinholeMonsterClass::LoadVector",
+     "VeinholeMonsterClass::LoadVeinholeArt",
+     "VeinholeMonsterClass::Recalculate",
+     "VeinholeMonsterClass::RecalculateSpread",
+     "VeinholeMonsterClass::ReceiveDamage",
+     "VeinholeMonsterClass::RemoveFrom",
+     "VeinholeMonsterClass::Save",
+     "VeinholeMonsterClass::SaveVector",
+     "VeinholeMonsterClass::Size",
+     "VeinholeMonsterClass::TheaterInit",
+     "VeinholeMonsterClass::Update",
+     "VeinholeMonsterClass::UpdateAllVeinholes",
+     "VeinholeMonsterClass::UpdateGrowth",
+     "VeinholeMonsterClass::VeinholeMonsterClass",
+     "VeinholeMonsterClass::WhatAmI",
+     "VeinholeMonsterClass::~VeinholeMonsterClass"
+    ],
+    "static engine function": [
+     "VeinholeMonsterClass::GetTerrainType",
+     "VeinholeMonsterClass::GetVeinholeMonsterAt"
+    ]
+   }
+  },
+  "VocClass": {
+   "size": 328,
+   "fields": 13,
+   "functions": 0,
+   "entry": {
+    "element": "VocClass",
+    "address": 11654008,
+    "bound": true
+   },
+   "fields_list": [
+    "SamplesOK",
+    "Limit",
+    "Loop",
+    "Range",
+    "MinVolume",
+    "MinDelay",
+    "MaxDelay",
+    "MinFDelta",
+    "MaxFDelta",
+    "VShift",
+    "NumSamples",
+    "Attack",
+    "Decay"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Header",
+     "VocClassHeader",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Control",
+     "SoundControl",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Type",
+     "SoundType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Volume",
+     "VolumeStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_38",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_3C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Priority",
+     "SoundPriority",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_44",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Name",
+     "char",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_8C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_90",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_94",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_98",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_9C",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_A0",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_A4",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_A8",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_AC",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_B0",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SampleIndex",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_140",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_144",
+     "DWORD",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "VocClass::FindIndex",
+     "VocClass::PlayAt",
+     "VocClass::PlayGlobal",
+     "VocClass::PlayIndexAtPos"
+    ]
+   }
+  },
+  "VoxelAnimClass": {
+   "size": 328,
+   "fields": 6,
+   "functions": 0,
+   "entry": {
+    "element": "VoxelAnimClass",
+    "address": 8942472,
+    "bound": true
+   },
+   "fields_list": [
+    "Type",
+    "AttachedSystem",
+    "OwnerHouse",
+    "TimeToDie",
+    "Invisible",
+    "Duration"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Bounce",
+     "class BounceClass",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Audio3",
+     "struct AudioController",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Audio4",
+     "struct AudioController",
+     "member not found in the YRpp header"
+    ],
+    [
+     "unknown_int_100",
+     "int",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "VoxelAnimClass::VoxelAnimClass"
+    ]
+   }
+  },
+  "VoxelAnimTypeClass": {
+   "size": 776,
+   "fields": 24,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "Normalized",
+    "Translucent",
+    "SourceShared",
+    "VoxelIndex",
+    "Duration",
+    "Elasticity",
+    "MinAngularVelocity",
+    "MaxAngularVelocity",
+    "MinZVel",
+    "MaxZVel",
+    "MaxXYVel",
+    "IsMeteor",
+    "Spawns",
+    "SpawnCount",
+    "StartSound",
+    "StopSound",
+    "BounceAnim",
+    "ExpireAnim",
+    "TrailerAnim",
+    "Damage",
+    "DamageRadius",
+    "Warhead",
+    "AttachedSystem",
+    "IsTiberium"
+   ],
+   "functions_list": [],
+   "skipped_fields": [],
+   "skipped_functions": {
+    "verdict": [
+     "VoxelAnimTypeClass::VoxelAnimTypeClass"
+    ]
+   }
+  },
+  "WarheadTypeClass": {
+   "size": 464,
+   "fields": 52,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "Deform",
+    "ProneDamage",
+    "DeformTreshold",
+    "CellSpread",
+    "CellInset",
+    "PercentAtMax",
+    "CausesDelayKill",
+    "DelayKillFrames",
+    "DelayKillAtMax",
+    "CombatLightSize",
+    "Particle",
+    "Wall",
+    "WallAbsoluteDestroyer",
+    "PenetratesBunker",
+    "Wood",
+    "Tiberium",
+    "Sparky",
+    "Sonic",
+    "Fire",
+    "Conventional",
+    "Rocker",
+    "DirectRocker",
+    "Bright",
+    "CLDisableRed",
+    "CLDisableGreen",
+    "CLDisableBlue",
+    "EMEffect",
+    "MindControl",
+    "Poison",
+    "IvanBomb",
+    "ElectricAssault",
+    "Parasite",
+    "Temporal",
+    "IsLocomotor",
+    "Airstrike",
+    "Psychedelic",
+    "BombDisarm",
+    "Paralyzes",
+    "Culling",
+    "MakesDisguise",
+    "NukeMaker",
+    "Radiation",
+    "PsychicDamage",
+    "AffectsAllies",
+    "Bullets",
+    "Veinhole",
+    "ShakeXlo",
+    "ShakeXhi",
+    "ShakeYlo",
+    "ShakeYhi",
+    "MaxDebris",
+    "MinDebris"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Verses",
+     "double",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "AnimList",
+     "TypeList<AnimTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "InfDeath",
+     "InfDeath",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "unknown_bool_149",
+     "bool",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Locomotor",
+     "_GUID",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DebrisTypes",
+     "TypeList<VoxelAnimTypeClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "DebrisMaximums",
+     "TypeList<int>",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "WarheadTypeClass::FindOrAllocate",
+     "WarheadTypeClass::WarheadTypeClass"
+    ]
+   }
+  },
+  "WaveClass": {
+   "size": 576,
+   "fields": 17,
+   "functions": 0,
+   "entry": {
+    "element": "WaveClass",
+    "address": 11070520,
+    "bound": true
+   },
+   "fields_list": [
+    "Target",
+    "IsTraveling",
+    "ShouldEnd",
+    "field_12E",
+    "field_12F",
+    "WaveEC",
+    "WaveCount",
+    "MatrixScale1",
+    "MatrixScale2",
+    "PointData_Counter",
+    "PointData_Pointer",
+    "PointData2_X",
+    "PointData2_Y",
+    "PointData2_Pointer",
+    "FacingIndex",
+    "LaserEC",
+    "Owner"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Type",
+     "WaveType",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LimboCoords",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Pos0",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveStartMiddle",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveEndMiddle",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveEndSide1",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveEndSide2",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveStartSide1",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveStartSide2",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveEndSide1Coord",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveEndSide2Coord",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveStartSide1Coord",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "WaveStartSide2Coord",
+     "CoordStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "SonicPoints",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "MagPoints",
+     "Point2D",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "PitchData",
+     "int",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Facing",
+     "FacingClass",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "Cells",
+     "DynamicVectorClass<CellClass*>",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "ColorData",
+     "int",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "WaveClass::DamageArea",
+     "WaveClass::Draw_Magnetic",
+     "WaveClass::Draw_NonMagnetic",
+     "WaveClass::Update_Wave",
+     "WaveClass::WaveClass"
+    ]
+   }
+  },
+  "WeaponTypeClass": {
+   "size": 352,
+   "fields": 57,
+   "functions": 0,
+   "entry": null,
+   "fields_list": [
+    "AmbientDamage",
+    "Burst",
+    "Projectile",
+    "Damage",
+    "Speed",
+    "Warhead",
+    "ROF",
+    "Range",
+    "MinimumRange",
+    "OccupantAnim",
+    "AssaultAnim",
+    "OpenToppedAnim",
+    "AttachedParticleSystem",
+    "UseFireParticles",
+    "UseSparkParticles",
+    "OmniFire",
+    "DistributedWeaponFire",
+    "IsRailgun",
+    "Lobber",
+    "Bright",
+    "IsSonic",
+    "Spawner",
+    "LimboLaunch",
+    "DecloakToFire",
+    "CellRangefinding",
+    "FireOnce",
+    "NeverUse",
+    "RevealOnFire",
+    "TerrainFire",
+    "SabotageCursor",
+    "MigAttackCursor",
+    "DisguiseFireOnly",
+    "DisguiseFakeBlinkTime",
+    "InfiniteMindControl",
+    "FireWhileMoving",
+    "DrainWeapon",
+    "FireInTransport",
+    "Suicide",
+    "TurboBoost",
+    "Supress",
+    "Camera",
+    "Charges",
+    "IsLaser",
+    "DiskLaser",
+    "IsLine",
+    "IsBigLaser",
+    "IsHouseColor",
+    "LaserDuration",
+    "IonSensitive",
+    "AreaFire",
+    "IsElectricBolt",
+    "DrawBoltAsLaser",
+    "IsAlternateColor",
+    "IsRadBeam",
+    "IsRadEruption",
+    "RadLevel",
+    "IsMagBeam"
+   ],
+   "functions_list": [],
+   "skipped_fields": [
+    [
+     "Report",
+     "class TypeList<int>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "DownReport",
+     "class TypeList<int>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "Anim",
+     "class TypeList<class AnimTypeClass *>",
+     "member not found in the YRpp header"
+    ],
+    [
+     "LaserInnerColor",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LaserOuterColor",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ],
+    [
+     "LaserOuterSpread",
+     "ColorStruct",
+     "non-scalar / non-bindable type"
+    ]
+   ],
+   "skipped_functions": {
+    "verdict": [
+     "WeaponTypeClass::AllowedThreats",
+     "WeaponTypeClass::CalculateSpeed",
+     "WeaponTypeClass::FindOrAllocate",
+     "WeaponTypeClass::WeaponTypeClass"
+    ]
+   }
+  }
+ }
+}
