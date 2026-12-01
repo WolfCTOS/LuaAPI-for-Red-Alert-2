@@ -120,3 +120,6 @@ launchermd.bmp
 
 # Graphify knowledge-graph outputs (local analysis artifacts)
 graphify-out/
+
+# Redesign copy of the launcher deploys into its own folder (binaries, logs)
+Yuris-Echo/Tools/LuaApiLauncher-Redesign/deploy/
