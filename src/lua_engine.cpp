@@ -4,6 +4,7 @@
 #include <LuaAPI/bindings_house.hpp>
 #include <LuaAPI/bindings_techno.hpp>
 #include <LuaAPI/bindings_production.hpp>
+#include <LuaAPI/bindings_tag_trigger.hpp>
 
 #include <MinHook.h>
 
@@ -585,6 +586,7 @@ lua_State* CreateEngine() {
     RegisterHouseBindings(L);
     RegisterTechnoBindings(L);
     RegisterProductionBindings(L);
+    RegisterTagTriggerBindings(L);
 
     WeaponOverride::RegisterBindings(L);
 
@@ -1387,6 +1389,7 @@ void ResetSession() {
     // 2. Reset the Lua VM state for a new match.
     if (g_L) {
         LuaAPI::ClearHouseCache(g_L);
+        LuaAPI::ClearTagTriggerCache(g_L);
 
         lua_close(g_L);
         g_L = nullptr;
