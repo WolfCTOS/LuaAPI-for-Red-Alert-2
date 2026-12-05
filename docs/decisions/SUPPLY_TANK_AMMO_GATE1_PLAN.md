@@ -1,3 +1,5 @@
+> **HISTORICAL** — This plan was built around `SetAmmo`, which was removed in LuaAPI 0.3.0 (duplicates Ares/Phobos mechanics). Do not follow as a current guide.
+
 # Supply Tank Ammunition System — Gate 1 Implementation Plan
 
 ## ⚠️ 2026-09-14 CORRECTION (Controlled Runtime Verification)
