@@ -111,6 +111,17 @@ Grepped all Lua (`scripts/`, incl. inside `pcall`, plus `tools/tmp/`):
   `EAC9F71BB1208EAC224FD5E6D0A3A7F7D9F18249B849A827C76B6C5CEFB489FD`
   (see `BUILD_INFO.md`).
 
+### Fixed
+
+- Liveness validation SEH-hardened (`ProbeTechno` in
+  `src/bindings_techno.cpp`): `WhatAmI()`/`Health` reads on a stale
+  userdata (freed unit) faulted with `0xC0000005` instead of returning
+  invalid. The probe catches the fault and reports not-alive; live-unit
+  behavior unchanged. Live-verified 2026-12-06: methods on a just-killed
+  tank's old userdata return nil/false and the process survives.
+  Release DLL SHA-256:
+  `C43507A499E1570B19B393D77A6656C9CA4BA3EB45E6E6E150A5043F582D75EE`.
+
 ### Build fixes required to compile the 0.3.0 tree
 
 - `src/dynamic_fow_poc.h` was missing from the tree (definitions exist in

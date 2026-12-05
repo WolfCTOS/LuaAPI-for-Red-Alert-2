@@ -29,8 +29,29 @@ namespace {
 constexpr const char* kMetaName = "LuaAPI.Techno";
 
 
+// SEH-only liveness probe (POD locals only — C2712 safe). A stale userdata
+// can wrap a freed TechnoClass: WhatAmI() is a virtual call and Health a raw
+// field read, both of which fault on a dangling pointer. Any fault means
+// "invalid", never a crash (final smoke 2026-12-06: Stop on a just-killed
+// tank AV'd at 0xC0000005 in exactly this path).
+bool ProbeTechno(TechnoClass* pTechno, int* whatOut, int* healthOut) {
+    bool alive = false;
+    int health = 0;
+    __try {
+        if (whatOut)
+            *whatOut = static_cast<int>(pTechno->WhatAmI());
+        health = pTechno->Health;
+        alive = health > 0;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        alive = false;
+    }
+    if (healthOut)
+        *healthOut = health;
+    return alive;
+}
+
 bool IsValid(TechnoClass* pTechno) {
-    return pTechno != nullptr && pTechno->Health > 0;
+    return pTechno != nullptr && ProbeTechno(pTechno, nullptr, nullptr);
 }
 
 // --- Pointer validator --------------------------------------------------------
@@ -47,20 +68,23 @@ bool ValidateTechno(TechnoClass* pTechno) {
         return false;
     }
 
-    // RTTI / type check - WhatAmI() should never return an unexpected
-    // enum value for a legitimate TechnoClass, but we guard against it.
-    auto what = pTechno->WhatAmI();
+    // RTTI + life check via the SEH probe: a stale userdata may wrap a freed
+    // object, where WhatAmI()/Health would fault. Fault == invalid.
+    int whatInt = -1;
+    int health = 0;
+    const bool alive = ProbeTechno(pTechno, &whatInt, &health);
+    const auto what = static_cast<AbstractType>(whatInt);
     if (what != AbstractType::Building &&
         what != AbstractType::Unit &&
         what != AbstractType::Infantry &&
         what != AbstractType::Aircraft) {
-        LUA_LOG_WARN("ValidateTechno: invalid RTTI type {} for techno ptr", static_cast<int>(what));
+        LUA_LOG_WARN("ValidateTechno: invalid RTTI type {} for techno ptr", whatInt);
         return false;
     }
 
     // Life check: object must be alive (Health > 0 and not in limbo).
-    if (!IsValid(pTechno)) {
-        LUA_LOG_DEBUG("ValidateTechno: techno object is not alive (Health={})", pTechno->Health);
+    if (!alive) {
+        LUA_LOG_DEBUG("ValidateTechno: techno object is not alive (Health={})", health);
         return false;
     }
 

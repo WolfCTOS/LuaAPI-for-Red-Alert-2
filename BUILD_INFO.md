@@ -11,12 +11,14 @@
 
 | File | SHA-256 |
 |---|---|
-| `LuaAPI.dll` | `879A01CE649BAAD14C125E70C4C302AB332CAF7905A748745C891BB73BBA95BE` |
+| `LuaAPI.dll` | `C43507A499E1570B19B393D77A6656C9CA4BA3EB45E6E6E150A5043F582D75EE` |
 
 `Engine.version` in this build prints `0.3.0`.
 
 ## Notes
 
+- Liveness validation is SEH-hardened: stale userdata on a dead unit
+  returns invalid instead of crashing (see CHANGELOG [0.3.0] Fixed).
 - Fog-of-war bindings, the `DynamicFow` namespace and the `dynamic_fow`
   mod are removed (engine/Ares/Phobos territory).
 - Includes `unit:ChronoWarpTo(x, y)` and `unit:ForceHarvestAt(x, y)`
