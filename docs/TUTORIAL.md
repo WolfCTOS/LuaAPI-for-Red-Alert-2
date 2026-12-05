@@ -118,7 +118,6 @@ LuaAPI exposes implemented functionality through namespaces and validated engine
 | `House` | House/player access and economy | `House.GetPlayer()` |
 | `World` | Unit, building, and map queries | `World.GetUnits()` |
 | `Engine` | Engine/HUD helpers | `Engine.PrintMessage("Hello")` |
-| `game` | Lower-level map helpers | `game.GetUnitsInRadius()` |
 | `Techno` | Methods available on engine objects | `unit:GetTypeName()` |
 
 The native layer validates engine objects before exposing or operating on them. Lua references should still be treated as short-lived because an engine object can become invalid after destruction or a session transition.
@@ -432,7 +431,6 @@ house:GetName()
 house:IsHuman()
 house:IsAlliedWith(otherHouse)
 house:GetCredits()
-house:SetCredits(5000)
 house:AddCredits(500)
 house:GetPowerOutput()
 house:GetPowerDrain()
@@ -467,10 +465,6 @@ unit:IsIdle()
 unit:MoveTo(x, y)
 unit:Scatter()
 unit:Hunt()
-unit:TakeDamage(amount, [warhead])
-unit:Disable(frames)
-unit:SetHealthRatio(percent) -- 0-100 scale (35 = 35%); fractional 0-1 inputs do NOT work as fractions
-unit:AttachParticleSystem(name)
 ```
 
 ### Engine / Diagnostics

@@ -240,3 +240,41 @@ Gate 3 (this file)
 | Gate 2 | 🟡 PARTIAL | Core loop live-verified; lease/production/damage-event gaps open |
 | Gate 3 | ❌ NOT PASSED | Flagship ready; release checklist + media + blockers open |
 | DU direction | READY FOR RESEARCH | `FSM/DYNAMIC_UNIT_BEHAVIOR.md`; next task = DU-1 audit |
+
+
+---
+
+## Addendum 0.3.0 — release cleanup (public API reduced to see / order / decide)
+
+Recorded for the `v0.3.0` release. History above is preserved; this addendum
+supersedes only where stated.
+
+- **Removed stat setters:** `SetSpeedPercent`, `SetAmmo`, `SetHealthRatio`
+  (`SetBaseSpeed` / `SetSight` never existed as Lua bindings). Their `Get*`
+  reads (`GetBaseSpeed`, `GetAmmo`, `GetSight`, `GetHealth`, `GetVeterancy`,
+  `GetSpeedFactor`) are KEPT — world reading is untouched by this release.
+- **Removed mechanics/effects:** `IronCurtain`, `TakeDamage`,
+  `WeaponOverride.Set/Get/Clear` (whole module, hook included),
+  `house:SetCredits` (absolute set; `AddCredits` kept). `HealPassengers` and
+  `Set/GetParticipationXp` never existed as Lua bindings — nothing to remove.
+- **Removed visual:** `AttachParticleSystem`; barrel-pitch module and
+  `MarkBounty` / `ClearBountyMark` / `Engine.ClearBountyMarks` (already absent
+  in the working tree; `bounty_hunter` mod deleted with them in 0.3.0).
+- **Removed duplicate namespace:** `game.*` (use `World.*` — same functions).
+- **`SetTarget`** was never a Lua binding (internal C++ call inside
+  `Attack`/`Stop`/`Return` only) — no public surface change.
+- **Events NOT called:** `OnPreDamage` never invoked, `OnUnitDestroyed` never
+  dispatched, no `game_RegisterEvent`, no `Framework.*` / `UnitController`
+  module, no dispatched `unit_created` / `unit_destroyed`, `AI.QueueUnit`
+  accepted-but-no-output live. Use ID-diff scans in `Update`/`OnTick`.
+- **Correction to Gate 1 criterion 1.8 wording:** fog READING exists
+  (`World.GetFogState` etc.); there is no fog-granting write and no
+  superweapon API. The historical table row above is left as-is.
+- **Version single source:** CMake `project(LuaAPI VERSION 0.3.0)` →
+  generated `LuaAPI/version.hpp`; `Engine.version` and the menu watermark use
+  it. The injector/manager keeps its own version (`v1.3`) — not LuaAPI's.
+- **CONFLICTS flagged (see `PROJECT/CHANGELOG.md` [0.3.0]):** `smart_ai`
+  MCVLAW used `TakeDamage` to destroy illegal MCVs — that path is now disabled
+  explicitly in the mod, not silently broken via `pcall`. `bounty_hunter`
+  also contained non-visual `AddCredits` payout logic, removed with the mod
+  per the release decision — restore from git only by separate decision.

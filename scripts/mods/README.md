@@ -1,7 +1,7 @@
 # scripts/mods — каталог модов (рабочее дерево, 2026-09-21)
 
-Активный набор задаётся файлом `scripts/active_mods.txt` (сейчас:
-`target_reselect`, `bounty_hunter`, `smart_ai`).
+Активный набор задаётся файлом `scripts/active_mods.txt` (сейчас, 0.3.0:
+только `smart_ai`).
 Загрузчик (`scripts/init.lua`) грузит **только** перечисленные там моды.
 
 Сравнение с GitHub (`origin/main`, commit `ef0ce25`):
@@ -23,14 +23,15 @@
 Командует только identity-проверенными врагами игрока; жертва только
 читается. Харнес `tools/tmp/target_reselect_test.lua` 18/18, live-proof M14.1.
 
-## 2. bounty_hunter — Bounty Hunter (v2.0.0, NiTeMind) — ACTIVE, РАБОТАЕТ
+## 2. bounty_hunter — УДАЛЁН в 0.3.0
 
-Раз в цикл выбирает ОДИН вражеский боевой юнит (вес rookie 10 /
-veteran 25 / elite 40), метит `MarkBounty` (draw-only) и платит
-за фраг награду от живого `GetCost` (x1.50 / x1.75 / x2.00) дому
-ближайшего hostile-юнита. Захват цели = снятие без награды.
-Движковых приказов юнитам не отдаёт. Харнес 35/35, live-сессии есть;
-по креш-форензике прямая вина рендера НЕ подтверждена.
+Мод и его визуальные вызовы (`MarkBounty` / `ClearBountyMark` /
+`Engine.ClearBountyMarks`) удалены вместе с биндингами: визуал — территория
+Ares/Phobos, а `Get*`-чтение это не затрагивает. История сохранена в git;
+восстановления в дереве нет. CONFLICT NOTE (0.3.0): мод также содержал живую
+невизуальную логику выплат через `AddCredits` — она удалена вместе с модом
+по релизному решению; если выплаты нужны без визуала, восстанавливать из git
+отдельным решением.
 
 ## 3. smart_ai — Smart AI Commander (v1.0.0, NiTeMind) — ACTIVE, РАБОТАЕТ
 
@@ -56,7 +57,7 @@ Civilian исключены (фикс 2026-09-21 против команд иг�
 23/23 (включая mirror-country регрессию T10–T12 и координацию
 T8–T10). Офицеры живьём: UNVERIFIED.
 
-## 4. command_authority — Command Authority (v0.3.0, LuaAPI Research) — INACTIVE, РАБОТАЕТ
+## 4. command_authority — УДАЛЁН (рабочее дерево, зафиксирован в 0.3.0)
 
 CP-дуэль поверх RTS: очки за киллы/урон/директивы HUNT (+8) / DEFEND (+8);
 траты Z Reinforce (на фронт, с валидацией точки) / X Repair / C Blitz /
@@ -65,7 +66,7 @@ V Sabotage. Директор-ИИ тратит только на repair/reinforc
 Харнесы 44+36+30 PASS; код-верифицирован, live-pending. Сейчас НЕ в
 `active_mods.txt`.
 
-## 5. barrel_elevation_diag — Barrel Elevation Diagnostic (v1.0.0, LuaAPI Research) — INACTIVE, РАБОТАЕТ (live-pending)
+## 5. barrel_elevation_diag — УДАЛЁН (рабочее дерево, зафиксирован в 0.3.0)
 
 M16-диагностика: включает нативный global AUTO (`SetBarrelPitchAutoAll`)
 и раз в секунду пишет heartbeat (счётчик `GetBarrelPitchAutoCount` +
@@ -74,12 +75,10 @@ M16-диагностика: включает нативный global AUTO (`SetB
 скомпилированы в Release; smoke (load + тик) OK. Живое визуальное
 подтверждение — pending.
 
-## 6. heli_repair_test — Helicopter Repair Diagnostic (v1.0.0, LuaAPI Research) — INACTIVE, РАБОТАЕТ ЧАСТИЧНО
+## 6. heli_repair_test — УДАЛЁН
 
-M16 Gate 2B прототип: ищет воздушный SCHP, дёргает Deploy/Undeploy,
-логирует состояния (`IsOnFloor`/`IsInAir`/`CanDeployNow`/миссия/HP).
-Smoke (load + тик) OK; поведение требует живого SCHP в матче —
-полевых доказательств нет. Только диагностика.
+Мод-диагностика удалена вместе с папкой. Биндинги Deploy/Undeploy/IsOnFloor
+и т.п. остались в общем API и используются другими модами.
 
 ## 7. god_mode — УДАЛЁН 2026-09-21
 

@@ -1182,8 +1182,10 @@ local function orderHarvest(e, x, y)
 end
 
 local function orderDestroy(e, amount)
-    local ok, res = pcall(e.u.TakeDamage, e.u, amount)
-    return ok and type(res) == "number"
+    -- 0.3.0: Techno:TakeDamage removed from the public API (see docs/API.md).
+    -- MCVLAW destroy path is therefore DISABLED explicitly instead of failing
+    -- silently inside pcall on a missing binding. Sell path above is unaffected.
+    return false
 end
 
 -- Miner officer types: war/chrono miners only. SMIN (slave miner)

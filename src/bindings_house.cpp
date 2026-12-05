@@ -748,20 +748,6 @@ int House_GetCredits(lua_State* L) {
     return 1;
 }
 
-// house:SetCredits(amount)
-int House_SetCredits(lua_State* L) {
-    HouseClass* pHouse = CheckHouse(L, 1);
-    lua_Integer target = luaL_checkinteger(L, 2);
-
-    long current = pHouse->Available_Money();
-    long delta = static_cast<long>(target) - current;
-    if (delta != 0)
-        pHouse->TransactMoney(delta);
-
-    LUA_LOG_INFO("[House] {} credits set to {} (delta {:+})", pHouse->get_ID(), target, delta);
-    return 0;
-}
-
 // house:AddCredits(delta)
 int House_AddCredits(lua_State* L) {
     HouseClass* pHouse = CheckHouse(L, 1);
@@ -1063,7 +1049,6 @@ int House_SpawnUnit(lua_State* L) {
 
 const luaL_Reg kHouseMethods[] = {
     { "GetCredits",     House_GetCredits     },
-    { "SetCredits",     House_SetCredits     },
     { "AddCredits",     House_AddCredits     },
     { "GetPowerOutput", House_GetPowerOutput },
     { "GetPowerDrain",  House_GetPowerDrain  },

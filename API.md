@@ -1,9 +1,9 @@
 # LuaAPI for Red Alert 2 — API Reference
 
-> **Version:** `2.0.0` (Beta)
+> **Version:** `0.3.0` (Beta)
 > **Milestone:** `11`  
 > **Target:** `gamemd.exe` — Yuri's Revenge 1.001  
-> **Last Updated:** `2026-09-21` (Extras-2 sweep; no version bump, no behavior change)
+> **Last Updated:** `0.3.0 release cleanup` — public API reduced to see/order/decide; removed mechanics/effects/visuals listed in PROJECT/CHANGELOG.md [0.3.0].
 
 This document is the reference for the **currently implemented LuaAPI interface**.
 
@@ -19,7 +19,6 @@ LuaAPI exposes native Yuri's Revenge objects through Lua namespaces and userdata
 |---|---|
 | `House` | Access to player/house objects and economy |
 | `World` | Global unit/building queries and map queries |
-| `game` | Lower-level map/event-hook diagnostics |
 | `Engine` | Engine/HUD functions |
 | `Game` | Currently exposes the debug HUD text helper |
 | `Techno` object | Validated units, infantry, aircraft, and buildings |
@@ -27,10 +26,14 @@ LuaAPI exposes native Yuri's Revenge objects through Lua namespaces and userdata
 LuaAPI is designed around a native C++ safety layer with Lua controlling gameplay behavior.
 
 > 🧩 **Lua Gameplay Framework** — On top of the native bindings below, LuaAPI
-> ships a small **Lua-side gameplay framework** (`scripts/framework/`): an
-> EventBus, frame-based Timer, Query helpers, a Task primitive, and a
-> UnitController. It composes the native methods and adds **no** native
-> bindings. See [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md).
+> ships a small **Lua-side gameplay framework** (`scripts/framework/` leaf
+> modules): an EventBus, frame-based Timer, Query helpers, a Task primitive,
+> CombatState and a ForceGroup. There is **no** `Framework.*` aggregate table
+> and **no** `UnitController` module in the tree. It composes the native
+> methods and adds **no** native bindings. See [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md).
+> Events are **not dispatched**: do not build on `OnPreDamage`,
+> `OnUnitDestroyed`, `unit_created`/`unit_destroyed` or `AI.QueueUnit`
+> (see Callback Model) — detect creation/death by ID-diff scans in `Update`.
 
 ---
 
@@ -356,126 +359,6 @@ local target = unit:GetTarget()
 
 ---
 
-## `unit:TakeDamage(amount, [warhead])`
-
-Applies damage through the native `ReceiveDamage` pipeline when a suitable warhead is available.
-
-```lua
-local remainingHp = unit:TakeDamage(100, "TerrorBombWH")
-```
-
-**Parameters:**
-
-- `amount` — positive damage amount
-- `warhead` — optional warhead ID
-
-**Returns:** remaining health as `number`.
-
-The implementation uses a fallback warhead chain when the requested warhead cannot be resolved.
-
-> ⚠️ This is a real engine damage operation, not merely a Lua-side health assignment.
-
----
-
-## `unit:Disable(frames)`
-
-Temporarily disables a techno using native engine mechanisms.
-
-```lua
-unit:Disable(90)
-```
-
-**Parameters:**
-
-- `frames` — duration in logical game frames
-
-Buildings use their power/disabled state; mobile objects use the engine's paralysis mechanism. State is restored when the timer expires.
-
----
-
-## `unit:SetHealthRatio(percent)`
-
-Sets health using a percent value (the implementation divides by 100).
-
-```lua
-unit:SetHealthRatio(35)
-```
-
-Examples:
-
-```text
-35  = 35%
-100 = 100%
-```
-
-> ⚠️ Fractional 0–1 inputs do not work as fractions here: the value is
-> truncated to an integer first, so `1.0` means ~1%, not 100%.
-> Pass 0–100.
-
-**Returns:** no value.
-
----
-
-## `unit:AttachParticleSystem(name)`
-
-Attaches a particle system to the object.
-
-```lua
-unit:AttachParticleSystem("DamageSmokeSys")
-```
-
-**Parameters:**
-
-- `name` — particle-system identifier
-
-**Returns:** `boolean`.
-
----
-
-## `unit:MarkBounty([color [, durationFrames [, label]]])`
-
-Registers a draw-only bounty overlay (rectangle + label) for the unit,
-drawn in the `DrawAsVXL` detour after the original draw call. Keyed by
-`UniqueID`, never by pointer; expires by logical frame, explicit clear, or
-session reset. Simulation state is untouched (CnCNet-safe).
-
-```lua
-unit:MarkBounty()                          -- green "BOUNTY", until cleared
-unit:MarkBounty(0x00FF00, 4500)
-unit:MarkBounty(0xFFD700, 300, "+$1800")   -- gold "+$1800" for 5 seconds
-```
-
-**Parameters:**
-
-- `color` — `COLORREF` (default `0x00FF00`, green); converted internally to
-  raw 5-6-5 for the rectangle, passed as-is to the label text
-- `durationFrames` — `0`/omitted = until cleared
-- `label` — caption text (default `"BOUNTY"`); ASCII, capped at 23
-  characters, longer input is clipped. Non-printable bytes end the caption.
-  Captions starting with `"BOUNTY"` render on a solid black background box
-  (BEFORE style); all other captions render with a 1px black outline
-  (AFTER style, e.g. `"+$1800"`). No style flag on the API by design
-
-**Returns:** `boolean` (`false` for non-`Unit` kinds — the detour covers
-vehicles/ships only — and invalid objects).
-
-> Live consumer: `bounty_hunter` v2.1+ marks the killer unit with a gold
-> `"+$<reward>"` caption so the earner sees the exact payout.
-
----
-
-## `unit:ClearBountyMark()`
-
-Removes the unit's bounty overlay registration.
-
-```lua
-unit:ClearBountyMark()
-```
-
-**Returns:** no value.
-
----
-
 ## `unit:Sell()`
 
 Sells a building through the native `ObjectClass::Sell` path (virtual
@@ -505,8 +388,7 @@ local sold = base:Sell()
 > spawner-target module (`src/event_hook.*`), and `FireProjectile` were
 > removed — zero live consumers in `scripts/`, per-frame full-array sweep
 > and per-detonation hook overhead on the game thread. History preserved in
-> git and in `PROJECT/ROADMAP.md` (Milestone 10). `IronCurtain` (standalone,
-> synchronous) is kept.
+> git and in `PROJECT/ROADMAP.md` (Milestone 10). `IronCurtain` was removed in 0.3.0 (see CHANGELOG).
 
 ---
 
@@ -559,22 +441,6 @@ local credits = house:GetCredits()
 ```
 
 **Returns:** `number`.
-
----
-
-## `house:SetCredits(amount)`
-
-Sets the house's available credits by applying the required transaction delta.
-
-```lua
-house:SetCredits(5000)
-```
-
-**Parameters:**
-
-- `amount` — target credit balance
-
-**Returns:** no value.
 
 ---
 
@@ -832,38 +698,11 @@ For whole-map searches, prefer `World.GetAllUnits()` instead of using an unneces
 
 ---
 
-# 🔧 `game` Diagnostics API
+# 🔧 `game` namespace — REMOVED in 0.3.0
 
-The lowercase `game` namespace is a separate low-level/diagnostic namespace retained by the current implementation.
-
-## `game.GetWaypoint(id)`
-
-Legacy/global form of the waypoint query (same implementation and
-contract as `World.GetWaypoint` — dot-call only, like all plain
-namespace functions).
-
-```lua
-local pos = game.GetWaypoint(5)
-```
-
-**Returns:** position table `{x, y}` or `nil` (same rules as above).
+The lowercase `game.*` duplicates were removed. Use `World.GetWaypoint(id)` and `World.GetUnitsInRadius(x, y, radius)` instead — same implementations and contracts.
 
 ---
-
-## `game.GetUnitsInRadius(x, y, radius)`
-
-Legacy/global form of the spatial unit query.
-
-```lua
-local units = game.GetUnitsInRadius(100, 100, 15)
-```
-
-**Returns:** Lua table.
-
----
-
-> `game:GetEventHookOverrideCount()` / `game:ClearEventHookOverrides()`
-> were removed 2026-09-21 with the `EventHook` module.
 
 # 💬 Engine API
 
@@ -882,32 +721,6 @@ Engine.PrintMessage("Hello, Commander!")
 **Returns:** no value.
 
 > ⚠️ The current native implementation does **not** expose a `colorIndex` argument.
-
----
-
-## `Engine.ClearBountyMarks()`
-
-Clears every bounty overlay registration (global reset; also runs
-automatically on session reset).
-
-```lua
-Engine.ClearBountyMarks()
-```
-
-**Returns:** no value.
-
----
-
-## `Engine.SetBountyDrawMode(mode)`
-
-Crash-isolation diagnostic switch: `0`=off (registry live, no pixels),
-`1`=rectangle only, `2`=text only, `3`=full (default).
-
-```lua
-Engine.SetBountyDrawMode(1)
-```
-
-**Returns:** `boolean` (`false` for out-of-range input).
 
 ---
 
@@ -931,7 +744,7 @@ This is a development/debug helper. It is not the logical frame API.
 
 The following capabilities exist in the current build but were previously
 absent from this reference. They are **implemented and source-verified**
-(`src/lua_engine.cpp`, `src/bindings_techno.cpp`, `src/weapon_override.cpp`);
+(`src/lua_engine.cpp`, `src/bindings_techno.cpp`);
 unless a live-game consumer is on record they are graded UNVERIFIED LIVE, and
 all of them are **dev/diagnostic helpers first** — treat stability and exact
 behavior as experimental.
@@ -947,45 +760,6 @@ if Engine.WeaponExists("ZeusTrail") then
 end
 ```
 
-### `World.SetCellRadLevel(x, y, delta)` → `boolean`
-### `World.GetCellRadLevel(x, y)` → `number` \| `nil`
-### `World.IsCellRadiated(x, y)` → `boolean` \| `nil`
-
-Raise, lower or read the **engine's own per-cell radiation level**
-(`CellClass::RadLevel`, `third_party/YRpp/CellClass.h:444`). The accessors are
-the game's: `RadLevel_Increase` / `RadLevel_Decrease` (`CellClass.h:249,252`)
-and `IsRadiated` (`CellClass.h:243`). `delta > 0` raises, `delta < 0` lowers.
-`nil` from the getters means off-map or an unresolved cell; `false` from the
-setter means the same, or `delta == 0`.
-
-This is **not** a rendering hook, and that is the point. The green irradiated
-ground in RA2/YR is drawn by the engine from this scalar, and the engine decays
-it on its own. The Radiation Control Center and the Prism Tower raise it
-through these same accessors, so a scripted hazard stays consistent with a real
-Rad Site instead of drifting from it. A weather effect that greens the ground
-costs two engine calls per cell and touches no draw path — which matters,
-because a render detour in this codebase has already produced visible
-artefacts (`src/dynamic_fow_poc.cpp`).
-
-```lua
--- Desolator-style irradiated patch, 10x10 cells
-for y = 50, 60 do
-    for x = 50, 60 do
-        World.SetCellRadLevel(x, y, 0.35)
-    end
-end
-if World.IsCellRadiated(55, 55) then ... end
-```
-
-> **Gameplay caveat.** A cell with a high `RadLevel` also makes the **engine**
-> damage infantry standing on it. Raising it therefore adds damage that no
-> Lua-side accounting attributes to anyone, and a mod that refunds "damage it
-> dealt" will under-refund. Treat the level as a tunable and read
-> `GetCellRadLevel` to observe what the engine actually holds rather than
-> assuming. To clear ground, subtract exactly the level the engine reports
-> (`SetCellRadLevel(x, y, -GetCellRadLevel(x, y))`) — a fixed delta cannot
-> cancel a level accumulated over many ticks.
-
 ### `Engine.WarheadExists(id)` → `boolean`
 
 Checks whether a warhead ID exists in the loaded rules
@@ -993,16 +767,13 @@ Checks whether a warhead ID exists in the loaded rules
 Mirrors `Engine.WeaponExists` — note that `WeaponExists` only looks up
 **weapons** and cannot answer this question.
 
-Added because `obj:TakeDamage(amount, warheadName)` resolves the name through a
-**silent** fallback chain (named → `TerrorBombWH` → `DemobombWH` →
-`Rules->C4Warhead`). A name that is not in the loaded rules therefore does not
-error — it quietly becomes `TerrorBombWH`, whose `InfDeath=4` is *Flames*. A mod
+Useful as a guard before referencing a warhead ID from Lua.
 that wants a radiation death animation and misspells the warhead gets infantry
 burning to death with nothing in its own output to indicate the name was wrong.
 
 ```lua
 if Engine.WarheadExists("RadBeamWarhead") then
-    unit:TakeDamage(40, "RadBeamWarhead")   -- InfDeath=7, Nuked
+    -- safe to reference the warhead ID in rules-driven logic
 end
 ```
 
@@ -1025,23 +796,6 @@ Engine.SetHudMuted(true)
 if Engine.IsHudMuted() then ... end
 ```
 
-### Global `WeaponOverride` table (dev/diagnostic — weapon swap at vet levels)
-
-Installs a `GetPrimaryWeapon` hook (installed at DLL init; degrades to vanilla
-behavior with a warning if the hook fails).
-
-```lua
-WeaponOverride.Set(typeId, vetLevel, weaponId) -- -> boolean
-WeaponOverride.Get(typeId, vetLevel)           -- -> string | nil
-WeaponOverride.Clear()                         -- clear all
-WeaponOverride.Clear(typeId)                   -- clear one type
-WeaponOverride.Clear(typeId, vetLevel)         -- clear one entry
-```
-
-Per-session state; cleared on session reset. Veteran level naming (`Rookie`/
-`Veteran`/`Elite`-class keys) follows the implementation in
-`src/weapon_override.cpp` — verify the exact key form in source before use.
-
 ### `World.GetAircraft()` → table of airborne technos
 
 Returns airborne technos (same object contract as `World.GetUnits()`).
@@ -1063,11 +817,11 @@ Used live by the `dynamic_objective_defense` showcase (Gate 12.2).
 
 Source of truth: `src/bindings_techno.cpp` (`kTechnoMethods`,
 `RegisterTechnoBindings`), `src/lua_engine.cpp` (`CreateEngine`),
-`src/barrel_pitch.cpp` (`RegisterBindings`), `src/bindings_production.cpp`.
+`src/bindings_production.cpp`.
 Grading: implemented + source-verified; UNVERIFIED LIVE unless a live
 consumer is named. Dev/diagnostic framing — stability not promised.
 
-#### `Techno` info / economy reads (used live by `bounty_hunter` v2)
+#### `Techno` info / economy reads
 
 ```lua
 local vet  = unit:GetVeterancy() -- "rookie" | "veteran" | "elite" (pcall-guarded by mods)
@@ -1077,10 +831,8 @@ local cost = unit:GetCost()       -- rules price, number (reward math base)
 #### `Techno` ammo / speed / sight (sight has a live consumer: `dynamic_fow` v0.4)
 
 ```lua
-local ammo = unit:GetAmmo()
-unit:SetAmmo(n)
+local ammo = unit:GetAmmo()      -- read-only since 0.3.0 (no setter)
 local speed = unit:GetBaseSpeed()
-unit:SetSpeedPercent(pct)
 local sight = unit:GetSight() -- INI Sight= in cells (0 on failure); == final
                               -- See radius for ground units (SHROUD_RCA §2.4)
 ```
@@ -1100,7 +852,7 @@ local loc = unit:GetHarvestLocation() -- harvest anchor query
 unit:HarvestAt(x, y)                  -- harvest order primitive
 ```
 
-#### `Techno` deploy family (consumer: `heli_repair_test` diagnostic)
+#### `Techno` deploy family (consumer: Smart AI `IsDeployed`; heli diagnostic removed)
 
 ```lua
 unit:Deploy()          -- returns boolean
@@ -1112,18 +864,7 @@ unit:IsDeploying()     -- -> boolean
 unit:IsUndeploying()   -- -> boolean
 ```
 
-#### `Techno` experimental combat (no live consumer on record)
-
-```lua
-unit:IronCurtain(frames)    -- invulnerability primitive (standalone, kept)
-```
-
-> `FireProjectile` removed 2026-09-21 with `BulletHook` (was its only
-> `Register` caller). The whole M10 sub-turret family
-> (`AddSubTurret` / `SetSplitTargets` / `FireSplitSalvo` / …) removed
-> the same day — see §Sub-Turret API.
-
-#### `Input.WasKeyPressed(vk)` → `boolean` (live consumers: `command_authority` hotkeys, `tesla_mcv` T)
+#### `Input.WasKeyPressed(vk)` -> `boolean` (live consumer: Yuris-Echo deploy key)
 
 Edge-triggered (pressed-now AND not-pressed-before), per
 `src/bindings_techno.cpp:1678`. State in `g_keyPrevState[256]`.
@@ -1147,13 +888,7 @@ AI.CountUnit(house, "APOC") -- -> integer (factory queue counts)
 #### `Engine` extras beyond §Engine API
 
 ```lua
-Engine.GetBarrelPitchOverride(unitId)   -- -> number | nil (manual pitch read-back)
-Engine.GetBarrelPitchAuto(unitId)       -- -> number, live sample (used by barrel_elevation_diag)
-Engine.ClearBarrelPitchOverride(unitId) -- clear one manual override
-Engine.ClearAllBarrelPitchOverrides()   -- clear all manual overrides
-Engine.SetPersistentBarrelPitch(typeId, deg)   -- persistent type-field path (M16 static experiment)
-Engine.ClearPersistentBarrelPitch(typeId)
-Engine.version -- string field on the Engine table (project version, `"2.0.0"`)
+Engine.version -- string field on the Engine table (project version, `"0.3.0"`; single source: CMake PROJECT_VERSION)
 ```
 
 ---
@@ -1178,6 +913,12 @@ Engine event callbacks (`OnPreDamage`, `OnScenarioStart`,
 `OnUnitDestroyed`) are looked up as **globals**, not mod-table methods:
 defining `MyMod.OnPreDamage` alone never fires. Define a global
 function instead.
+
+> **Events are not called in 0.3.0.** `OnPreDamage` is never invoked and
+> `OnUnitDestroyed` is never dispatched; there is no `game_RegisterEvent`,
+> no dispatched `unit_created`/`unit_destroyed`, and `AI.QueueUnit` is
+> accepted-but-no-output live. Detect creation/death yourself with ID-diff
+> scans in `Update`/`OnTick`.
 
 ### `OnPreDamage(...)` (NOT WIRED — intended contract only)
 
@@ -1316,87 +1057,9 @@ CnCNet may launch `gamemd-spawn.exe`; integrations must therefore resolve the ac
 
 ---
 
-# 🔭 Barrel Elevation (M16, experimental)
+# 🔭 Barrel Elevation — REMOVED in 0.3.0
 
-Dynamic barrel pitch/elevation for voxel-turret units. The automatic mode is
-always on in the diagnostic mod: every unit with a voxel turret gets a
-distance-based pitch (8° at 4 cells → 55° at 14 cells) via a draw-time
-`FireAngle` swap in a `UnitClass::DrawAsVXL` detour (`src/barrel_pitch.cpp`).
-Draw-only, client-local, simulation untouched — CnCNet-safe.
-
-> ⚠️ **Asset requirement (proven 2026-09-20):** stock YR vehicles fuse turret
-> and barrel into one voxel, and `FireAngle` only rotates a SEPARATE barrel
-> voxel (ModEnc; community-confirmed). On stock units the mechanism applies
-> but cannot show visible movement. Visible elevation requires an asset with
-> a separate barrel voxel and/or a multi-frame turret HVA (pose frames).
-
-## `Engine.SetBarrelPitchOverride(unitId, pitchDegrees)`
-
-Manual pitch for one unit. `0` horizontal, `90` straight up, negative allowed
-(below horizontal), clamped to `[-90, 90]`.
-
-```lua
-Engine.SetBarrelPitchOverride(unitId, 35.0)
-```
-
-**Returns:** `true`.
-
----
-
-## `Engine.SetBarrelPitchAuto(unitId, enabled)`
-
-Per-unit AUTO mode: pitch computed natively each draw call from the live
-target distance; without a target the unit draws vanilla.
-
-```lua
-Engine.SetBarrelPitchAuto(unitId, true)
-```
-
-**Returns:** `true`.
-
----
-
-## `Engine.SetBarrelPitchAutoAll(enabled)`
-
-Global AUTO mode (used by the diagnostic mod, no keys): every voxel-turret
-unit — player and AI alike — pitches by its live target distance.
-
-```lua
-Engine.SetBarrelPitchAutoAll(true)
-```
-
-**Returns:** `true`.
-
----
-
-## `Engine.GetBarrelPitchAutoCount()`
-
-Number of units that drew with an AUTO-computed pitch on recent frames.
-
-```lua
-local n = Engine.GetBarrelPitchAutoCount()
-```
-
-**Returns:** `number`.
-
----
-
-## `unit:GetTurretAnimFrame()` / `unit:SetTurretAnimFrame(frame)` /
-## `unit:GetTurretAnimFrameCount()`
-
-HVA pose-frame access on the turret voxel (the TS elevation mechanism).
-`SetTurretAnimFrame` writes `TurretAnimFrame`; the engine wraps by
-`FrameCount`. `GetTurretAnimFrameCount` reads
-`Type->TurretVoxel.HVA->FrameCount` (0 for SHP turrets / no turret).
-
-```lua
-local count = unit:GetTurretAnimFrameCount()
-if count > 1 then
-    unit:SetTurretAnimFrame(count - 1) -- high pitch pose
-end
-```
-
-**Returns:** frame `number` / applied frame `number` / frame-count `number`.
+The barrel-pitch draw detour, `Engine.*BarrelPitch*` bindings and turret HVA frame bindings were removed. History remains in git and `PROJECT/CHANGELOG.md`.
 
 ---
 

@@ -6,6 +6,102 @@ The changelog follows the project's verified milestone history. Features are lis
 
 ---
 
+## [0.3.0] — Release cleanup: public API = see / order / decide (2026-12-05)
+
+Identity: LuaAPI observes the world, issues orders, and takes decisions in
+real time. It does not duplicate mechanics/effects/visuals that Ares/Phobos
+already provide. This release removes the public surface that duplicated a
+mechanic, degenerated into micromanagement, or had no consumer. **World
+reading (`Get*` / `Is*`) is untouched**: `GetBaseSpeed`, `GetAmmo`,
+`GetSight`, `GetHealth`, `GetVeterancy` stay although their `Set*` pairs go.
+
+### Removed (bindings + sources)
+
+- Stat setters: `Techno:SetSpeedPercent`, `Techno:SetAmmo`,
+  `Techno:SetHealthRatio`. (`SetBaseSpeed` / `SetSight` never existed.)
+- Mechanics/effects: `Techno:IronCurtain`, `Techno:TakeDamage`,
+  `WeaponOverride.Set/Get/Clear` (whole `src/weapon_override.*` module and
+  its `GetPrimaryWeapon` hook), `House:SetCredits` (absolute; `AddCredits`
+  kept). `HealPassengers` / `SetParticipationXp` / `GetParticipationXp` never
+  existed as Lua bindings.
+- Visual: `Techno:AttachParticleSystem`.
+- Duplicate namespace: `game.*` removed; use `World.GetWaypoint` /
+  `World.GetUnitsInRadius` (same implementations).
+- Already absent in the working tree, now committed: barrel pitch
+  (`src/barrel_pitch.*`, turret HVA bindings), radiation (`World.*Rad*`,
+  `World.DetonateAt*`, `radiation` mod), `Techno:Disable`,
+  `MarkBounty` / `ClearBountyMark` / `Engine.ClearBountyMarks`, and the
+  `bounty_hunter`, `command_authority`, `tesla_mcv`, `double_harvester_deploy`,
+  `heli_repair_test`, `barrel_elevation_diag` mods. `SetModHudText` /
+  `GetModHudText` also removed with the barrel working-tree change.
+
+### Kept (unchanged)
+
+- See: all unit/map/house reading (HP, position, mission, target, owner, type,
+  distance, veterancy, ammo, sight, base speed, passengers via existing reads,
+  deployed states; units/buildings/aircraft/selection/radius/waypoints/crates
+  n/a — no crate binding exists; AI teams; cells; fog reading; player/money/
+  energy/name/difficulty/human/ally; house counters).
+- Order: `MoveTo`, `Attack`, `Stop`, `Hunt`, `Scatter`, `Return`, `Unload`,
+  `Deploy`, `HarvestAt`, `Sell`.
+- Decideact: `SpawnUnit`, `Sell`, `AddCredits`. (`ChronoWarpTo` /
+  `SpawnInfantry` never existed as bindings.)
+- Service: `Input.WasKeyPressed`, `Update`/`OnTick`, `Engine.PrintMessage`,
+  `Engine.version` (= `0.3.0`).
+- Internal, not advertised: `Engine.WeaponExists`, `Engine.WarheadExists`,
+  `Engine.ListOverlayTypes`, `Engine.SetHudMuted` / `IsHudMuted`.
+- `SetTarget` is internal C++ only (inside `Attack`/`Stop`/`Return`); it was
+  never registered to Lua. `Restore` does not exist as a public binding;
+  nothing removed there.
+
+### Not called — removed from promises (docs)
+
+`OnPreDamage` (never invoked), `OnUnitDestroyed` (never dispatched),
+`game_RegisterEvent` (never existed), `AI.QueueUnit` (accepted, no live
+output), `Framework.*` aggregate, `UnitController` module,
+`unit_created` / `unit_destroyed` events. Docs now say plainly: events are
+not called; use ID-diff scans in `Update`/`OnTick`.
+
+### Consumer audit (Step 0, before removal)
+
+Grepped all Lua (`scripts/`, incl. inside `pcall`, plus `tools/tmp/`):
+
+- `smart_ai` — **CONFLICT:** MCVLAW build-law enforcement called
+  `pcall(e.u.TakeDamage, e.u, 100000)` to destroy illegal MCVs. With
+  `TakeDamage` removed that path is disabled explicitly in
+  `scripts/mods/smart_ai/main.lua` (`orderDestroy` returns `false` with a
+  0.3.0 comment) instead of failing silently. Needs a human decision if an
+  alternative destroy mechanic is wanted; `Sell` does not apply (MCV is a unit).
+- `bounty_hunter` — used `MarkBounty` / `ClearBountyMark` /
+  `Engine.ClearBountyMarks` (already dead in C++) plus live `AddCredits`
+  payouts. Mod deleted per release decision; payout logic goes with it —
+  flagged, restore from git only by separate decision.
+- `tools/tmp/war_clock_test.lua` — stubs `SetHealthRatio` / `TakeDamage` on a
+  fake unit for a `war_clock` mod that does not exist in the tree. Dead
+  harness, not a live consumer; left in place, noted here.
+- All other removal candidates: **no Lua consumers** in `scripts/`.
+- Live consumers of KEPT bindings (unchanged): `smart_ai` (reads, orders,
+  `AddCredits`, `Sell`), `framework/*` (`MoveTo`/`Attack`/`Stop`, `GetHealth`,
+  `SpawnUnit`), `dynamic_fow` (fog reads + re-shroud writes, untouched),
+  `target_reselect` (off by default; `Attack`/`GetTarget` kept).
+
+### Build fixes required to compile the 0.3.0 tree
+
+- `src/dynamic_fow_poc.h` was missing from the tree (definitions exist in
+  `dynamic_fow_poc.cpp`); restored declaration-only header, no behavior change.
+- `FogGapProbe::Install()` had no implementation anywhere in the tree
+  (header + cpp absent); call and include removed from `lua_engine.cpp` so
+  the release links. If the probe files resurface, restore the call.
+
+### Version
+
+Single source: `project(LuaAPI VERSION 0.3.0)` in `CMakeLists.txt` generates
+`LuaAPI/version.hpp`; `Engine.version`, the `GUI:Version` watermark, README,
+this changelog and `API.md` all read `0.3.0` from it. The injector/manager
+(`src/injector_gui.cpp`, `v1.3`) has its own version and is unchanged.
+
+---
+
 ## [Unreleased] - `World.DetonateAt` added: a radiation bullet detonation binding (2026-09-30)
 
 ### Added - the engine can now be asked to build a radiation site

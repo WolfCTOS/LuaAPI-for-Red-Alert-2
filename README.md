@@ -17,9 +17,7 @@ You should end up with `LuaAPI.dll`, `injector.exe` and a `scripts/` folder next
 you want (one ID per line, `#` starts a comment). Default stack:
 
 ```text
-bounty_hunter
 smart_ai
-radiation
 ```
 
 **4. Launch.** Run `injector.exe` and press **Launch** — it starts the game
@@ -47,10 +45,10 @@ The project follows three core principles:
 - 🎮 **Lua controls gameplay behavior**
 - 🛡️ **Only implemented and tested functionality is documented as verified**
 
-> **Project Stage:** **Beta** (`0.2.0`; Alpha history: see `FSM/MODDB_ALPHA_RELEASE.md`)
-> **Current Release Tag:** `v0.2.0` — *Beta release (`v0.1.0` was a historical milestone tag, not a production claim)*
+> **Project Stage:** **Beta** (`0.3.0`; Alpha history: see `FSM/MODDB_ALPHA_RELEASE.md`)
+> **Current Release Tag:** `v0.3.0` — *Beta release (`v0.1.0` was a historical milestone tag, not a production claim)*
 > **Current Focus:** Documentation/gate reset (`PROJECT/GATES.md`); research: Dynamic Unit Behavior
-> **Development API Line:** `0.2.0`
+> **Development API Line:** `0.3.0`
 > **Target:** Yuri's Revenge `1.001`
 > **Primary targets:** Singleplayer and Skirmish  
 > **CnCNet:** compatible environment and tested in practice; active CnCNet development is currently paused
@@ -76,10 +74,10 @@ The project follows three core principles:
 
 | Property | Value |
 |---|---|
-| **Project Stage** | Beta (`0.2.0`) |
-| **Current Release Tag** | `v0.2.0` (Beta; `v0.2.0` was historical — see `FSM/MODDB_ALPHA_RELEASE.md`) |
+| **Project Stage** | Beta (`0.3.0`) |
+| **Current Release Tag** | `v0.3.0` (Beta; earlier tags historical — see `FSM/MODDB_ALPHA_RELEASE.md`) |
 | **Current Focus** | Gate reset — `PROJECT/GATES.md` |
-| **Development API Line** | `0.2.0` |
+| **Development API Line** | `0.3.0` |
 | **Game** | Yuri's Revenge `1.001` |
 | **Primary Process** | `gamemd.exe` |
 | **CnCNet Process** | `gamemd-spawn.exe` |
@@ -176,16 +174,12 @@ Yuri's Revenge/
     │
     └── mods/
         ├── smart_ai/
-        ├── radiation/
-        ├── bounty_hunter/
-        ├── double_harvester_deploy/
         └── dynamic_fow/
 ```
 
-> The default active stack is `bounty_hunter`, `smart_ai`, `radiation`
-> (see `scripts/active_mods.txt`). `double_harvester_deploy` and
-> `dynamic_fow` ship in `scripts/mods/` but are off by default — add
-> their IDs to `active_mods.txt` to try them.
+> The default active stack is `smart_ai`
+> (see `scripts/active_mods.txt`). `dynamic_fow` ships in `scripts/mods/` but is off by default — add
+> its ID to `active_mods.txt` to try it.
 
 ---
 
@@ -662,11 +656,11 @@ When developing or contributing to LuaAPI:
 - **No live damage interception** — `OnPreDamage` is collected but never
   invoked (no `ReceiveDamage` hook). No reactive-armor/shield mechanics.
 - **No death event with payload** — `OnUnitDestroyed` is never dispatched.
-  Death detection is ID-diff polling (see Command Authority).
+  Detect deaths with ID-diff polling in `Update`.
 - **No production-complete events** — factory queues expose counts only;
   `AI.QueueUnit` requests are accepted but produce zero attributable output
   live (**BLOCKED** for production-director designs).
-- **No radar/fog control, alliance switching, or superweapon API.**
+- **Fog is read-only** (`World.GetFogState` / `IsLocationShrouded` / `GetFogRegion`); there is no fog-granting write, no alliance switching, and no superweapon API.
 - **Multiplayer:** powers lock with 2+ humans by design; two-client behavior
   otherwise unverified. Never use wall-clock time for gameplay decisions.
 - **Savegame loads** do not fire `OnScenarioStart`; Lua-state restore across
