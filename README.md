@@ -134,6 +134,9 @@ MSVC-only, 32-bit x86:
 
 Full instructions: [AGENTS.md](AGENTS.md).
 
+## What honestly not here
+Bindings are hand-picked, not generated wholesale. 0.3.0 ships ~52 curated bindings (observe/decide/order). The full generated YRpp surface (~1,400 entries) lives on the feature/yrpp-bindings branch and is intentionally not shipped — most of it duplicates engine/Ares/Phobos capabilities or exposes raw fields outside LuaAPI's identity.
+
 ## License
 
 MIT License. Copyright (c) 2026 NiTeMind.
