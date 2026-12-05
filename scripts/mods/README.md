@@ -86,3 +86,12 @@ M16-диагностика: включает нативный global AUTO (`SetB
 `house_AddCredits` / `game_RegisterEvent` / `target:GetHouse()`,
 table-`OnPreDamage`, `OnRegister` загрузчик не зовёт; `Update(60)` падал).
 Удалён по запросу; запись сохранена как история, восстановления нет.
+
+## 8. cmin_probe — CMIN Probe (0.3.0 showcase) — ACTIVE, РАБОТАЕТ
+
+Создан заново в 0.3.0 (старого мода в дереве не было). Шоукейс сохранённой
+поверхности вокруг Chrono Miner: читает `GetAmmo/GetSight/GetBaseSpeed/
+GetVeterancy/GetHealth/GetMission/GetHarvestLocation` (все `Get*` пережили
+чистку, их `Set*`-пары удалены) и один раз на майнера отдаёт `HarvestAt`.
+Live-подтверждено 2026-12-05: HarvestAt принят, пункт назначения виден в
+`GetHarvestLocation`, цикл Harvest→Unload наблюдается в логе.

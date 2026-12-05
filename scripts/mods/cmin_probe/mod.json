@@ -1,0 +1,9 @@
+{
+  "id": "cmin_probe",
+  "name": "CMIN Probe (0.3.0 showcase)",
+  "version": "0.1.0",
+  "author": "LuaAPI",
+  "description": "Post-0.3.0 showcase: read Chrono Miner state (Get* kept) and order HarvestAt",
+  "description_ru": "Шоукейс после 0.3.0: чтение состояния Chrono Miner и приказ HarvestAt",
+  "conflicts": []
+}
