@@ -215,37 +215,83 @@ local ok = unit:MoveTo(100, 120)
 
 ## `unit:ChronoWarpTo(x, y)`
 
-Native chrono jump through `FootClass::ChronoWarpTo` — the same virtual the
-engine uses for chrono units (Chrono Miner, Chrono Commando, …). Teleports
-the unit to the given map cell instead of driving there.
+**What it does.** Native chrono jump through `FootClass::ChronoWarpTo` —
+the same virtual the engine itself uses for chrono units. The unit is
+instantly repositioned to the given map cell instead of driving there.
+
+**Why you need it.** Some orders cannot wait for travel time: a Chrono
+Miner caught by an enemy tank next to its ore field dies long before it
+drives home. `ChronoWarpTo` gets it to the refinery *now* — no route to
+intercept, no pathing through the attacker. It only works for unit types
+with a teleport locomotor (Chrono Miner, Chrono Commando, …); everything
+else reports failure instead of faking a move.
+
+**How to use it.**
 
 ```lua
 local ok = unit:ChronoWarpTo(80, 85) -- e.g. a CMIN fleeing to its refinery
+```
+
+Typical retreat pattern (from the `cmin_probe` showcase): remember the
+unit's current harvest location *before* warping, warp next to your
+refinery, then poll whether the old place is safe again and send the
+unit back with `ForceHarvestAt` (below). Guard the call — not every unit
+can warp:
+
+```lua
+if type(unit.ChronoWarpTo) == "function" then
+    local ok = unit:ChronoWarpTo(refineryX + 3, refineryY + 1)
+end
 ```
 
 **Returns:** `boolean` (`true` if the jump was performed; `false` for
 non-`FootClass` objects, unit types without a teleport locomotor, invalid
 objects, and off-map cells).
 
+**Caveats.** The warp itself takes a few frames to visually settle (the
+unit's harvest location may read `nil` briefly); the destination is
+readable back from the next position read. Warping does not unload or
+dock the unit by itself — after a miner warps home, the normal engine
+harvest cycle takes it into the refinery.
+
 ---
 
 ## `unit:ForceHarvestAt(x, y)`
 
-Like `unit:HarvestAt(x, y)`, but additionally sets the harvester's
-`ArchiveTarget` (its remembered ore field) and registers native
-forced-return enforcement: a signature-checked MinHook on
-`UnitClass::Mission_Harvest` (`0x73E5E0`, module `src/harvester_return.cpp`)
-plus a per-frame enforcer re-asserts the commanded cell while the engine
-would retarget the harvester. Best-effort: if the hook signature mismatches,
-the binding still orders the harvest and only the enforcement degrades.
-Enforcement expires ~300 frames after the last `ForceHarvestAt` call for
-that unit unless refreshed.
+**What it does.** Like `unit:HarvestAt(x, y)` (destination + `Mission::Harvest`),
+but additionally sets the harvester's `ArchiveTarget` — the ore field the
+engine remembers for this harvester — and registers native forced-return
+enforcement: a signature-checked MinHook on `UnitClass::Mission_Harvest`
+(`0x73E5E0`, module `src/harvester_return.cpp`) plus a per-frame enforcer
+that re-asserts the commanded field whenever the engine retargets the
+harvester to closer ore or straight to the refinery.
+
+**Why you need it.** Vanilla harvesters constantly re-decide where to
+mine. If your logic has chosen *this* field — e.g. "return to the place
+this miner was driven from" — a plain `HarvestAt` is a suggestion the
+engine may quietly replace. `ForceHarvestAt` makes the choice stick while
+you keep refreshing it, which is what makes retreat-and-return miner
+behavior (see `cmin_probe`) actually hold together instead of drifting.
+
+**How to use it.**
 
 ```lua
-local ok = unit:ForceHarvestAt(60, 80)
+local ok = unit:ForceHarvestAt(60, 80) -- pin this harvester to (60, 80)
 ```
 
+Refresh periodically while you want enforcement alive (the showcase
+reissues roughly every 60 frames); enforcement expires ~300 frames after
+the last call for that unit. Once the harvester is within ~10 cells of
+the field, enforcement stops overriding its destination so normal
+collect/unload cycles run — it only fights retargeting from afar.
+
 **Returns:** `boolean`.
+
+**Caveats.** Best-effort: if the `Mission_Harvest` signature mismatches,
+the binding still orders the harvest and only the enforcement degrades.
+It does not create ore, does not interrupt an in-progress
+refinery Enter/Unload, and is keyed by engine `UniqueID` — reissue the
+order after the unit dies/respawns rather than assuming stale state.
 
 > Live consumer: `cmin_probe` (retreat-and-return showcase). Both bindings
 > above were ported from the `feature/yrpp-bindings` (0.4.0) branch into

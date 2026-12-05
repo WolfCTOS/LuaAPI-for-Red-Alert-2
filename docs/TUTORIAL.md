@@ -179,6 +179,34 @@ local nearby = World.GetUnitsInRadius(100, 100, 10)
 
 The radius is specified in map cells. RA2 uses 256 leptons per cell. Avoid unnecessarily large radius searches; for whole-map scans, prefer `World.GetAllUnits()`.
 
+### Teleport a Chrono Miner home, then pin its field
+
+Two orders exist for teleport-capable units (Chrono Miner, Chrono Commando, …) that ordinary `MoveTo`/`HarvestAt` cannot express:
+
+- `unit:ChronoWarpTo(x, y)` — the unit **teleports** to the cell instead of driving. Use it when a miner is being shot at: driving home through the attacker is death, warping is instant.
+- `unit:ForceHarvestAt(x, y)` — like `HarvestAt`, but the engine *remembers* this field (`ArchiveTarget`) and a native enforcer keeps sending the harvester back to it when the engine would retarget. Use it to return a miner to a specific field and keep it there.
+
+The bundled `cmin_probe` showcase combines them: remember where the miner was digging, warp it to its refinery when targeted, poll whether the old field is enemy-free, then `ForceHarvestAt` it back — refreshed periodically, because enforcement expires ~300 frames after the last call.
+
+```lua
+-- Simplified pattern (see scripts/mods/cmin_probe/main.lua for the full version)
+if unit:GetTypeName() == "CMIN" and unit:IsAlive() then
+    local pos = unit:GetPosition()
+    local targeted = unit:GetTarget() ~= nil
+
+    if targeted and type(unit.ChronoWarpTo) == "function" then
+        -- under fire: remember the field, teleport to the refinery
+        local hl = unit:GetHarvestLocation()
+        unit:ChronoWarpTo(pos.x + 20, pos.y) -- next to your refinery
+    elseif frame % 60 == 0 then
+        -- field checked safe elsewhere: pin the miner back to it
+        unit:ForceHarvestAt(60, 80)
+    end
+end
+```
+
+Notes: only teleport-locomotor types can warp — check with `type(unit.ChronoWarpTo) == "function"` and always read the boolean result. `ForceHarvestAt` is best-effort (its enforcement hook can degrade on signature mismatch, the harvest order still applies). Full reference: [`API.md`](../API.md) → `unit:ChronoWarpTo(x, y)` / `unit:ForceHarvestAt(x, y)`.
+
 ---
 
 ## Responding to Events
@@ -463,6 +491,8 @@ unit:IsAttacking()
 unit:GetTarget()
 unit:IsIdle()
 unit:MoveTo(x, y)
+unit:ChronoWarpTo(x, y)   -- teleport (chrono types only) -> boolean
+unit:ForceHarvestAt(x, y) -- harvest + pinned field (enforced) -> boolean
 unit:Scatter()
 unit:Hunt()
 ```

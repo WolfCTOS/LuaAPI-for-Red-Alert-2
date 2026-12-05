@@ -1,0 +1,100 @@
+CMIN Probe (cmin_probe) — auto mode, how to use
+================================================
+
+This mod is a small Lua-only probe/controller for the Chrono Miner (CMIN) on LuaAPI 0.3.0.
+It does NOT use hotkeys and you do NOT need to give it commands. It watches your own CMIN(s)
+and, when a CMIN is attacked, it automatically tries to send it back toward your own refinery
+and then return it to its old mining place when safe. It also writes [cmin_probe] lines to
+LuaAPI.log so you can see what happened.
+
+New DLL functions used (no key to press): the mod calls unit:ChronoWarpTo(x, y)
+for the retreat teleport and unit:ForceHarvestAt(x, y) to pin the return field
+(both fall back to MoveTo/HarvestAt if unavailable). ForceHarvestAt sets the
+harvester's remembered ore field (ArchiveTarget) together with destination and Harvest mission,
+to better force return to the specific old mining place. Behavior is best-effort and depends
+on game/harvester logic (and whether ore exists at that place).
+
+In the game window it shows only START and RESULT messages. Detailed EVIDENCE (including
+automatic REACT actions) is written only to the log (print).
+
+What the mod does automatically (no user commands)
+--------------------------------------------------
+- Monitors owned CMIN(s): position, health, mission, harvest location, nearest own refinery
+  and distance, nearby enemies and whether any target the CMIN.
+- When an attack is detected (health drops or enemies target the CMIN), it reacts:
+  - Remembers the old mining place (harvest location/position before retreat).
+  - Retreat: tries ChronoWarpTo to a cell near your nearest own refinery (if available),
+    otherwise tries MoveTo to that area.
+  - Wait near refinery: after retreat the mod does not force mining in random places, so the
+    harvester can return/unload at the refinery normally while waiting.
+  - Return and stay while safe: every tick the mod checks if the old mining place is safe (no
+    threatening enemies near it from AI/player houses; neutral/civilian houses are ignored). As
+    soon as it is safe (and the CMIN is not being targeted and not unloading), it orders the CMIN
+    to return to that old place (ForceHarvestAt/HarvestAt). While the old place stays safe, the
+    mod keeps trying to return/stay there and reissues the order if it drifts or targets elsewhere
+    (without interrupting unload), with a retry cooldown.
+- Important: the API has no ore map and no direct "dock/unload" command. "Safe" is a
+  best-effort check (nearby threatening enemies), not a guarantee about all threats. Behavior
+  can still be affected by the game/harvester logic and by custom rulesmd.ini/artmd.ini.
+
+1) Enable the mod
+----------------------------------------------------------------
+- Use a copy of Yuri's Revenge with LuaAPI 0.3.0 installed (this mod ships
+  in scripts/mods/cmin_probe in the release archive).
+- Open "scripts/active_mods.txt" next to LuaAPI.dll. cmin_probe is enabled
+  by default together with smart_ai; to run the probe alone, comment out
+  every other mod with #. Example:
+    # smart_ai
+    cmin_probe
+- Save the file. Start the game through injector.exe.
+
+2) Map and setup (from installed game files)
+--------------------------------------------
+From D:\Games\Red Alert 2 LuaAPI\rulesmd.ini:
+- [CMIN] Chrono Miner: Owner/RequiredHouses=Americans,Alliance, Harvester=yes,
+  Dock=NAREFN,GAREFN, Prerequisite=GAWEAP,PROC.
+- [GAREFN] Allied Ore Refinery: FreeUnit=CMIN (a free Chrono Miner when built).
+
+Suggested map (found in the installed game folder):
+- Skirmish: Dry Heat (RA2) — file "Maps\Yuri's Revenge\2_dry_heat_ra2.map"
+
+Simple setup:
+- Start a Skirmish on "Dry Heat (RA2)" as country "Americans" (USA).
+- Build a Power Plant and an Allied Ore Refinery (GAREFN) so you have your own CMIN
+  and a refinery to return to.
+- (Optional for comparison) Keep standard game rules/files. If you replaced
+  rulesmd.ini or artmd.ini with a custom mod, behavior may differ — test on
+  standard files for a clean comparison.
+
+3) What to do (no keys to press)
+--------------------------------
+- The probe starts automatically when the mod loads and monitors/reacts for every owned CMIN.
+- Manually send your CMIN to mine in enemy territory, or to the same area where a Soviet
+  miner mines (normal in-game orders are fine to position it there).
+- When enemies attack the CMIN, do not issue commands: watch whether the mod makes it
+  retreat toward your refinery and then try a different mining place on its own.
+- Keep the match running long enough to see the outcome (for example several minutes).
+
+4) What the log records (EVIDENCE, in LuaAPI.log)
+-------------------------------------------------
+The probe logs, when things change or periodically:
+- CMIN status: position (pos), health (hp), mission (mis), harvest location (hl),
+  nearest own refinery and distance (ref, d_ref), nearby enemies and targeters (en, tgt).
+- Events: hp_down/hp_up, targeted/not_targeted, enemies_near/enemies_clear,
+  harvest location changes (hl), movement (moved), pulse.
+- Automatic reactions: AUTO/REACT and RETURN lines showing retreat (ChronoWarpTo/MoveTo) and
+  harvest attempts (ForceHarvestAt/HarvestAt) with results, including hl/pos/d/mis and whether
+  the action was enforce/unstick.
+
+5) Which log lines to send
+--------------------------
+Send LuaAPI.log (from the game folder) or copy lines starting with:
+  [cmin_probe] START
+  [cmin_probe] EVIDENCE
+  [cmin_probe] RESULT
+
+Also mention: map, country, that you had an Allied Ore Refinery and a CMIN, where you
+sent the CMIN to mine (enemy territory / near Soviet miner), whether it was attacked,
+and what you observed (retreated or not, returned to old place or not, kept mining there or
+not). Please include whether there is ore at the old place and if a manual harvest order to
+that place works. If you used custom rulesmd.ini/artmd.ini, mention that too.
