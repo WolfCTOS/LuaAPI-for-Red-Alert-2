@@ -868,7 +868,7 @@ local vet  = unit:GetVeterancy() -- "rookie" | "veteran" | "elite" (pcall-guarde
 local cost = unit:GetCost()       -- rules price, number (reward math base)
 ```
 
-#### `Techno` ammo / speed / sight (sight has a live consumer: `dynamic_fow` v0.4)
+#### `Techno` ammo / speed / sight (read-only since 0.3.0)
 
 ```lua
 local ammo = unit:GetAmmo()      -- read-only since 0.3.0 (no setter)
@@ -1115,224 +1115,17 @@ The barrel-pitch draw detour, `Engine.*BarrelPitch*` bindings and turret HVA fra
 
 ---
 
-## `World` — Fog of War / Shroud (read + re-shroud, 2026-09-26 → 2026-09-28)
+## Fog of war — REMOVED in 0.3.0
 
-These functions expose the engine's **own** fog-of-war state. Reads are
-observation; the single write (`SetCellShrouded`) only *removes* information
-(re-shroud), never grants vision — so it is not the "fake vision" that
-`FSM/FEASIBILITY_TRIAGE.md:268` puts out of scope (that clause is about
-revealing). Live consumer: `dynamic_fow` (v0.5+).
+`World.GetFogState` / `GetFogRegion` / `IsLocationShrouded` / `IsCellLit` /
+`SetCellShrouded` / `FlushShroudRedraw` / `NativeReshroud`, the `DynamicFow`
+namespace and the `dynamic_fow` mod were removed: fog of war is engine /
+Ares/Phobos territory and does not belong to the LuaAPI identity
+(observe units -> decide -> order). See `PROJECT/CHANGELOG.md` [0.3.0].
 
-Ground truth was established by static reverse engineering of `gamemd.exe` and is
-written up in [`docs/research/SHROUD_RCA.md`](docs/research/SHROUD_RCA.md) §§2–§6 (grade: STATIC VERIFIED) plus the
-OpenTS cross-reference (§9: `Cell_Shadow`, `Encroach_Shadow`, sight formula).
-In short: the engine decides "is this cell shrouded?"
-with a single test on one bit of one field, and these bindings read exactly that.
+---
 
-> **Write path: re-shroud only, by project decision (2026-09-28).** The
-> original "no setter" stance below is preserved as history, but superseded:
-> a proven live consumer (`dynamic_fow`) needed explored ground to grow back,
-> and OpenTS showed the lineage engine has its own regrow (`Encroach_Shadow`;
-> disconnected in the YR fork — `SHROUD_RCA.md` §9.1 row 10). The reverse
-> direction (revealing) is intentionally NOT exposed: revealing is free
-> (units do it every frame) and exposing it would be a vision-granting
-> write path.
->
-> > **Original stance (2026-09-26, superseded):** granting vision, or writing
-> > shroud so that explored ground grows back, is the "fake vision" that
-> > `FSM/FEASIBILITY_TRIAGE.md:268` puts out of scope. A *read* is observation
-> > and is fine; manufacturing vision is not. — Kept because the *reveal*
-> > half is still out of scope; only re-shroud was approved, via the
-> > consumer + capability above.
-
-> **Not owner-aware, and not able to be.** The shroud bitfield is **one per cell**:
-> `TechnoClass::See` writes the cell's `AltFlags` regardless of which house asked.
-> So on a two-human MP map these functions report the **shared** cell state, and
-> you must not present them as "what house X currently sees".
->
-> That said, this is a limit of *these bindings*, not proof that the engine has
-> no per-house concept. YRpp documents house-scoped fog entry points that are
-> simply not exposed here — `DisplayClass::RevealFogShroud(CellStruct*,
-> HouseClass*, bool)`, `DisplayClass::MapCellFoggedness(CellStruct*, HouseClass*)`,
-> `MapClass::Reveal(HouseClass*)`, `MapClass::Reshroud(HouseClass*)`,
-> `HouseClass::ReshroudMap()`, and a per-cell `CellClass::FoggedObjects` list.
-> `World.GetFogState` takes **no** `HouseClass` argument, so none of that is
-> observable from Lua today. See `docs/research/SHROUD_RCA.md` §8.
-
-### `World.GetFogState(x, y)` → table | `nil`
-
-> **Status: experimental / raw state inspection.** These three functions are a
-> direct read of `CellClass` fields, not a curated "fog of war" API. They were
-> built to *measure* the engine, and measurement produced results that
-> invalidated part of their own original documentation (notably `visible`, below).
-> Use `shrouded` and `shroudFrame` — those two are solid. Treat the rest as
-> unverified.
-
-Raw per-cell state, one cell per call.
-
-```lua
-local s = World.GetFogState(60, 80)
-if s then
-    print(s.shrouded, s.shroudFrame)
-end
-```
-
-**Returns** a table, or `nil` when `(x, y)` is outside the map:
-
-| Field | Type | Meaning |
-|---|---|---|
-| `shrouded` | boolean | `true` = `AltFlags & 0x8` is clear. This is the authoritative "never explored" bit the whole game tests. |
-| `visible` | boolean | `true` when `AltFlags & 0x10` is set. **This bit was originally documented as "currently inside some unit's sight radius". That reading is withdrawn — see the caveat below.** |
-| `centerRevealed` | boolean | `Flags & 0x01` |
-| `edgeRevealed` | boolean | `Flags & 0x02` |
-| `flagToShroud` | boolean | `Flags & 0x20`. **Offset disputed — see below.** |
-| `fogged` | boolean | `Flags & 0x40`. **Offset disputed — see below.** |
-| `shroudFrame` | integer | `CellClass+0x120` as a signed byte: `-2` fully occluded, `-1` fully visible, `0..48` a `shroud.shp` / `fog.shp` frame |
-| `fogFrame` | integer | `CellClass+0x121`, same encoding |
-| `shroudCounter` | integer | `CellClass+0x130`: engine sight-source count. The ONLY authoritative "is anybody watching this cell" signal — use it, not `visible`/`shroudFrame`. Proven DEAD as a live signal (never `> 0` across 50+ sweeps / 750 frames, 2026-09-28): YR's only `IncreaseShroudCounter` caller besides the never-taken `bIncrease=1` branch sits in dead code (`0x577C88`, zero callers). TS lineage has no counters at all (`SHROUD_RCA.md` §9.1 row 11). Kept as a canary. |
-| `gapsCovering` | integer | `CellClass+0x134`: counter clamp bound. Informational. |
-
-#### Caveat: `visible` is **not** a reliable "visible now"
-
-`AltFlags & 0x10` was interpreted as current visibility. Reverse engineering
-found no instruction anywhere that clears **only** that bit: every writer in
-`CellClass+0x12C` does `or al, 0x18` (setting `0x8` and `0x10` together) and
-every clearer does `and …, ~0x18` (clearing both). On the paths examined, the
-bit is therefore **sticky**, not per-frame.
-
-Runtime agrees: across 9 380 probe calls in three matches, the combination
-`shrouded == false` **and** `visible == false` was observed **zero** times. So
-`visible` cannot currently be used to answer "is this cell lit right now", and
-the classic three-state model `UNEXPLORED → REMEMBERED → VISIBLE` is **not
-confirmed** by this binding.
-
-> `shrouded == true` implies the cell has never been seen by anyone, **or
-> was re-shrouded** (by `World.SetCellShrouded`, e.g. the `dynamic_fow` mod —
-> which clears exactly the explored bit, so the bit reads identically to
-> never-explored). Once `shrouded` flips to `false` it never flips back
-> during a match unless something re-shrouds: the engine's own regrow path
-> is disconnected in this fork (dead `0x577C88`, `SHROUD_RCA.md` §9.1 row 10),
-> so in vanilla play expect 0 re-shrouds (0 in 213 fixed-origin consecutive
-> scans, twice).
-
-#### Unresolved discrepancy: `flagToShroud` / `fogged` offsets
-
-Do **not** treat these two fields as established:
-
-| Field | This binding reads | YRpp declares |
-|---|---|---|
-| `flagToShroud` | `Flags` (`+0x140`) bit `0x20` | `AltFlags` (`+0x12C`) `FlagToShroud = 0x20` |
-| `fogged` | `Flags` (`+0x140`) bit `0x40` | `AltFlags` (`+0x12C`) `Fogged = 0x400000` |
-
-The offsets were **not** changed, because no runtime or disassembly evidence
-gathered so far decides between the two readings — in particular, both fields
-were `false` in 100% of live observations, so neither has been exercised. The
-names may also be swapped between the two structures. Treat both as
-**unverified** and re-derive from disassembly before relying on them.
-
-#### `shroudFrame` / `fogFrame`: a live gradient, and the two bytes can differ
-
-Observed behaviour across three matches:
-
-- All three of `-2`, `0..48` and `-1` occur.
-- `0..48` values appeared **only** on cells that were also `visible`, with
-  `centerRevealed == false` and `edgeRevealed == true` — i.e. at the **edge of
-  the current sight radius**. The partial frames behave as a live
-  fog/visibility gradient, not as a per-cell "remembered" memory.
-- Highest value ever observed was **34**; `35..48` were never produced.
-- `+0x120` and `+0x121` matched in 773/773 calls across two matches, then
-  **diverged by one cell** from frame 5100 in the third match and stayed
-  diverged. They are computed by different code paths
-  (`GetOcclusion(fog=0)` vs `GetOcclusion(fog=1)`), so they are not guaranteed
-  equal.
-
-**None of this lets you tell "remembered" from "currently on the boundary"** —
-that needs owner-aware or renderer-side information this binding does not carry.
-See `docs/research/SHROUD_RCA.md` §8.
-
-### `World.IsLocationShrouded(x, y)` → boolean | `nil`
-
-Boolean-only form of `GetFogState`, named after the engine function it mirrors.
-
-```lua
-if World.IsLocationShrouded(60, 80) then
-    -- nobody has ever been here
-end
-```
-
-### `World.GetFogRegion(x, y, width, height)` → string | `nil`
-
-Bulk read: **one byte per cell**, row-major from `(x, y)`. This is the path an
-overlay actually wants — a viewport is roughly 100×100 cells and 10 000 separate
-Lua calls per redraw is not viable, so the result is a single string rather than
-a table of 10 000 numbers.
-
-```lua
-local raw = World.GetFogRegion(50, 60, 33, 17)
-if raw then
-    for i = 1, #raw do
-        local b = raw:byte(i)
-        local shrouded = (b & 0x01) ~= 0
-        local visible  = (b & 0x02) ~= 0
-    end
-end
-```
-
-**Packed bits per byte:**
-
-| Mask | Constant | Meaning |
-|---|---|---|
-| `0x01` | shrouded | never explored (`AltFlags & 0x8` clear) |
-| `0x02` | visible | `AltFlags & 0x10` set — **not** a reliable "visible now", see the caveat above |
-| `0x04` | `centerRevealed` | |
-| `0x08` | `edgeRevealed` | |
-| `0x10` | `flagToShroud` | offset disputed, see above |
-| `0x20` | `fogged` | offset disputed, see above |
-
-**Returns** `nil` for a region that leaves the map or exceeds 0x40000 cells, and
-an empty string for a zero-sized region.
-
-**Determinism:** every function here is a pure read of map state the engine
-already uses for its own visibility decisions, so it adds no nondeterminism and
-is safe in multiplayer.
-
-### `World.SetCellShrouded(x, y)` → `boolean`
-
-Re-shrouds one explored cell: clears `AltFlags 0x18` + `Flags 0x01|0x02`
-(exactly the vanilla `Reshroud` combination), so the cell reads and renders
-as genuinely-unexplored ground, and the engine re-reveals it by its own
-`See` path when a unit returns. Never touches `ShroudCounter`/`GapsCovering`
-or vision-granting state. SEH-wrapped; `false` off-map or on engine fault.
-
-```lua
-if World.SetCellShrouded(60, 80) then
-    -- explored ground grows back; a returning scout re-opens it
-end
-```
-
-**Returns** `true` on success. Live consumer: `dynamic_fow` v0.5+
-(sight-geometry guard + combat grace; `SHROUD_RCA.md` §9 for the lineage).
-
-> Multiplayer: the write itself is deterministic, but mods that guard it by
-> *their own* player's sight (like `dynamic_fow`) diverge per client —
-> single-player oriented, do not assume MP safety for guarded callers.
-
-### `World.FlushShroudRedraw()` → `boolean`
-
-Posts one tactical dirty area covering the viewport if any
-`SetCellShrouded` write happened since the last flush (otherwise no-op).
-Westwood's own regrow (`DisplayClass::Encroach_Shadow`) ends with a full
-tactical redraw; this is the YR-verified equivalent
-(`TacticalClass::RegisterDirtyArea`, YRpp `0x6D2790`). Call once per sweep
-when writes occurred so fresh bits show without scrolling. SEH-wrapped.
-
-```lua
-if did > 0 and World.FlushShroudRedraw then
-    pcall(World.FlushShroudRedraw)
-end
-```
-
-### `unit:GetSight()` → `number`
+## `unit:GetSight()` → `number`
 
 Base sight radius in cells (`TechnoTypeClass::Sight`, INI `Sight=`). For
 ground units this equals the final `See` radius
@@ -1343,27 +1136,6 @@ with height; Lua sees the base value. SEH-wrapped; `0` on validation failure.
 ```lua
 local r = unit:GetSight()  -- e.g. 7 for a Grizzly
 ```
-
-### Global `DynamicFow` table — visual shroud marks (draw-only)
-
-Drives the pixel-source substitution at `0x69E740`: a marked cell draws
-SHP frame 15 (fully-occluded black diamond, proven live via
-`pixelPtrDiffered`) regardless of the engine's occlusion computation — no
-neighbour math, no partials. Simulation untouched (CnCNet-safe, same class
-as bounty marks). Marks MUST be kept in sync with engine state by the
-caller (unmark on rewatch); a stale mark is a permanent black square.
-
-```lua
-DynamicFow.SetOverrideFrame(15)  -- runtime opt-in, no env needed -> true
-DynamicFow.SetCell(x, y, true)   -- mark one cell -> boolean
-DynamicFow.SetCell(x, y, false)  -- unmark
-DynamicFow.ClearCells()          -- drop all marks -> integer removed
-DynamicFow.GetMarkCount()        -- -> integer
-```
-
-`SetOverrideFrame(frame)`: `frame < 0` disables back to passthrough;
-`> 48` rejected (`false`). Live consumer: `dynamic_fow` v0.7+ (marks only
-deeper than sight+margin, instant unmark, 4-sweep combat grace).
 
 ---
 

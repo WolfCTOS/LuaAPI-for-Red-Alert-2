@@ -11,12 +11,14 @@
 
 | File | SHA-256 |
 |---|---|
-| `LuaAPI.dll` | `EAC9F71BB1208EAC224FD5E6D0A3A7F7D9F18249B849A827C76B6C5CEFB489FD` |
+| `LuaAPI.dll` | `879A01CE649BAAD14C125E70C4C302AB332CAF7905A748745C891BB73BBA95BE` |
 
 `Engine.version` in this build prints `0.3.0`.
 
 ## Notes
 
+- Fog-of-war bindings, the `DynamicFow` namespace and the `dynamic_fow`
+  mod are removed (engine/Ares/Phobos territory).
 - Includes `unit:ChronoWarpTo(x, y)` and `unit:ForceHarvestAt(x, y)`
   ported from the `feature/yrpp-bindings` (0.4.0) branch, plus the
   `harvester_return` enforcement hook on `UnitClass::Mission_Harvest`

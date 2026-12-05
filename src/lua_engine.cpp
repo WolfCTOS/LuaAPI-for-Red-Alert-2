@@ -9,7 +9,6 @@
 #include <MinHook.h>
 
 #include "hook_profiler.h"
-#include "dynamic_fow_poc.h"
 #include "harvester_return.h"
 
 extern "C" {
@@ -585,11 +584,6 @@ lua_State* CreateEngine() {
     RegisterTechnoBindings(L);
     RegisterProductionBindings(L);
 
-    // TEMPORARY diagnostic PoC bridge: lets a Lua mod steer the existing
-    // pixel-source override via DynamicFow.SetCell(x, y, true). Never writes
-    // engine shroud state. Remove with dynamic_fow_poc.cpp.
-    DynamicFowPoc::RegisterDynamicFowBindings(L);
-
     return L;
 }
 
@@ -1047,12 +1041,6 @@ void InstallGameHook() {
 
     // UnitClass::DrawAsVXL (M16 path B: barrel pitch probe, draw-only)
 
-    // TEMPORARY diagnostic PoC: DrawFog cell capture + frame-index substitution
-    // at the shape-frame resolver. Opt-in since 2026-09-29 (crash bisection):
-    // Install() attaches hooks only with LUAAPI_DFOW_HOOKS=1, otherwise it
-    // logs a skip and returns false. Remove together with dynamic_fow_poc.cpp.
-    LuaAPI::DynamicFowPoc::Install();
-
     // Harvester forced-return enforcement (best-effort): keeps a harvester on a
     // commanded ore field when the engine retargets Mission_Harvest.
     LuaAPI::HarvesterReturn::Install();
@@ -1355,10 +1343,6 @@ void ResetSession() {
 
     // Clear forced harvester return targets (per-session).
     LuaAPI::HarvesterReturn::ClearAll();
-
-    // TEMPORARY diagnostic PoC: a new match starts with vanilla frames and no
-    // captured cell, so nothing carries over from the previous session.
-    LuaAPI::DynamicFowPoc::Disable();
 
     LuaAPI::ClearKeyPrevState();
 

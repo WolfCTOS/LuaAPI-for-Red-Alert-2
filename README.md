@@ -660,7 +660,7 @@ When developing or contributing to LuaAPI:
 - **No production-complete events** — factory queues expose counts only;
   `AI.QueueUnit` requests are accepted but produce zero attributable output
   live (**BLOCKED** for production-director designs).
-- **Fog is read-only** (`World.GetFogState` / `IsLocationShrouded` / `GetFogRegion`); there is no fog-granting write, no alliance switching, and no superweapon API.
+- **No radar/fog API, alliance switching, or superweapon API.** Fog of war is engine/Ares/Phobos territory and is not exposed by LuaAPI.
 - **Multiplayer:** powers lock with 2+ humans by design; two-client behavior
   otherwise unverified. Never use wall-clock time for gameplay decisions.
 - **Savegame loads** do not fire `OnScenarioStart`; Lua-state restore across

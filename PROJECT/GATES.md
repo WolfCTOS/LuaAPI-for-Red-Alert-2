@@ -278,3 +278,17 @@ supersedes only where stated.
   explicitly in the mod, not silently broken via `pcall`. `bounty_hunter`
   also contained non-visual `AddCredits` payout logic, removed with the mod
   per the release decision — restore from git only by separate decision.
+
+
+---
+
+## Addendum 0.3.0 (fog removal) — supersedes the fog-reading correction above
+
+All fog-of-war bindings (`World.GetFogState` / `GetFogRegion` /
+`IsLocationShrouded` / `IsCellLit` / `SetCellShrouded` /
+`FlushShroudRedraw` / `NativeReshroud`), the `DynamicFow` namespace and
+the `dynamic_fow` mod were removed from 0.3.0 (engine/Ares/Phobos
+territory; identity = observe units / decide / order). The earlier
+correction "fog READING exists" is therefore superseded: **no fog API**
+is again the truthful public statement. `unit:GetSight` (unit sight
+radius reading) is unrelated and remains.

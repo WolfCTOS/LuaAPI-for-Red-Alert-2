@@ -85,6 +85,14 @@ Grepped all Lua (`scripts/`, incl. inside `pcall`, plus `tools/tmp/`):
   `SpawnUnit`), `dynamic_fow` (fog reads + re-shroud writes, untouched),
   `target_reselect` (off by default; `Attack`/`GetTarget` kept).
 
+- Fog-of-war removed entirely: `World.GetFogState` / `GetFogRegion` /
+  `IsLocationShrouded` / `IsCellLit` / `SetCellShrouded` /
+  `FlushShroudRedraw` / `NativeReshroud` bindings, the `DynamicFow`
+  namespace (`src/dynamic_fow_poc.*`) and the `dynamic_fow` mod.
+  Fog is engine/Ares/Phobos territory; the LuaAPI identity is
+  observe-units / decide / order. No active mod consumed these bindings
+  (`smart_ai`/`cmin_probe` grepped clean before removal).
+
 ### Added (ported from the 0.4.0 branch, `feature/yrpp-bindings`)
 
 - `Techno:ChronoWarpTo(x, y) -> boolean` — native chrono jump via
