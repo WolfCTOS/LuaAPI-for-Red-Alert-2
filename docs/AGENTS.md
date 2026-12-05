@@ -11,6 +11,7 @@
 ### Architecture
 - MinHook on Unsorted::MainLoop (0x55D360), per-frame dispatch, in-match guarded.
 - MinHook on StringTable::LoadString (0x734E60, __fastcall).
+- MinHook on UnitClass::Mission_Harvest (0x73E5E0), harvester_return module: forced-return enforcement for `ForceHarvestAt`. Signature-checked; degrades to plain HarvestAt ordering on mismatch. Ported from feature/yrpp-bindings (0.3.0, 2026-12-05).
 - Lua state on main game thread, lazy init on first tick.
 - Lua changes need no rebuild (reload on match start); C++ changes need rebuild + redeploy.
 
@@ -20,6 +21,7 @@
 - 0xA8ED84 Unsorted::CurrentFrame
 - 0xA83D4C ScenarioClass::Instance
 - 0x4D74E0 UnitClass::Active_Click_With: DO NOT HOOK (see Traps)
+- 0x73E5E0 UnitClass::Mission_Harvest (harvester_return hook)
 
 ### Conventions
 - SEH __try/__except around every engine deref; C++ exceptions must not cross SEH; keep __try in small helper functions (C2712 otherwise).

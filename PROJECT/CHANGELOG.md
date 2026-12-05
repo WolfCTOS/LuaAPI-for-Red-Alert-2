@@ -85,6 +85,24 @@ Grepped all Lua (`scripts/`, incl. inside `pcall`, plus `tools/tmp/`):
   `SpawnUnit`), `dynamic_fow` (fog reads + re-shroud writes, untouched),
   `target_reselect` (off by default; `Attack`/`GetTarget` kept).
 
+### Added (ported from the 0.4.0 branch, `feature/yrpp-bindings`)
+
+- `Techno:ChronoWarpTo(x, y) -> boolean` — native chrono jump via
+  `FootClass::ChronoWarpTo` (same virtual the engine uses for chrono units).
+- `Techno:ForceHarvestAt(x, y) -> boolean` — `HarvestAt` plus
+  `SetArchiveTarget` and native forced-return enforcement
+  (`src/harvester_return.*`: signature-checked MinHook on
+  `UnitClass::Mission_Harvest` @ `0x73E5E0` + per-frame enforcer;
+  best-effort, degrades to plain harvest ordering on signature mismatch).
+- Ported verbatim from `feature/yrpp-bindings` (same YRpp commit
+  `8531d82`); the only new hook in 0.3.0 is `Mission_Harvest`.
+  Live-verified 2026-12-05 with the `cmin_probe` showcase: attacked CMIN
+  teleports to its refinery (`ChronoWarpTo ok=true`), waits while the old
+  field is unsafe, then `ForceHarvestAt` returns it to the old place.
+  Release DLL SHA-256:
+  `EAC9F71BB1208EAC224FD5E6D0A3A7F7D9F18249B849A827C76B6C5CEFB489FD`
+  (see `BUILD_INFO.md`).
+
 ### Build fixes required to compile the 0.3.0 tree
 
 - `src/dynamic_fow_poc.h` was missing from the tree (definitions exist in

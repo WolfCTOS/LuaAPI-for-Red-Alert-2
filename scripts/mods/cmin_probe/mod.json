@@ -1,9 +1,9 @@
 {
   "id": "cmin_probe",
-  "name": "CMIN Probe (0.3.0 showcase)",
-  "version": "0.1.0",
-  "author": "LuaAPI",
-  "description": "Post-0.3.0 showcase: read Chrono Miner state (Get* kept) and order HarvestAt",
-  "description_ru": "Шоукейс после 0.3.0: чтение состояния Chrono Miner и приказ HarvestAt",
+  "name": "CMIN Probe",
+  "version": "0.3.0",
+  "author": "LuaAPI contributors",
+  "description": "Lua-only auto probe for Chrono Miner (CMIN) on LuaAPI 0.3.0. No hotkeys: monitors and, when attacked, retreats to own refinery, waits, then returns to the old place when safe and keeps it there while safe. Logs [cmin_probe] START/EVIDENCE/RESULT.",
+  "dependencies": [],
   "conflicts": []
 }

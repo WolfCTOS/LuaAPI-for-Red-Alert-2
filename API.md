@@ -213,6 +213,46 @@ local ok = unit:MoveTo(100, 120)
 
 ---
 
+## `unit:ChronoWarpTo(x, y)`
+
+Native chrono jump through `FootClass::ChronoWarpTo` — the same virtual the
+engine uses for chrono units (Chrono Miner, Chrono Commando, …). Teleports
+the unit to the given map cell instead of driving there.
+
+```lua
+local ok = unit:ChronoWarpTo(80, 85) -- e.g. a CMIN fleeing to its refinery
+```
+
+**Returns:** `boolean` (`true` if the jump was performed; `false` for
+non-`FootClass` objects, unit types without a teleport locomotor, invalid
+objects, and off-map cells).
+
+---
+
+## `unit:ForceHarvestAt(x, y)`
+
+Like `unit:HarvestAt(x, y)`, but additionally sets the harvester's
+`ArchiveTarget` (its remembered ore field) and registers native
+forced-return enforcement: a signature-checked MinHook on
+`UnitClass::Mission_Harvest` (`0x73E5E0`, module `src/harvester_return.cpp`)
+plus a per-frame enforcer re-asserts the commanded cell while the engine
+would retarget the harvester. Best-effort: if the hook signature mismatches,
+the binding still orders the harvest and only the enforcement degrades.
+Enforcement expires ~300 frames after the last `ForceHarvestAt` call for
+that unit unless refreshed.
+
+```lua
+local ok = unit:ForceHarvestAt(60, 80)
+```
+
+**Returns:** `boolean`.
+
+> Live consumer: `cmin_probe` (retreat-and-return showcase). Both bindings
+> above were ported from the `feature/yrpp-bindings` (0.4.0) branch into
+> 0.3.0 on 2026-12-05; see `PROJECT/CHANGELOG.md` [0.3.0].
+
+---
+
 ## `unit:Hunt()`
 
 Queues the native Hunt mission for a mobile unit.

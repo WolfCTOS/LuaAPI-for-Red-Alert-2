@@ -10,6 +10,7 @@
 
 #include "hook_profiler.h"
 #include "dynamic_fow_poc.h"
+#include "harvester_return.h"
 
 extern "C" {
 #include <lua.h>
@@ -1051,6 +1052,10 @@ void InstallGameHook() {
     // Install() attaches hooks only with LUAAPI_DFOW_HOOKS=1, otherwise it
     // logs a skip and returns false. Remove together with dynamic_fow_poc.cpp.
     LuaAPI::DynamicFowPoc::Install();
+
+    // Harvester forced-return enforcement (best-effort): keeps a harvester on a
+    // commanded ore field when the engine retargets Mission_Harvest.
+    LuaAPI::HarvesterReturn::Install();
 }
 
 // True only while an actual match is running. Prevents OnTick, HUD messages
@@ -1076,6 +1081,9 @@ void OnGameFrame() {
     // Do nothing outside an active battle - keeps the main menu responsive.
     if (!IsInGameMatch())
         return;
+
+    LuaAPI::HarvesterReturn::EnforceFrame(
+        Unsorted::CurrentFrame);
 
     // M16 Gate 1: one-shot diagnostic HVA frame-count scan (first logic frame,
     // i.e. after rules/voxels are loaded). Reset when the frame counter restarts,
@@ -1344,6 +1352,9 @@ void ResetSession() {
     g_unitDestroyedCallbackRefs.clear();
 
     // Clear per-unit barrel pitch overrides (M16 path B).
+
+    // Clear forced harvester return targets (per-session).
+    LuaAPI::HarvesterReturn::ClearAll();
 
     // TEMPORARY diagnostic PoC: a new match starts with vanilla frames and no
     // captured cell, so nothing carries over from the previous session.

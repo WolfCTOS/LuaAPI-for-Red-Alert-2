@@ -2,6 +2,7 @@
 #include <LuaAPI/bindings_house.hpp>
 #include <LuaAPI/crash_reporter.hpp>
 #include <LuaAPI/logger.hpp>
+#include "harvester_return.h"
 
 extern "C" {
 #include <lua.h>
@@ -380,6 +381,49 @@ int Techno_MoveTo(lua_State* L) {
     return 1;
 }
 
+// obj:ChronoWarpTo(cellX, cellY) -> bool
+// Native chrono jump through FootClass::ChronoWarpTo - the same virtual the
+// engine uses for chrono units. Only FootClass-derived objects with a
+// teleporting type (Chrono Miner, Chrono Commando, ...) can jump; everything
+// else (buildings, off-map cells) returns false.
+// (Ported from feature/yrpp-bindings, 2026-12-05.)
+int Techno_ChronoWarpTo(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    FootClass* pFoot = AsFoot(pTechno);
+    if (!pFoot) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    int cellX = static_cast<int>(luaL_checkinteger(L, 2));
+    int cellY = static_cast<int>(luaL_checkinteger(L, 3));
+    CellStruct cell{ static_cast<short>(cellX), static_cast<short>(cellY) };
+
+    CellClass* pCell = MapClass::Instance.TryGetCellAt(cell);
+    if (!pCell) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    bool ok = false;
+    __try {
+        CoordStruct dest = CellClass::Cell2Coord(cell, pCell->Level);
+        ok = pFoot->ChronoWarpTo(dest);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        ok = false;
+    }
+
+    LUA_LOG_INFO("[Nav] {} chrono warp to ({},{}) -> {}",
+                 pTechno->GetType()->get_ID(), cellX, cellY, ok);
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+}
+
 // obj:GetHarvestLocation() -> {x, y} | nil
 // Читает текущий пункт назначения харвестера (FootClass::Destination).
 // Если это CellClass — возвращает клетку в {x, y} (в клетках карты), иначе nil.
@@ -457,6 +501,56 @@ int Techno_HarvestAt(lua_State* L) {
     }
 
     LUA_LOG_INFO("[Nav] {} ordered to harvest at ({},{})", pTechno->GetType()->get_ID(), cellX, cellY);
+    lua_pushboolean(L, ok ? 1 : 0);
+    return 1;
+}
+
+// obj:ForceHarvestAt(cellX, cellY) -> bool
+// Like HarvestAt, but also sets ArchiveTarget (harvester's remembered ore field)
+// and registers native forced-return enforcement (hook + per-frame) to resist
+// engine retargeting. Best-effort.
+// (Ported from feature/yrpp-bindings, 2026-12-05; enforcement in
+// src/harvester_return.cpp.)
+int Techno_ForceHarvestAt(lua_State* L) {
+    auto* pTechno = CheckTechno(L, 1);
+    if (!ValidateTechno(pTechno)) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    FootClass* pFoot = AsFoot(pTechno);
+    if (!pFoot) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    int cellX = static_cast<int>(luaL_checkinteger(L, 2));
+    int cellY = static_cast<int>(luaL_checkinteger(L, 3));
+    CellStruct cell{ static_cast<short>(cellX), static_cast<short>(cellY) };
+
+    CellClass* pCell = MapClass::Instance.TryGetCellAt(cell);
+    if (!pCell) {
+        lua_pushboolean(L, 0);
+        return 1;
+    }
+
+    bool ok = false;
+    __try {
+        pTechno->SetArchiveTarget(pCell);
+        pFoot->Destination = pCell;
+        pFoot->QueueMission(Mission::Harvest, true);
+        ok = true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        ok = false;
+    }
+
+    if (ok) {
+        unsigned int frame = 0;
+        __try { frame = Unsorted::CurrentFrame; } __except (EXCEPTION_EXECUTE_HANDLER) { frame = 0; }
+        LuaAPI::HarvesterReturn::SetForce(pTechno->UniqueID, cellX, cellY, frame);
+    }
+
+    LUA_LOG_INFO("[Nav] {} force-harvest at ({},{})", pTechno->GetType()->get_ID(), cellX, cellY);
     lua_pushboolean(L, ok ? 1 : 0);
     return 1;
 }
@@ -1063,8 +1157,10 @@ const luaL_Reg kTechnoMethods[] = {
     { "GetKind",       Techno_GetKind       },
     { "Scatter",       Techno_Scatter       },
     { "MoveTo",        Techno_MoveTo        },
+    { "ChronoWarpTo",  Techno_ChronoWarpTo  },
     { "GetHarvestLocation", Techno_GetHarvestLocation },
     { "HarvestAt",     Techno_HarvestAt     },
+    { "ForceHarvestAt", Techno_ForceHarvestAt },
     { "Hunt",          Techno_Hunt          },
     { "Attack",        Techno_Attack        },
     { "Stop",          Techno_Stop          },
