@@ -594,6 +594,10 @@ Do not interpret benchmark results from an older release as a permanent guarante
 
 [`SHOWCASES_INDEX.md`](docs/SHOWCASES_INDEX.md) — Active, inactive, archived and removed mods.
 
+### 🔧 Troubleshooting
+
+[`TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) — Common injector, loading, log, desync and crash issues.
+
 ### 💡 Capabilities & Cookbook
 
 [`CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities, case studies, reusable recipes, and engineering lessons.
