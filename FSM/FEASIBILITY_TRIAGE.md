@@ -1,3 +1,9 @@
+> **Lifecycle correction (0.3.0):** this document was written when
+> `ResetSession()` had no callers. Since Gate 1.3 it is called on match end and
+> on scenario change (`src/lua_engine.cpp:243-255`), and the Lua VM is
+> recreated per match. Statements below about "VM once per process" or "dead
+> ResetSession" are historical and no longer true.
+
 # FSM Feasibility Triage
 
 Research-only triage for three Idea Lab candidates. No code written, no

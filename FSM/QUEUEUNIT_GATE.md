@@ -183,7 +183,8 @@ Made in this task (minimal, style-preserving, no code touched):
 Against `FSM/MODDB_ALPHA_RELEASE.md` (unchanged by this task except
 as noted):
 
-- Stale house cache / dead `ResetSession` — untouched (still open).
+- House cache/session reset: implemented in 0.3.0 (see `src/lua_engine.cpp`),
+  historical note only.
 - Docs-vs-source — PARTIALLY CLOSED by this task (Attack/GetMission/
   SetHealthRatio/OnPreDamage recipes/ROADMAP M4+M9 notes). Remaining:
   `README` install review, `TUTORIAL.md` sweep, undocumented extras

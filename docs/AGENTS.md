@@ -41,8 +41,9 @@
 
 ### Current: Gate 1 PARTIAL — feature freeze (2026-09-20 closure audit)
 
-- Gate 1: items 1, 2, 4, 5, 6 CLOSED (docs/config/decision); item 3 (stale
-  house-userdata cache, dead `ResetSession`) OPEN and runtime-gated.
+- Gate 1: items 1, 2, 4, 5, 6 CLOSED (docs/config/decision); item 3
+  (stale house-userdata cache): per-match session reset implemented
+  (Gate 1.3), runtime verification still pending.
   Authoritative state: `PROJECT/GATES.md`.
 - Gate 2 PARTIAL (core loop live-verified; lease/production/damage-event gaps open).
 - Gate 3 NOT PASSED (flagship ready; release checklist + media + blockers open).

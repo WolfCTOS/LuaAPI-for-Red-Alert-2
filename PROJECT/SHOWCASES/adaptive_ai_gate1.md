@@ -1,3 +1,9 @@
+> **Lifecycle correction (0.3.0):** this document was written when
+> `ResetSession()` had no callers. Since Gate 1.3 it is called on match end and
+> on scenario change (`src/lua_engine.cpp:243-255`), and the Lua VM is
+> recreated per match. Statements below about "VM once per process" or "dead
+> ResetSession" are historical and no longer true.
+
 # Gate 1: Runtime Boundary Audit
 
 > **Current-status note (doc sync 2026-09-20):** this gate cites
@@ -113,7 +119,7 @@ An Adaptive AI mod must follow this same pattern (lazy init in `Update`).
 
 | Capability | Status | Evidence | Relevant file / API |
 |---|---|---|---|
-| Module-level Lua state across frames | VERIFIED | Lua VM is created **once per process** via `std::call_once(g_engineOnce)`; module upvalues / global tables persist for the whole process | `src/lua_engine.cpp:52`, `:1125-1134` |
+| Module-level Lua state across frames | HISTORICAL (pre-0.3.0) | Lua VM was created **once per process** via `std::call_once(g_engineOnce)`; module upvalues / global tables persisted for the whole process. Superseded: since 0.3.0 the VM is recreated per match (`ResetSession`) | `src/lua_engine.cpp:52`, `:1125-1134` |
 | State across update cycles | VERIFIED | Same VM → upvalues, tables, RNG keep state between `Update(frame)` calls; `smart_ai` `assignedCooldown` proves it | `scripts/mods/smart_ai/main.lua:16,49` |
 | Reset / restart behaviour | UNVERIFIED (contradicted docs) | `ResetSession()` (would `lua_close`) is **defined but never called** anywhere in the codebase. So the VM is NOT auto-recreated per match as `docs/FRAMEWORK.md:69` / `ROADMAP.md:469` claim. State persists across matches within a process | `src/lua_engine.cpp:1190`; grep confirms no caller |
 | Savegame implications | VERIFIED (by design) | `OnScenarioStart` does not fire on savegame load. The framework avoids this by lazy init in `Update` + re-resolving units by id from a fresh `World` scan each frame (`CombatStateTracker`), storing primitives only | `scripts/framework/combat_state.lua`; `API.md:867` |

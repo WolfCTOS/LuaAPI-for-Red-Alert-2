@@ -213,11 +213,15 @@ Do not commit generated binaries/DLL/injector.
 
 ## Run / iterate
 
-Lua changes do not require a rebuild, but they take effect only in a FRESH
-game process: scripts load ONCE per process (`std::call_once` in
-`src/lua_engine.cpp`) — there is no per-match script reload, and
-`ResetSession()` has no callers. Restart the game to pick up Lua edits;
-expect cross-match staleness in one process (Gate 1 item 3).
+The Lua VM is per match, not per process. `ResetSession()` is called by the
+MainLoop hook when a match ends (return to menu) or the scenario pointer
+changes (`src/lua_engine.cpp:243-255`). It clears callback references and the
+house cache, then closes the VM (`lua_close`, `src/lua_engine.cpp:1311-1366`).
+The next in-match frame recreates the VM and re-runs `init.lua`
+(`src/lua_engine.cpp:1241-1254`). `std::call_once` is no longer used for Lua
+initialization. Savegame loads inside one scenario are different: a backwards
+frame counter does not reset native state, so mods still need a frame-backwards
+guard.
 
 C++ changes require:
 - rebuild;
