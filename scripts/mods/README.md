@@ -1,5 +1,7 @@
 # scripts/mods — каталог модов (рабочее дерево, 2026-09-21)
 
+Индекс showcase-модов: [`docs/SHOWCASES_INDEX.md`](../../docs/SHOWCASES_INDEX.md).
+
 > **Активные моды:** единственный источник истины — `scripts/active_mods.txt`
 > (сейчас `smart_ai` и `cmin_probe`). Документация не должна дублировать этот
 > список; давайте ссылку на файл.
