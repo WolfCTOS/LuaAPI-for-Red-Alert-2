@@ -1133,6 +1133,7 @@ The barrel-pitch draw detour, `Engine.*BarrelPitch*` bindings and turret HVA fra
 - [`docs/STABILITY_TIERS.md`](docs/STABILITY_TIERS.md) — Stability classification of the 0.3.0 API
 - [`docs/SHOWCASES_INDEX.md`](docs/SHOWCASES_INDEX.md) — Showcase and example mod index
 - [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) — Common problems and solutions
+- [`docs/FAQ.md`](docs/FAQ.md) — Frequently asked questions
 - [`PROJECT/CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities and case studies
 - [`docs/ENGINEERING_LESSONS.md`](docs/ENGINEERING_LESSONS.md) — Engineering lessons and debugging history
 - [`PROJECT/ROADMAP.md`](PROJECT/ROADMAP.md) — Architecture roadmap

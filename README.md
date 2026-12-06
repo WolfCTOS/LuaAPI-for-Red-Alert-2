@@ -598,6 +598,10 @@ Do not interpret benchmark results from an older release as a permanent guarante
 
 [`TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) — Common injector, loading, log, desync and crash issues.
 
+### ❓ FAQ
+
+[`FAQ.md`](docs/FAQ.md) — Design decisions, multiplayer, performance and mod management.
+
 ### 💡 Capabilities & Cookbook
 
 [`CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities, case studies, reusable recipes, and engineering lessons.
