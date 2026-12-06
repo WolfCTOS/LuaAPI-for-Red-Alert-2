@@ -84,6 +84,7 @@ Before opening a PR, verify:
 - [ ] No removed/deprecated APIs are used.
 - [ ] Documentation (`API.md`, `CONTRIBUTING.md`, mod-specific docs) is
       updated.
+- [ ] `node tools/check_links.js .` reports 0 broken links.
 - [ ] `scripts/active_mods.txt` is updated if a new default mod is added.
 - [ ] Commit messages are descriptive (e.g.,
       `scripts: add new patrol behavior to smart_ai`).
