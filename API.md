@@ -1128,6 +1128,7 @@ The barrel-pitch draw detour, `Engine.*BarrelPitch*` bindings and turret HVA fra
 - [`README.md`](README.md) — Project overview and installation
 - [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md) — Lua Gameplay Framework reference (Milestone 14)
 - [`docs/TUTORIAL.md`](docs/TUTORIAL.md) — Beginner tutorial
+- [`docs/MIGRATION_0.2_to_0.3.md`](docs/MIGRATION_0.2_to_0.3.md) — Migration from the pre-0.3.0 API
 - [`PROJECT/CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities and case studies
 - [`docs/ENGINEERING_LESSONS.md`](docs/ENGINEERING_LESSONS.md) — Engineering lessons and debugging history
 - [`PROJECT/ROADMAP.md`](PROJECT/ROADMAP.md) — Architecture roadmap

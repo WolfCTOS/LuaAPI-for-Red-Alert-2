@@ -574,6 +574,10 @@ Do not interpret benchmark results from an older release as a permanent guarante
 
 [`TUTORIAL.md`](docs/TUTORIAL.md) — Beginner guide for creating and testing a LuaAPI mod.
 
+### 🔁 Migration
+
+[`MIGRATION_0.2_to_0.3.md`](docs/MIGRATION_0.2_to_0.3.md) — Upgrading mods from the pre-0.3.0 API.
+
 ### 💡 Capabilities & Cookbook
 
 [`CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities, case studies, reusable recipes, and engineering lessons.
