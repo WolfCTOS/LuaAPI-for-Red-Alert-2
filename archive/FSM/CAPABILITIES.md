@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../API.md).
+
 # FSM — LuaAPI Capability Map for Global Gameplay
 
 Every entry names the existing API, its location, what it enables, where it

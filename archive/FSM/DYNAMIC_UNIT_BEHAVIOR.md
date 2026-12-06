@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../API.md).
+
 # 🔬 Dynamic Unit Behavior — Research Direction (FSM/DU)
 
 > **Status:** READY FOR RESEARCH — hypothesis stage. Nothing implemented, nothing verified.

@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../API.md).
+
 # Iron Curtain Experiment — Concept (NOT IMPLEMENTED)
 
 Working title: **selective Iron Curtain**. The name is kept because the

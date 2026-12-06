@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../API.md).
+
 # FSM — Future Ideas (archive, not a roadmap)
 
 This file preserves future ideas and research directions so they are not

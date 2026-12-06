@@ -30,6 +30,14 @@ including documents about APIs and mods that were removed.
 | `FSM/FEASIBILITY_TRIAGE.md` | `FSM/FEASIBILITY_TRIAGE.md` | task 2.1 |
 | `FSM/BOUNTY_HUNTER_GATE.md` | `FSM/BOUNTY_HUNTER_GATE.md` | task 2.1 |
 | `FSM/QUEUEUNIT_GATE.md` | `FSM/QUEUEUNIT_GATE.md` | task 2.1 |
+| `FSM/CAPABILITIES.md` | `FSM/CAPABILITIES.md` | task 2.2 |
+| `FSM/DYNAMIC_UNIT_BEHAVIOR.md` | `FSM/DYNAMIC_UNIT_BEHAVIOR.md` | task 2.2 |
+| `FSM/FUTURE_IDEAS.md` | `FSM/FUTURE_IDEAS.md` | task 2.2 |
+| `FSM/IRON_CURTAIN.md` | `FSM/IRON_CURTAIN.md` | task 2.2 |
+| `FSM/MODDB_ALPHA_RELEASE.md` | `FSM/MODDB_ALPHA_RELEASE.md` | task 2.2 |
+| `FSM/MODS.md` | `FSM/MODS.md` | task 2.2 |
+| `FSM/PRINCIPLES.md` | `FSM/PRINCIPLES.md` | task 2.2 |
+| `FSM/VERIFICATION.md` | `FSM/VERIFICATION.md` | task 2.2 |
 | `showcases/adaptive_ai_gate1.md` | `PROJECT/SHOWCASES/adaptive_ai_gate1.md` | task 2.1 |
 | `showcases/adaptive_ai_gate2.md` | `PROJECT/SHOWCASES/adaptive_ai_gate2.md` | task 2.1 |
 | `showcases/adaptive_ai_gate3.md` | `PROJECT/SHOWCASES/adaptive_ai_gate3.md` | task 2.1 |
