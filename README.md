@@ -680,6 +680,9 @@ When developing or contributing to LuaAPI:
 7. Consider multiplayer determinism.
 8. Document only verified behavior.
 
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full guide (mod layout,
+`luac -p` checks, API registration, evidence rules and the PR checklist).
+
 ---
 
 ## ⛔ What Should Users NOT Expect Yet?
