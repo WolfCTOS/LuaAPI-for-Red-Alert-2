@@ -566,6 +566,8 @@ Do not interpret benchmark results from an older release as a permanent guarante
 
 ## 📚 Documentation
 
+Full index: [`docs/README.md`](docs/README.md).
+
 ### 📖 API Reference
 
 [`API.md`](API.md) — Complete LuaAPI reference, namespaces, objects, methods, callbacks, and contracts.
