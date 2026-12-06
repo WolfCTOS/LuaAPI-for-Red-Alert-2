@@ -124,7 +124,7 @@ described with implementation language (see Iron Curtain).
 ## Smart AI
 
 - **Name:** Smart AI Commander (`scripts/mods/smart_ai/`, v1.0.0,
-  "Dynamic base flank defense and threat response"). Inactive by default.
+  "Dynamic base flank defense and threat response"). ACTIVE (in scripts/active_mods.txt).
 - **Status:** ACTIVE EXPERIMENTAL (code present, 232 lines). NOT the squad /
   officer / escort version its `HOW_TO_USE.txt` still describes (that file
   is stale — see doc-sync).
@@ -139,7 +139,7 @@ described with implementation language (see Iron Curtain).
 ## target_reselect
 
 - **Name:** Target Reselect (M14 experiment, `scripts/mods/target_reselect/`).
-  In the default active stack.
+  HISTORICAL: not in the 0.3.0 active stack.
 - **Status:** ACTIVE EXPERIMENTAL, live-observed 2026-09-10 (victim-centric
   v2: 8 redirects with read-back, zero errors).
 - **Core mechanic:** victim-side AA-threat signal → `unit:Attack(alternative)`
@@ -149,7 +149,7 @@ described with implementation language (see Iron Curtain).
 ## barrel_elevation_diag
 
 - **Name:** Barrel Elevation Diagnostic (`scripts/mods/barrel_elevation_diag/`).
-  In the default active stack.
+  HISTORICAL: not in the 0.3.0 active stack.
 - **Status:** ACTIVE EXPERIMENTAL — M16 live heartbeat; draw-only AUTO,
   simulation-neutral (`PROJECT/MILESTONE_16.md`). Visible effect awaits a
   separate-barrel-voxel asset.
@@ -157,7 +157,7 @@ described with implementation language (see Iron Curtain).
 ## heli_repair_test
 
 - **Name:** Heli Repair Test (`scripts/mods/heli_repair_test/`). Not in the
-  default stack.
+  active stack (`scripts/active_mods.txt`).
 - **Status:** DORMANT DIAGNOSTIC — SCHP deploy-cycle probe (M16 Gate 2B).
   No live claim attached.
 
@@ -190,7 +190,7 @@ described with implementation language (see Iron Curtain).
 ## god_mode
 
 - **Name:** God Mode (was `scripts/mods/god_mode/` + archive copy). Not in the
-  default stack.
+  active stack (`scripts/active_mods.txt`).
 - **Status:** DELETED 2026-09-21 — was DORMANT, STALE (`game_GetLocalPlayer` /
   `house_AddCredits` (no such bindings) + table-method `OnPreDamage`).
   Directory removed on request; entry kept as history.

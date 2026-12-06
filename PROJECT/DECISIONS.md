@@ -121,6 +121,7 @@ Alternatives considered:
 Consequences:
 - The default stack is now `barrel_elevation_diag`, `command_authority`,
   `target_reselect` — all with live evidence on record.
+- **Superseded by 0.3.0 release:** active stack is `smart_ai` + `cmin_probe` (see `scripts/active_mods.txt`).
 - Case Study 2 (`PROJECT/CAPABILITIES.md`) already carries the inert/stale
   caveat; the recipe remains marked non-functional.
 - If `OnPreDamage` wiring lands (post-Gate-3 decision), revisit this mod

@@ -20,9 +20,8 @@ Deliberately excluded (untracked/dev-only): `tools/`, `build/`,
 ## Package/install surface under test (35 files)
 
 `LuaAPI.dll`, `injector.exe`, `scripts/init.lua`,
-`scripts/active_mods.txt` (committed default stack:
-`target_reselect`, `bounty_hunter`, `smart_ai`), `scripts/framework/`
-(10 files, required by smart_ai/target_reselect `require`s),
+`scripts/active_mods.txt` (active mods: see the file), `scripts/framework/`
+(required by the active mods' `require`s),
 `scripts/mods/` (8 tracked mods incl. inactive M1/M2 probes and
 diagnostics — loaded ONLY if listed in `active_mods.txt`),
 `API.md`, `README.md`.
@@ -33,7 +32,7 @@ diagnostics — loaded ONLY if listed in `active_mods.txt`),
    paths/`tools/tmp`: only doc mentions in HOW_TO_USE texts, zero code
    dependencies).
 2. **Requires resolve inside the package:** `framework.util` (the only
-   runtime `require` in the default stack) ships in-package.
+   runtime `require` among the active mods) ships in-package.
 3. **Self-containment smoke:** headless run against the package copy —
    all 3 default mods `require` + `Update` cleanly with stubbed engine
    and zero dev-machine files (`SMOKE OK`, exit 0).

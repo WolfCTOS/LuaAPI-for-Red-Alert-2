@@ -174,12 +174,12 @@ Yuri's Revenge/
     │
     └── mods/
         ├── smart_ai/
-        └── dynamic_fow/
+        └── cmin_probe/
 ```
 
-> The default active stack is `smart_ai`
-> (see `scripts/active_mods.txt`). `dynamic_fow` ships in `scripts/mods/` but is off by default — add
-> its ID to `active_mods.txt` to try it.
+> **Active mods:** the single source of truth is `scripts/active_mods.txt`
+> (currently `smart_ai` and `cmin_probe`). Documentation must not duplicate
+> this list; link to the file instead.
 
 ---
 

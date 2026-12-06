@@ -49,12 +49,9 @@
 - Gate 3 NOT PASSED (flagship ready; release checklist + media + blockers open).
 - Feature freeze per `PROJECT/DECISIONS.md`; next research: DU-1 audit
   (`FSM/DYNAMIC_UNIT_BEHAVIOR.md`). No new implementation before DU-1 exit.
-- Actual `scripts/active_mods.txt` on disk (2026-09-21): `target_reselect`,
-  `bounty_hunter`, `smart_ai`. (`barrel_elevation_diag` / `command_authority`
-  are present but INACTIVE.) `bounty_hunter` is the rewritten v2 (ID-diff +
-  `MarkBounty`, no `OnPreDamage`) — the old "inert" label in Gate-1 records
-  is stale, see `PROJECT/GATES.md` addendum 2026-09-21. `smart_ai` = rally +
-  capture guard, no squads.
+- Active mods: see `scripts/active_mods.txt` (`smart_ai`, `cmin_probe` at
+  0.3.0). Historical note: the 2026-09-21 stack was `target_reselect`,
+  `bounty_hunter`, `smart_ai`; it is kept only as history.
 - `OnPreDamage`/`OnUnitDestroyed`: contracts without invocation (see `API.md`).
   Death detection = ID-diff polling. No native event architecture implemented.
 

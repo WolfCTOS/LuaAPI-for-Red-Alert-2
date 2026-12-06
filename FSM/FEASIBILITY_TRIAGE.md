@@ -97,8 +97,10 @@ the gap — so prototypes start from evidence instead of assumptions.
 
 ### Mods / docs honesty baseline
 
-- Active: `command_authority` (flagship, live-tested), `target_reselect`
-  (M14 experiment, live census), `barrel_elevation_diag` (M16, live).
+- **HISTORICAL (pre-0.3.0) active set:** `command_authority` (flagship,
+  live-tested), `target_reselect` (M14 experiment, live census),
+  `barrel_elevation_diag` (M16, live). Current active mods: see
+  `scripts/active_mods.txt`.
   `bounty_hunter` REMOVED from defaults 2026-09-20 (Gate 1 item 2,
   `PROJECT/DECISIONS.md`): inert (table-method callback never dispatched +
   `OnPreDamage` not wired + nonexistent `house_AddCredits` call); kept in
