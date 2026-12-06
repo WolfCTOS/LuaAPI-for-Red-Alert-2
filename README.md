@@ -602,6 +602,10 @@ Do not interpret benchmark results from an older release as a permanent guarante
 
 [`FAQ.md`](docs/FAQ.md) — Design decisions, multiplayer, performance and mod management.
 
+### 🖼️ Media
+
+[`docs/media/0.3.0/README.md`](docs/media/0.3.0/README.md) — Screenshot/GIF asset checklist for 0.3.0.
+
 ### 💡 Capabilities & Cookbook
 
 [`CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities, case studies, reusable recipes, and engineering lessons.
