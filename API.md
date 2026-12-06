@@ -1130,6 +1130,7 @@ The barrel-pitch draw detour, `Engine.*BarrelPitch*` bindings and turret HVA fra
 - [`docs/TUTORIAL.md`](docs/TUTORIAL.md) — Beginner tutorial
 - [`docs/MIGRATION_0.2_to_0.3.md`](docs/MIGRATION_0.2_to_0.3.md) — Migration from the pre-0.3.0 API
 - [`docs/EVENT_MODEL.md`](docs/EVENT_MODEL.md) — Which callbacks are called in 0.3.0
+- [`docs/STABILITY_TIERS.md`](docs/STABILITY_TIERS.md) — Stability classification of the 0.3.0 API
 - [`PROJECT/CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities and case studies
 - [`docs/ENGINEERING_LESSONS.md`](docs/ENGINEERING_LESSONS.md) — Engineering lessons and debugging history
 - [`PROJECT/ROADMAP.md`](PROJECT/ROADMAP.md) — Architecture roadmap

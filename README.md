@@ -586,6 +586,10 @@ Do not interpret benchmark results from an older release as a permanent guarante
 
 [`LIFECYCLE.md`](docs/LIFECYCLE.md) — VM per match, scenario changes, savegames and multiplayer determinism.
 
+### 🧪 Stability Tiers
+
+[`STABILITY_TIERS.md`](docs/STABILITY_TIERS.md) — Which API is Stable, Experimental, Internal, Blocked or Removed.
+
 ### 💡 Capabilities & Cookbook
 
 [`CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities, case studies, reusable recipes, and engineering lessons.
