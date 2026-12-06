@@ -386,7 +386,7 @@ hostile coordinates are resolvable, the force holds position (`Stop`) rather tha
 attacking. No unit-specific logic: the Apocalypse/Boris/Flak scenarios all flow
 through the same generic threat score → RETREAT path.
 
-In-game showcase: `scripts/mods/tactical_reassess/` (logs `[TACTICAL]` lines).
+In-game showcase: archived outside this tree (logs `[TACTICAL]` lines).
 
 ---
 
@@ -433,7 +433,7 @@ same generic logic as Gate 2, applied per group.
 This is the minimum manager. It deliberately does **not** implement platoons,
 commanders, morale, reinforcement, economy/production, or strategic-map AI.
 
-In-game showcase: `scripts/mods_archive/multi_force/` (archived; logs `[MULTIFORCE]` lines).
+In-game showcase: archived outside this tree (logs `[MULTIFORCE]` lines).
 
 ---
 

@@ -192,8 +192,7 @@ three independent staleness issues in the recipe below:
 2. it calls `unit:SetHealthRatio(0.35)` — the current binding takes a
    **percent scale** (`API.md`: pass `35`, not `0.35`; fractional inputs
    truncate toward ~0%);
-3. the reference mod lives in `scripts/mods_archive/damaged_fleet/`, not in
-   the active tree.
+3. the reference mod is archived outside this tree, not in the active tree.
 The health/visual modifications themselves remain proven mechanics; the
 callback wiring and the scale in the recipe are what went stale.  
 **Reference implementation:** `damaged_fleet` (archived)
@@ -223,7 +222,7 @@ The mod can then:
 ### 📝 Lua Recipe
 
 ```lua
--- scripts/mods_archive/damaged_fleet/main.lua (archived; global form required)
+-- damaged_fleet/main.lua (archived outside this tree; global form required)
 
 function OnScenarioStart()  -- GLOBAL: a MyMod.OnScenarioStart method never fires
     local player = House.GetPlayer()
@@ -406,7 +405,7 @@ record (Gate 11/12.2/CA); the `OnDebugCommand` console path is source-wired
 (`CallDebugCommand`, pcall) with no live consumer on record; both reference
 implementations are archived/absent (see above). Re-run before showcasing
 as a bundle.  
-**Reference implementations:** `spawn_test` (`scripts/mods_archive/`), debug
+**Reference implementations:** `spawn_test` (archived outside this tree), debug
 console (global `OnDebugCommand`; the `debug_console` mod file is not in the
 tree — the recipe below is the contract)
 
@@ -460,7 +459,7 @@ This prevents gameplay logic from executing multiple times simply because one cl
 ### 📝 Lua Recipe — Development Spawn
 
 ```lua
--- scripts/mods_archive/spawn_test/main.lua
+-- spawn_test/main.lua (archived outside this tree)
 
 local SpawnTest = {}
 
@@ -531,8 +530,8 @@ end
 # 🧩 Case Study 6 — Lua Gameplay Framework (Milestone 14)
 
 **Status:** 🔵 **FRAMEWORK LOGIC VERIFIED** (in-game runtime verification pending)  
-**Reference implementation:** `tactical_patrol` (`scripts/mods_archive/`; the
-`scripts/mods/` path in older records is stale) + [`docs/FRAMEWORK.md`](../docs/FRAMEWORK.md)
+**Reference implementation:** `tactical_patrol` (archived outside this tree;
+the `scripts/mods/` path in older records is stale) + [`docs/FRAMEWORK.md`](../docs/FRAMEWORK.md)
 
 > Doc-sync note: the recipe below previously started from
 > `require("framework.init")` (`Framework.update` / `Framework.enableUnitEvents`

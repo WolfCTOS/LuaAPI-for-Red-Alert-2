@@ -4,6 +4,8 @@
 >
 > **Note:** the core binding `unit:SetAmmo(value)` was removed in 0.3.0
 > (`GetAmmo()` remains read-only). The plan below is obsolete.
+> The referenced research files (`docs/research/SUPPLY_TANK_AMMO_GATE1A/B/C_RUNTIME.md`)
+> are not in this tree.
 
 # Supply Tank Ammunition System — Gate 1 Implementation Plan
 

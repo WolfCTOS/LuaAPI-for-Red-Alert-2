@@ -51,7 +51,7 @@ A Milestone or Gate may only be considered complete when its stated acceptance c
 
 LuaAPI project milestones describe ONLY the LuaAPI/API framework.
 
-Current namespace (see `PROJECT/MILESTONE_NAMESPACE.md`):
+Current namespace (see the Milestone Architecture section below):
 
 - Historical Alpha: Alpha M1–M16 (frozen; M15 reserved but never defined).
 - Current Beta: Beta M1+ (independent counter; API/framework work only).
@@ -424,8 +424,8 @@ For engine behavior (how `gamemd.exe` works internally):
   render path are there (`code/cell.cpp`, `code/display.cpp`,
   `code/map.cpp`, `code/tactical.cpp`, `code/techno.cpp`). Proven 2026-09-28:
   a full day of manual RE re-derived `Cell_Shadow`, `Encroach_Shadow` and the
-  sight formula that were all present in OpenTS (`docs/research/SHROUD_RCA.md`
-  §9). Manual disassembly is only for the YR-fork delta (what RA2 changed:
+  sight formula that were all present in OpenTS. Manual disassembly is only
+  for the YR-fork delta (what RA2 changed:
   counters replacing per-house sets, `arg8`, dead regions like `0x577C88`),
   never for re-deriving shared engine behavior from zero. YRpp headers remain
   an address cross-check for YR-specific bindings, not a behavior authority.
