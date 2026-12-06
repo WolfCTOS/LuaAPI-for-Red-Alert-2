@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../API.md).
+
 # Showcase: Tactical Patrol (Milestone 14)
 
 > **Current-status note (doc sync 2026-09-20):** the showcased mod lives at
@@ -89,11 +93,13 @@ Writing the same patrol loop directly against the native API (as the earlier
 The framework replaces those with `UnitController:patrol(...)`,
 `UnitController:attack(...)`, `Query.nearest_enemy(...)`, and `onTaskDone`.
 
-## Run It
+## Run It (historical)
 
-Enable `tactical_patrol` in the launcher and start a skirmish. A player combat
-unit (spawned if needed) will begin patrolling around your base. Send an enemy
-next to the route and observe:
+The `tactical_patrol` mod is archived and is not in the 0.3.0 tree. This
+section is kept only as a record of the original run; do not use it as a setup
+guide.
+
+Expected log lines from that run:
 
 ```text
 [TACTICAL] patrolling around (50,50)

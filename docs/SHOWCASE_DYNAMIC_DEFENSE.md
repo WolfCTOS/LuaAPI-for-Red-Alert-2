@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../API.md).
+
 # Showcase: Dynamic Objective Defense
 
 > **Current-status note (doc sync 2026-09-20):** `dynamic_objective_defense/`
@@ -86,15 +90,12 @@ The important difference is not that Lua replaces every existing RA2 modding tec
 
 It is that **runtime gameplay logic can now be expressed directly as code**.
 
-## Run It
+## Run It (historical)
 
-Enable `dynamic_objective_defense` in the launcher and start a skirmish on a map containing an oil derrick.
+The `dynamic_objective_defense` mod is absent from the 0.3.0 tree. This
+section is kept only as a record; do not use it as a setup guide.
 
-Select the combat unit you want to use as the defender and press **Numpad1**.
-
-Approach the derrick with an enemy unit and observe the full detect → attack → return cycle.
-
-Watch the game log for:
+The original run logged:
 
 ```text
 [OBJECTIVE]

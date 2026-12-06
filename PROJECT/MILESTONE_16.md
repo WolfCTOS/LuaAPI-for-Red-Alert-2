@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../API.md).
+
 # Milestone 16 — Dynamic Barrel Elevation
 
 > **Status:** 🟢 **M16 CLOSED — LOGIC COMPLETE, AWAITING ASSET** (2026-09-20).

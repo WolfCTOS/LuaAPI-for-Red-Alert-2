@@ -1,6 +1,9 @@
-> **Lifecycle correction (0.3.0):** this document was written when
-> `ResetSession()` had no callers. Since Gate 1.3 it is called on match end and
-> on scenario change (`src/lua_engine.cpp:243-255`), and the Lua VM is
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../API.md).
+>
+> **Lifecycle correction (0.3.0):** `ResetSession()` is called on match end and
+> scenario change since Gate 1.3 (`src/lua_engine.cpp:243-255`); the Lua VM is
 > recreated per match. Statements below about "VM once per process" or "dead
 > ResetSession" are historical and no longer true.
 

@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../API.md).
+
 # Tesla Overload — Audit
 
 > **Current-status note (doc sync 2026-09-20):** `tesla_overload/` is not

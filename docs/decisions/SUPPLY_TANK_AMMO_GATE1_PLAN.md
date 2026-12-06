@@ -1,3 +1,10 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../API.md).
+>
+> **Note:** the core binding `unit:SetAmmo(value)` was removed in 0.3.0
+> (`GetAmmo()` remains read-only). The plan below is obsolete.
+
 # Supply Tank Ammunition System — Gate 1 Implementation Plan
 
 ## ⚠️ 2026-09-14 CORRECTION (Controlled Runtime Verification)
