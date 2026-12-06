@@ -10,6 +10,18 @@ The changelog follows the project's verified milestone history. Features are lis
 
 ---
 
+## [Unreleased] - Smart AI dead-branch cleanup (2026-12-06)
+
+- `smart_ai`: removed branches left dead by 0.3.0 removals — the radiation/RADEVAC
+  layer (`radiationStatus`, `radEvacState`, `radevac` presets) and the
+  `AI.IsQueued` queue-mark bookkeeping; `orderDestroy` is now an explicit no-op.
+- No behavior change: harness output is identical before and after
+  (`smartai_capture_test.lua`: 2 PASS / 1 FAIL + pre-existing harness error;
+  `smartai_officer_test.lua`: 19 PASS / 4 FAIL). The harnesses are stale
+  relative to the current mod and are tracked separately.
+
+---
+
 ## [0.3.0] — Release cleanup: public API = see / order / decide (2026-12-05)
 
 Identity: LuaAPI observes the world, issues orders, and takes decisions in

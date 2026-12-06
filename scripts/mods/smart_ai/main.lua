@@ -82,7 +82,7 @@ local PRESETS = {
         scan = 30,
         rallyEvery = 150,
         guard = true, escort = true, garrison = true,
-        recall = true, defense = true, raid = true, radevac = true,
+        recall = true, defense = true, raid = true,
         buildlaw = true, miner = true, hero = true,
         heroLeash = 25, heroEvery = 600, heroRetreat = false,
         intruderR = 18, assignR = 35, defendersN = 2, defenseEvery = 150,
@@ -94,7 +94,7 @@ local PRESETS = {
         scan = 15,
         rallyEvery = 90,
         guard = true, escort = true, garrison = true,
-        recall = true, defense = true, raid = true, radevac = true,
+        recall = true, defense = true, raid = true,
         buildlaw = true, miner = true, hero = true,
         heroLeash = 25, heroEvery = 300, heroRetreat = true,
         intruderR = 24, assignR = 45, defendersN = 3, defenseEvery = 90,
@@ -600,49 +600,13 @@ local focusState = {}
 local divLogged = {} -- defenderId -> last divergent actual target id logged
 local lastCensusFrame = 0
 
--- RADEVAC (radiation interplay): own infantry out of warned/burning cells.
--- Reads the radiation mod's read-only Mod.GetStatus() via package.loaded
--- (nil when radiation is inactive -> whole layer silent, zero cost).
--- WARNING (12s) evacuates preemptively with a margin; ACTIVE moves out
--- whoever is still inside. Destination is the nearest own building cell
--- (vanilla enter-if-garrisonable, screen otherwise — the player's own
--- counterplay, mirrored). MoveTo only, never Hunt; fighting and
--- unknown-state infantry are never yanked.
-local RADEVAC_WARN_MARGIN = 2   -- extra cells of head-start during WARNING
-local RADEVAC_EVERY = 300       -- per-unit re-order cooldown (frames)
-local RADEVAC_REACHED_R2 = 4    -- within 2 cells of last dest = arrived, hold
--- Mirrors radiation CFG.exempt (units the hazard never hits — ordering them
--- out would be pure churn). Civilian types are excluded separately below.
-local RADEVAC_EXEMPT = { AGENT = true, ENGR = true, THIEF = true }
-local radEvacState = {} -- unitId -> { orderedFrame, bx, by } last evac dest
 local minerState = {} -- unitId -> { orderedFrame, ax, ay } last harvest kick
 local retargetState = {} -- unitId -> { orderedFrame } last target switch
 -- (declared here: officerReset below assigns it — upvalue rule)
 local heroState = {} -- heroId -> { targetId, orderedFrame, posture } HERO officer
-local radEvacHud = {} -- house -> last evac HUD frame (900f throttle)
 local minerHud = {} -- house -> true once announced per match
 local kiteHud = {} -- v3id -> last kite HUD frame (900f throttle)
 local waveHud = {} -- house -> last shepherd HUD frame (900f throttle)
-
--- Read-only pull of the radiation hazard state. Returns nil unless the
--- radiation mod is loaded AND in WARNING/ACTIVE with targets; otherwise
--- phase, radius (cells) and a target list. Never errors outward.
-local function radiationStatus()
-    if type(package) ~= "table" or type(package.loaded) ~= "table" then
-        return nil
-    end
-    local mod = package.loaded["mods.radiation.main"]
-    if type(mod) ~= "table" or type(mod.GetStatus) ~= "function" then
-        return nil
-    end
-    local ok, st = pcall(mod.GetStatus)
-    if not ok or type(st) ~= "table" then return nil end
-    if st.phase ~= "WARNING" and st.phase ~= "ACTIVE" then return nil end
-    if type(st.targets) ~= "table" or #st.targets == 0 then return nil end
-    local r = tonumber(st.radius) or 6
-    if r < 1 then r = 1 end
-    return st.phase, st.targets, r
-end
 
 -- ---------------------------------------------------------------------------
 -- BUILDLAW: full build-order enforcement for all 3 factions (user:
@@ -693,11 +657,9 @@ end
 -- the per-type SELL_CAP (default 3, then log-and-leave) bounds even
 -- those, so enforcement can tax a cheat without bricking recovery.
 -- Rule: a listed building is sold IFF all hold — chain broken NOW,
--- chain broken at BIRTH (birth-legal never touched), never queue-marked
--- fresh at birth (AI.IsQueued: ordered while satisfied =
--- queue-completion; marks refresh while queued, expire QMARK_WINDOW
--- after last sighting), birth scan > 1 (load-time inventory assumed
--- legal), past BUILDLAW_GRACE, per-type sells below SELL_CAP (then
+-- chain broken at BIRTH (birth-legal never touched), birth scan > 1
+-- (load-time inventory assumed legal), past BUILDLAW_GRACE,
+-- per-type sells below SELL_CAP (then
 -- log-and-leave), AI house, non-surrendered, preset on.
 -- ---------------------------------------------------------------------------
 -- RADAR providers (Radar=yes in INI): Allied Airforce Command, SpySat
@@ -746,11 +708,6 @@ SmartAI.BUILDLAW_GRACE = 1800 -- 30s: pre-placed inventory is never sold
 -- it, an AI stuck re-cheating one type would be taxed forever and never
 -- progress. After the cap the type is left standing + logged once.
 SmartAI.BUILDLAW_SELL_CAP = 3
--- Queue-mark lifetime (frames) after the last satisfied sighting.
--- A mark must survive queue->completion lag (same/next scan) but must
--- NOT spare a fresh cheat minutes later (live 2026-09-30: a mark from
--- f=29890 would otherwise grandfather a post-raze rebuild forever).
-SmartAI.QMARK_WINDOW = 1800
 
 -- birthScan[buildingId] / birthViol[buildingId]: scan number of first
 -- sighting + whether the chain was broken then. Load-time and
@@ -763,14 +720,6 @@ local birthViol = {}
 -- enforcement budget + once-only give-up notice (see SELL_CAP).
 local sellCounts = {}
 local gaveUp = {}
-
--- queuedWhileSat[house][canonType] = true: type observed in production
--- (AI.IsQueued, read-only) while its chain was satisfied. Closes the
--- had-early/lost/cheat-late hole: queue-completion is grandfathered,
--- fresh post-loss orders are not. Queues persist minutes, scans run
--- every 15-30f, so a real queue cannot hide between two scans.
--- Residual: save-loaded matches (first scan sees queue + dead chain).
-local queuedWhileSat = {}
 
 -- Row lookup tolerating modded prefixed IDs ("RAZER-GAWEAT").
 -- Returns row + canonical key (engine IDs are unprefixed, which is
@@ -822,8 +771,8 @@ end
 -- grace + cap + MOBILE only (a deployed MCV is someone's base — skip
 -- via IsDeployed; old DLLs without the binding fail open = enforced,
 -- the DLL ships with the scripts so this is a non-issue in practice).
--- Queue-completion is UNSIGHTED for units (AI.IsQueued resolves
--- buildings only) — documented residual, same class as the French
+-- Queue-completion is UNSIGHTED for units (no unit queue binding
+-- exists) — documented residual, same class as the French
 -- case. Rationale for never-had over birth-strict here: a legally
 -- ordered MCV whose depot then dies (the user's raze scenario) must
 -- survive relocation; only systematic depot-less production is cut.
@@ -875,7 +824,6 @@ local function officerReset()
     dEffStats = { w = 0, l = 0, pulls = 0, denied = 0, draw = 0, recovery = 0 }
     combatSeen = {}
     focusState = {}
-    radEvacState = {}
     minerState = {}
     retargetState = {}
     heroState = {}
@@ -886,7 +834,6 @@ local function officerReset()
     -- native ClearAll (match restart): no lease outlives the reset.
     lastMoveStatsFrame = 0
     seenBTypes = {}
-    radEvacHud = {}
     minerHud = {}
     kiteHud = {}
     waveHud = {}
@@ -894,7 +841,6 @@ local function officerReset()
     birthViol = {}
     sellCounts = {}
     gaveUp = {}
-    queuedWhileSat = {}
     scanCounter = 0
     divLogged = {}
     lastCensusFrame = 0
@@ -1181,10 +1127,8 @@ local function orderHarvest(e, x, y)
     return ok and res ~= false
 end
 
-local function orderDestroy(e, amount)
-    -- 0.3.0: Techno:TakeDamage removed from the public API (see docs/API.md).
-    -- MCVLAW destroy path is therefore DISABLED explicitly instead of failing
-    -- silently inside pcall on a missing binding. Sell path above is unaffected.
+local function orderDestroy(e)
+    -- 0.3.0: radiation mod removed, AI.IsQueued not in API; orderDestroy is a no-op.
     return false
 end
 
@@ -1294,10 +1238,6 @@ local function lastSmartAIOrder(did, sinceFrame)
     local rs = recallState[did]
     if rs and (rs.orderedFrame or 0) > (sinceFrame or 0) then
         hits[#hits + 1] = "RECALL@" .. tostring(rs.orderedFrame)
-    end
-    local ev = radEvacState[did]
-    if ev and (ev.orderedFrame or 0) > (sinceFrame or 0) then
-        hits[#hits + 1] = "RADEVAC@" .. tostring(ev.orderedFrame)
     end
     local mn = minerState[did]
     if mn and (mn.orderedFrame or 0) > (sinceFrame or 0) then
@@ -1677,12 +1617,11 @@ function SmartAI.Update(frame)
     -- M2-C2 ARBITER (tick-claim registry): ONE authority deciding which
     -- site owns a unit THIS tick. Priority = file order below (codified
     -- status quo, not a rebalance — severity retuning is C4):
-    --   GUARD > DEFENSE(+MARCH) > ESCORT > GARRISON > RALLY > RADEVAC
+    --   GUARD > DEFENSE(+MARCH) > ESCORT > GARRISON > RALLY
     --     > MINER > RECALL > RAID.
-    -- RADEVAC sits below RALLY (a live breach kills faster than attrition);
-    -- MINER sits below RADEVAC (evacuees outrank ore) and above RECALL
+    -- MINER sits below RALLY and above RECALL
     -- (a working miner is not a quiet-home surplus). NOTE: file order is
-    -- ESCORT > GARRISON > RADEVAC > MINER, all inside the Officer loop,
+    -- ESCORT > GARRISON > MINER, all inside the Officer loop,
     -- hence all above RALLY (Commander acts after the Officer).
     -- Every drafting site must tryClaim() before ordering and skip on
     -- conflict; the skipped site counts arbSkips for the per-tick ARBITER
@@ -1851,13 +1790,9 @@ function SmartAI.Update(frame)
 
     -- BUILDLAW enforcement, FINAL rule (v3): sell IFF all hold —
     -- (a) chain broken NOW, (b) chain was broken at BIRTH (birth-legal
-    -- buildings are never touched: ordered-while-stood), (c) type was
-    -- NOT queue-marked fresh at birth (queued-while-satisfied =
-    -- queue-completion; marks refresh while queued and expire
-    -- QMARK_WINDOW after the last satisfied sighting, so a stale mark
-    -- never grandfathers a post-raze rebuild), (d) birth scan > 1
-    -- (load-time / pre-placed inventory assumed legal),
-    -- (e) past BUILDLAW_GRACE, (f) AI house, non-surrendered, preset on.
+    -- buildings are never touched: ordered-while-stood), (c) birth scan > 1
+    -- (load-time / pre-placed inventory assumed legal), (d) past
+    -- BUILDLAW_GRACE, (e) AI house, non-surrendered, preset on.
     -- This is MM-doctrine (prereqs at order time) made measurable:
     -- birth + queue-mark separate "ordered legally" from "fresh cheat",
     -- which snapshots alone cannot (French f=31652 lesson).
@@ -1891,42 +1826,6 @@ function SmartAI.Update(frame)
         if surrendered[aiHouse] then goto next_buildlaw end
         if not P.buildlaw then goto next_buildlaw end
         local grace = SmartAI.BUILDLAW_GRACE or 1800
-        -- Queue binding (read-only, may be absent on old DLLs): resolved
-        -- per tick, never cached across ticks (a rebuilt DLL mid-process
-        -- must not keep a stale nil).
-        local AIQ = nil
-        if type(AI) == "table" and type(AI.IsQueued) == "function" then
-            AIQ = AI.IsQueued
-        end
-        local qmarks = queuedWhileSat[aiHouse]
-        if not qmarks then
-            qmarks = {}
-            queuedWhileSat[aiHouse] = qmarks
-        end
-        local qmarkWindow = SmartAI.QMARK_WINDOW or 1800
-        if AIQ then
-            for canon, row in pairs(BUILDLAW) do
-                if not buildLawMissing(cur, row) then
-                    local ok, q = pcall(AIQ, aiHouse, canon)
-                    if ok and q == true then
-                        if not qmarks[canon] then
-                            dlog("QUEUE_GRAND", frame, string.format(
-                                "house=%s type=%s chain=satisfied",
-                                tostring(aiHouse:GetName()),
-                                tostring(canon)))
-                        end
-                        qmarks[canon] = frame -- refresh while queued
-                    end
-                end
-            end
-        end
-        -- Expire stale marks: a mark outlives queue->completion lag but
-        -- never a post-raze rebuild minutes later.
-        for canon, mf in pairs(qmarks) do
-            if frame - (mf or 0) > qmarkWindow then
-                qmarks[canon] = nil
-            end
-        end
         if frame >= grace then
         for _, b in ipairs(buildings) do
             if b.oh == aiHouse then
@@ -1940,10 +1839,7 @@ function SmartAI.Update(frame)
                         -- when its mark later expires.
                         local bornMissing =
                             buildLawMissing(cur, row) ~= nil
-                        local mf = qmarks[canon]
-                        local markedFresh =
-                            mf and (frame - mf <= qmarkWindow)
-                        birthViol[b.id] = bornMissing and not markedFresh
+                        birthViol[b.id] = bornMissing
                     end
                     local missing = buildLawMissing(cur, row)
                     if missing and (birthScan[b.id] or 0) > 1
@@ -2066,7 +1962,7 @@ function SmartAI.Update(frame)
                                             tostring(canon), n, cap))
                                 end
                             else
-                                if orderDestroy(e, 100000) then
+                                if orderDestroy(e) then
                                     sc[canon] = n + 1
                                     dlog("MCVLAW_DESTROY", frame,
                                         string.format(
@@ -2948,9 +2844,6 @@ function SmartAI.Update(frame)
 
     -- Commander + Officer share this scan (no extra World calls).
     -- Split: Commander takes base defense, Officer takes unit escort.
-    -- Radiation interplay: one read per tick (nil unless the radiation
-    -- mod is loaded and warning/active with targets).
-    local radPhase, radTargets, radRadius = radiationStatus()
     local v3ids, defids = {}, {}
     for _, aiHouse in ipairs(aiHouses) do
         local P = paramsFor(aiHouse) -- per-house preset (Beta M1)
@@ -3395,82 +3288,6 @@ function SmartAI.Update(frame)
             end
         end
         end -- P.garrison
-        if P.radevac and radPhase then
-        -- RADEVAC: own infantry out of radiation-warned/burning cells.
-        -- WARNING evacuates preemptively (radius + margin: the warning is
-        -- the head-start); ACTIVE moves out whoever is still inside.
-        -- Destination: nearest own building (garrison-or-screen, the
-        -- player's own counterplay). MoveTo only; transition-only +
-        -- per-unit cooldown + destination memory (no churn while the
-        -- cloud sits on the same cells).
-        local radR = radRadius
-            + ((radPhase == "WARNING") and RADEVAC_WARN_MARGIN or 0)
-        local radR2 = radR * radR
-        for _, e in ipairs(units) do
-            if e.oh == aiHouse and e.k == "infantry" and e.hasPos
-                and not RADEVAC_EXEMPT[e.t]
-                and not util.CIVIL_TYPES[e.t]
-                and (e.idle or e.attacking == false)
-                and not isOfficerAssigned(e.id) then
-                local inside = false
-                for _, t in ipairs(radTargets) do
-                    if type(t.x) == "number" and type(t.y) == "number"
-                        and dist2(e.x, e.y, t.x, t.y) <= radR2 then
-                        inside = true
-                        break
-                    end
-                end
-                if inside then
-                    local mem = radEvacState[e.id]
-                    if mem and frame - (mem.orderedFrame or 0) < RADEVAC_EVERY then
-                        goto next_evac
-                    end
-                    local bb, bestD2, bestId
-                    for _, b in ipairs(ownBlds) do
-                        if b.hasPos then
-                            local d2 = dist2(e.x, e.y, b.x, b.y)
-                            if not bestD2 or d2 < bestD2
-                                or (d2 == bestD2 and b.id < bestId) then
-                                bb, bestD2, bestId = b, d2, b.id
-                            end
-                        end
-                    end
-                    if bb then
-                        if mem and mem.bx == bb.x and mem.by == bb.y
-                            and dist2(e.x, e.y, bb.x, bb.y)
-                                <= RADEVAC_REACHED_R2 then
-                            goto next_evac -- arrived: hold, don't re-issue
-                        end
-                        if tryClaim(e.id, "RADEVAC")
-                            and orderMove(e, bb.x, bb.y) then
-                            radEvacState[e.id] = {
-                                orderedFrame = frame, bx = bb.x, by = bb.y,
-                            }
-                            diagOrder(frame, "RADEVAC", e, "MoveTo",
-                                string.format(
-                                    "dest=%d,%d phase=%s",
-                                    bb.x, bb.y, tostring(radPhase)))
-                            -- HUD, throttled: the player must SEE the AI
-                            -- react to the warning (log-only smarts might
-                            -- as well not exist). One banner per house per
-                            -- ~15s max, no per-unit spam.
-                            if frame - (radEvacHud[aiHouse] or -900) >= 900 then
-                                radEvacHud[aiHouse] = frame
-                                local alert = string.format(
-                                    "[AI Commander - %s] Radiation %s: "
-                                    .. "pulling infantry to cover!",
-                                    tostring(aiName),
-                                    tostring(radPhase))
-                                Engine.PrintMessage(alert)
-                                print("[LuaAPI] " .. alert)
-                            end
-                        end
-                    end
-                end
-                ::next_evac::
-            end
-        end
-        end -- P.radevac
         if P.miner then
         -- MINER OFFICER: idle war/chrono miners go back to work.
         -- An idle harvester earns nothing by definition (harvesting is
@@ -5073,9 +4890,6 @@ end
     end
     for id in pairs(focusState) do
         if not seenNow[id] then focusState[id] = nil end -- bomber gone
-    end
-    for id in pairs(radEvacState) do
-        if not seenNow[id] then radEvacState[id] = nil end -- evacuee gone
     end
     for id in pairs(minerState) do
         if not seenNow[id] then minerState[id] = nil end -- miner gone
