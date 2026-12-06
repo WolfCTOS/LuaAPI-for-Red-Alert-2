@@ -85,6 +85,8 @@ Before opening a PR, verify:
 - [ ] Documentation (`API.md`, `CONTRIBUTING.md`, mod-specific docs) is
       updated.
 - [ ] `node tools/check_links.js .` reports 0 broken links.
+- [ ] `node tools/check_api_coverage.js .` passes (documented API matches the
+      binding tables).
 - [ ] `scripts/active_mods.txt` is updated if a new default mod is added.
 - [ ] Commit messages are descriptive (e.g.,
       `scripts: add new patrol behavior to smart_ai`).
