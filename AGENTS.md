@@ -5,6 +5,7 @@ LuaAPI: a native x86 Lua 5.4 runtime injected into Yuri's Revenge 1.001 (`gamemd
 Before touching hooks, engine integration, or combat systems, read:
 - `docs/AGENTS.md`
 - `docs/ENGINEERING_LESSONS.md`
+- `docs/LIFECYCLE.md`
 - `API.md`
 
 ---

@@ -593,6 +593,7 @@ native bindings were added, removed, or renamed.
 
 - [`API.md`](../API.md) — native LuaAPI reference
 - [`EVENT_MODEL.md`](EVENT_MODEL.md) — which callbacks are called in 0.3.0
+- [`LIFECYCLE.md`](LIFECYCLE.md) — VM/session lifecycle, savegames, determinism
 - [`SHOWCASE_TACTICAL_PATROL.md`](../archive/showcases/SHOWCASE_TACTICAL_PATROL.md) — the M14 showcase
 - [`PROJECT/ROADMAP.md`](../PROJECT/ROADMAP.md) — milestone status
 - [`docs/TUTORIAL.md`](TUTORIAL.md) — beginner tutorial

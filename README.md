@@ -582,6 +582,10 @@ Do not interpret benchmark results from an older release as a permanent guarante
 
 [`EVENT_MODEL.md`](docs/EVENT_MODEL.md) — Which callbacks are called in 0.3.0 and what to use instead.
 
+### ♻️ Lifecycle
+
+[`LIFECYCLE.md`](docs/LIFECYCLE.md) — VM per match, scenario changes, savegames and multiplayer determinism.
+
 ### 💡 Capabilities & Cookbook
 
 [`CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities, case studies, reusable recipes, and engineering lessons.
