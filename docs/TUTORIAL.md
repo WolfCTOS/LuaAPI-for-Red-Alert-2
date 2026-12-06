@@ -183,7 +183,7 @@ The radius is specified in map cells. RA2 uses 256 leptons per cell. Avoid unnec
 
 ## Responding to Events
 
-Lifecycle callbacks are methods on the mod table returned from `main.lua`. `OnDebugCommand` is different: it is a global Lua callback.
+`Update(frame)` is a method on the mod table returned from `main.lua`. Engine event callbacks (`OnScenarioStart`, `OnDebugCommand`) are global functions.
 
 ### `Update(frame)`
 
