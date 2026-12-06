@@ -12,7 +12,7 @@ Status is about the **0.3.0 tree**, not about older claims. A mod is labelled
 `ACTIVE` only when it is listed in `scripts/active_mods.txt`; `VERIFIED` is used
 only when evidence exists, otherwise the entry says `probe` or `historical`.
 
-## 🟢 ACTIVE (in the default stack)
+## 🟢 ACTIVE (in `scripts/active_mods.txt`)
 
 These mods are listed in `scripts/active_mods.txt`. You can use them as a base
 for your own mods, keeping in mind their documented limits.
