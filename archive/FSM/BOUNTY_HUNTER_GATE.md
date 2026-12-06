@@ -1,6 +1,6 @@
 > ⚠️ **HISTORICAL** — API changed in 0.3.0
 > This document describes features that were removed in version 0.3.0.
-> For current API reference, see [API.md](../API.md).
+> For current API reference, see [API.md](../../API.md).
 >
 > **Lifecycle correction (0.3.0):** `ResetSession()` is called on match end and
 > scenario change since Gate 1.3 (`src/lua_engine.cpp:243-255`); the Lua VM is
