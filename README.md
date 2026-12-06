@@ -57,7 +57,10 @@ The project follows three core principles:
 
 ## ✨ Key Features
 
-- 🎯 **Unit Control & Tactical AI** — issue runtime orders (`MoveTo`/`Attack`/`Stop`) and observe missions and targets; proven by live tactical showcases.
+- 🎯 **Unit Control & Tactical AI** — issue runtime orders
+  (`MoveTo`/`Attack`/`Stop`) and observe missions and targets. The framework
+  components are harness-verified; live tactical verification is still pending
+  for the archived `tactical_patrol` showcase.
 - 👤 **House & Player API** — query players and access supported house state such as credits.
 - 🌍 **World Queries** — inspect units, buildings, and aircraft; spatial and selection queries.
 - 🚜 **Runtime Unit Spawning** — create units directly from Lua.
@@ -627,12 +630,12 @@ Players stop here — this is only for building LuaAPI itself.
 MSVC-only, 32-bit x86:
 
 ```text
-build_release.bat
+cmake -S . -B build -A Win32
+cmake --build build --config Release
 ```
 
-(equivalent: `cmake --build build --config Release`). The build auto-deploys
-`LuaAPI.dll` + `injector.exe` next to the game. Full instructions, submodule
-setup and iteration workflow: [`AGENTS.md`](AGENTS.md).
+The build auto-deploys `LuaAPI.dll` + `injector.exe` next to the game. Full
+instructions, submodule setup and iteration workflow: [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -750,8 +753,6 @@ If you are new to LuaAPI:
 LuaAPI is licensed under the **MIT License**.
 
 Copyright (c) 2026 NiTeMind
-
-See [`LICENSE`](LICENSE) for the full license text.
 
 Third-party components distirbuted with or used by LuaAPI are distributed under their respective licenses. See the relevant license files and notices for details.
 
