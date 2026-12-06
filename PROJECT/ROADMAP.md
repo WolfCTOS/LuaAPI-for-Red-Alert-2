@@ -2,9 +2,10 @@
 
 > **Target Platform:** `gamemd.exe` — Yuri's Revenge 1.001  
 > **Repository:** https://github.com/WolfCTOS/LuaAPI-for-Red-Alert-2  
-> **Current Release:** `v2.0.0` (Beta; `v1.0.0` stands as the historical milestone tag; Alpha history — see `FSM/MODDB_ALPHA_RELEASE.md`)  
-> **Current Development:** Feature freeze — documentation/gate reset (`PROJECT/GATES.md`); next research track: Dynamic Unit Behavior (`FSM/DYNAMIC_UNIT_BEHAVIOR.md`)  
-> **Last Updated:** September 20, 2026
+> **Current Release:** `v0.3.0` (Beta)
+> **Current Development:** post-0.3.0 documentation cleanup
+> (`PROJECT/ROADMAP_TRACKER.md`)
+> **Last Updated:** 2026-12-06
 
 This roadmap tracks the evolution of LuaAPI from runtime embedding to safe native bindings, CnCNet integration, advanced combat systems, and Lua-driven tactical gameplay.
 
@@ -30,7 +31,7 @@ Milestone 14 runs on two tracks: **Track A** — a Lua-side gameplay framework o
 | Phase 8 | Milestone 12 — Unit Control API & Tactical AI | 🟡 SHOWCASE VERIFIED |
 | Phase 9 | Milestone 13 — Event System Restoration | ⏸️ DEFERRED / OPEN |
 | Phase 10 | Milestone 14 — Lua Gameplay Framework + Runtime Research | 🔵 LOGIC VERIFIED; ✅ 14.8 SHOWCASE VERIFIED / 🔬 RESEARCH ACTIVE |
-| Phase 11 | Milestone 16 — Dynamic Barrel Elevation | 🟢 LOGIC COMPLETE — awaiting separate-barrel-voxel asset |
+| Phase 11 | Milestone 16 — Dynamic Barrel Elevation | 🔴 REMOVED in 0.3.0 (see archive/milestones/MILESTONE_16.md) |
 | Phase 12 | Feature freeze — documentation/gate reset | 🔵 IN PROGRESS (`PROJECT/GATES.md`) |
 | Phase 13 | Dynamic Unit Behavior research | ⚪ READY FOR RESEARCH (`FSM/DYNAMIC_UNIT_BEHAVIOR.md`, DU-1..DU-4) |
 
@@ -61,7 +62,9 @@ Established the C++ ↔ Lua bridge for engine-backed `TechnoClass` objects.
 ## [x] Milestone 4 — Inbound Events & Sub-Frame Reactive Control
 
 > **Status:** ⚠️ **CODE COMPLETE, RUNTIME ISSUES**  
-> Implementation exists, but events do not fire in current builds due to initialization race conditions and missing `pcall` wrappers. Showcase mods (`shield_overload`, `bounty_hunter`) fail to load or crash. Restoration work is planned for Milestone 13.
+> Events are not called in 0.3.0: `OnPreDamage` has no invocation site and
+> `OnUnitDestroyed`'s dispatch branch is unreachable. This is not a race
+> condition. Use ID-diff polling in `Update`/`OnTick`.
 
 ### [x] Gate 4.1 — `OnPreDamage`
 
@@ -127,10 +130,12 @@ Implemented liveness validation before dereferencing exposed engine objects.
 Implemented:
 
 ```lua
-House.GetPlayer()
-House.GetCredits()
-House.AddCredits()
-Engine.PrintMessage()
+local player = House.GetPlayer()
+if player then
+    local credits = player:GetCredits()
+    player:AddCredits(100)
+    Engine.PrintMessage("+$100")
+end
 ```
 
 ### [x] Gate 6.4 — `bounty_hunter` Validation
@@ -141,17 +146,19 @@ Validated lifecycle and economy APIs through the `bounty_hunter` showcase.
 
 > Audit note (2026-09-20): triple-dead — table-method `OnPreDamage` (global
 > lookup only), `OnPreDamage` itself unwired, nonexistent `house_AddCredits`
-> call. Removed from `scripts/active_mods.txt`; kept as historical reference
-> mod (`PROJECT/DECISIONS.md`, Gate 1 item 2).
+> call. `bounty_hunter` REMOVED in 0.3.0 (see `PROJECT/CHANGELOG.md`);
+> historical record: `PROJECT/DECISIONS.md`, Gate 1 item 2.
 
 ---
 
 ## [x] Milestone 7 — Alpha-2: Spatial Map API & Extended Events
 
 > **Status:** ⚠️ **CODE COMPLETE, RUNTIME ISSUES**  
-> Spatial queries work. Event hooks (`OnScenarioStart`, `OnUnitDestroyed`) are implemented but do not fire due to initialization race conditions and missing `pcall`. The `damaged_fleet` showcase has syntax errors and does not load. Restoration is planned for Milestone 13.
+> Events are not called in 0.3.0: `OnPreDamage` has no invocation site and
+> `OnUnitDestroyed`'s dispatch branch is unreachable. This is not a race
+> condition. Use ID-diff polling in `Update`/`OnTick`.
 >
-> Source audit (2026-09-20): the "race conditions" framing is imprecise.
+> Source audit (2026-09-20): the earlier "race" framing was imprecise.
 > `OnScenarioStart` **does** fire (global lookup at logical frame 1, pcall —
 > `src/lua_engine.cpp:1028-1084`); `OnUnitDestroyed` was **never wired** — its
 > dispatch branch is unreachable (no queued refs, `nil` payload by design of a
@@ -226,11 +233,9 @@ Published LuaAPI for external C&C modding communities and testers.
 
 **Release status:** ✅ `v1.0.0`
 
-> Currency note (2026-09-20): despite the v1.0 mark above, the project
-> currently operates as a pre-public Alpha (see AGENTS.md status and
-> `FSM/MODDB_ALPHA_RELEASE.md`, which is the operative release
-> checklist). Do not cite this milestone as evidence of a finished
-> public release.
+> Currency note (2026-12-06): `v1.0.0` is a historical milestone tag; the
+> current stage is Beta `0.3.0` (see `README.md` and `BUILD_INFO.md`). Do not
+> cite this milestone as evidence of a finished public release.
 
 ---
 
