@@ -43,3 +43,8 @@ including documents about APIs and mods that were removed.
 | `showcases/adaptive_ai_gate3.md` | `PROJECT/SHOWCASES/adaptive_ai_gate3.md` | task 2.1 |
 | `milestones/MILESTONE_16.md` | `PROJECT/MILESTONE_16.md` | task 2.1 |
 | `milestones/CURRENT_TASK.md` | `PROJECT/CURRENT_TASK.md` | task 2.1 |
+| `showcases/SHOWCASE_DYNAMIC_DEFENSE.md` | `docs/SHOWCASE_DYNAMIC_DEFENSE.md` | task 2.3 |
+| `showcases/SHOWCASE_TACTICAL_PATROL.md` | `docs/SHOWCASE_TACTICAL_PATROL.md` | task 2.3 |
+| `showcases/miner_safety_harvester_assignment.md` | `PROJECT/SHOWCASES/miner_safety_harvester_assignment.md` | task 2.3 |
+| `showcases/miner_safety_harvester_assignment_fix.md` | `PROJECT/SHOWCASES/miner_safety_harvester_assignment_fix.md` | task 2.3 |
+| `showcases/tesla_overload_audit.md` | `PROJECT/SHOWCASES/tesla_overload_audit.md` | task 2.3 |

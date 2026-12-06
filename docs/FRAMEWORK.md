@@ -592,6 +592,6 @@ native bindings were added, removed, or renamed.
 ## Related
 
 - [`API.md`](../API.md) — native LuaAPI reference
-- [`SHOWCASE_TACTICAL_PATROL.md`](SHOWCASE_TACTICAL_PATROL.md) — the M14 showcase
+- [`SHOWCASE_TACTICAL_PATROL.md`](../archive/showcases/SHOWCASE_TACTICAL_PATROL.md) — the M14 showcase
 - [`PROJECT/ROADMAP.md`](../PROJECT/ROADMAP.md) — milestone status
 - [`docs/TUTORIAL.md`](TUTORIAL.md) — beginner tutorial

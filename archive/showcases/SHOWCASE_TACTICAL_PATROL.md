@@ -1,6 +1,6 @@
 > ⚠️ **HISTORICAL** — API changed in 0.3.0
 > This document describes features that were removed in version 0.3.0.
-> For current API reference, see [API.md](../API.md).
+> For current API reference, see [API.md](../../API.md).
 
 # Showcase: Tactical Patrol (Milestone 14)
 
@@ -123,6 +123,6 @@ Watch `LuaAPI.log` for `[TACTICAL]` and `[FRAMEWORK]` lines.
 
 ## Related
 
-- [`FRAMEWORK.md`](FRAMEWORK.md) — the M14 framework API reference
-- [`API.md`](../API.md) — native LuaAPI reference
-- [`PROJECT/ROADMAP.md`](../PROJECT/ROADMAP.md) — milestone status
+- [`FRAMEWORK.md`](../../docs/FRAMEWORK.md) — the M14 framework API reference
+- [`API.md`](../../API.md) — native LuaAPI reference
+- [`PROJECT/ROADMAP.md`](../../PROJECT/ROADMAP.md) — milestone status
