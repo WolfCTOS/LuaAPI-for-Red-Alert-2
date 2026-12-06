@@ -139,6 +139,6 @@ Bindings are hand-picked, not generated wholesale. 0.3.0 ships ~52 curated bindi
 
 ## License
 
-MIT License. Copyright (c) 2026 NiTeMind.
+GNU General Public License v3.0. Copyright (c) 2026 NiTeMind. See [LICENSE](LICENSE). You may use, study, modify and redistribute LuaAPI — including selling copies or support — only under GPLv3: derivatives distributed to others must keep this license and make their source available. It cannot be incorporated into a closed/proprietary product.
 
 Red Alert 2 and Yuri's Revenge are trademarks of Electronic Arts. LuaAPI is independent, not affiliated with or endorsed by EA.
