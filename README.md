@@ -578,6 +578,10 @@ Do not interpret benchmark results from an older release as a permanent guarante
 
 [`MIGRATION_0.2_to_0.3.md`](docs/MIGRATION_0.2_to_0.3.md) — Upgrading mods from the pre-0.3.0 API.
 
+### 📡 Event Model
+
+[`EVENT_MODEL.md`](docs/EVENT_MODEL.md) — Which callbacks are called in 0.3.0 and what to use instead.
+
 ### 💡 Capabilities & Cookbook
 
 [`CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities, case studies, reusable recipes, and engineering lessons.

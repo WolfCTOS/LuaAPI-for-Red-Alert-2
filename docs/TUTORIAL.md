@@ -506,6 +506,7 @@ end
 ## 🚀 Next Steps
 
 - **[API Reference](../API.md)** — authoritative interface and callback contract.
+- **[Event Model](EVENT_MODEL.md)** — which callbacks are called in 0.3.0.
 - **[Capabilities & Cookbook](../PROJECT/CAPABILITIES.md)** — verified mechanics and practical recipes.
 - **Sample mods in `scripts/mods/`** — working examples.
 - **[Architecture Roadmap](../PROJECT/ROADMAP.md)** — development status and milestones.
