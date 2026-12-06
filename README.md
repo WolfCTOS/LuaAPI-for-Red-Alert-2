@@ -738,11 +738,10 @@ If you are new to LuaAPI:
 **3.** Study [`CAPABILITIES.md`](PROJECT/CAPABILITIES.md) for verified examples  
 **4.** Explore the sample mods under `scripts/mods/`
 
-> For Beta scope, check the API classification (Stable / Experimental /
-> Internal / Unverified / Blocked) in
-> [`PROJECT/API_FREEZE_AUDIT.md`](PROJECT/API_FREEZE_AUDIT.md) — build
-> new mods on the Stable list; treat everything else as unsupported
-> until proven otherwise.
+> For Beta scope, check the stability tiers in [`API.md`](API.md)
+> (Stable / Experimental / Internal / Blocked) — build new mods on the
+> Stable surface; treat everything else as unsupported until proven
+> otherwise.
 
 > 🛠️ **Build small. Test frequently. Verify before documenting.**
 

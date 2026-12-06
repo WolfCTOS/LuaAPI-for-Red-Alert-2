@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../../API.md).
+
 # SmartAI M1 — Access Parity with Vanilla AI
 
 > **Goal:** SmartAI gets access on par with Vanilla AI. No decision-making

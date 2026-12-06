@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../../API.md).
+
 # Surrender Phase 2 — Safety Spike (research only, no runtime changes)
 
 > **OUTCOME 2026-09-26: `Lose(bool)` is REJECTED as a surrender mechanism.**

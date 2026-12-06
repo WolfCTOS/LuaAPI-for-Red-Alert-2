@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../../API.md).
+
 # SmartAI Surrender Implementation Plan (plan only — NOT implemented)
 
 > **Contract (SmartAI design contract, NOT a Vanilla AI claim):**

@@ -48,3 +48,16 @@ including documents about APIs and mods that were removed.
 | `showcases/miner_safety_harvester_assignment.md` | `PROJECT/SHOWCASES/miner_safety_harvester_assignment.md` | task 2.3 |
 | `showcases/miner_safety_harvester_assignment_fix.md` | `PROJECT/SHOWCASES/miner_safety_harvester_assignment_fix.md` | task 2.3 |
 | `showcases/tesla_overload_audit.md` | `PROJECT/SHOWCASES/tesla_overload_audit.md` | task 2.3 |
+| `milestones/MILESTONE_14.md` | `PROJECT/MILESTONE_14.md` | task 2.4 |
+| `milestones/API_FREEZE_AUDIT.md` | `PROJECT/API_FREEZE_AUDIT.md` | task 2.4 |
+| `milestones/DOC_AUDIT_BETA.md` | `PROJECT/DOC_AUDIT_BETA.md` | task 2.4 |
+| `milestones/CLEAN_MACHINE_TEST.md` | `PROJECT/CLEAN_MACHINE_TEST.md` | task 2.4 |
+| `milestones/M14.1.md` | `PROJECT/REVIEWS/harness/M14.1.md` | task 2.4 |
+| `decisions/SUPPLY_TANK_AMMO_GATE1_PLAN.md` | `docs/decisions/SUPPLY_TANK_AMMO_GATE1_PLAN.md` | task 2.4 |
+| `milestones/smart_ai/SURRENDER_PHASE1_AUDIT.md` | `scripts/mods/smart_ai/milestones/SURRENDER_PHASE1_AUDIT.md` | task 2.4 |
+| `milestones/smart_ai/M1_PROGRESS.md` | `scripts/mods/smart_ai/milestones/M1_PROGRESS.md` | task 2.4 |
+| `milestones/smart_ai/M1C_ORDER_LEASE_RESEARCH.md` | `scripts/mods/smart_ai/milestones/M1C_ORDER_LEASE_RESEARCH.md` | task 2.4 |
+| `milestones/smart_ai/SURRENDER_CONDITIONS_RESEARCH.md` | `scripts/mods/smart_ai/milestones/SURRENDER_CONDITIONS_RESEARCH.md` | task 2.4 |
+| `milestones/smart_ai/SURRENDER_IMPLEMENTATION_PLAN.md` | `scripts/mods/smart_ai/milestones/SURRENDER_IMPLEMENTATION_PLAN.md` | task 2.4 |
+| `milestones/smart_ai/SURRENDER_PHASE2_EXPERIMENT_B.md` | `scripts/mods/smart_ai/milestones/SURRENDER_PHASE2_EXPERIMENT_B.md` | task 2.4 |
+| `milestones/smart_ai/SURRENDER_PHASE2_SAFETY_SPIKE.md` | `scripts/mods/smart_ai/milestones/SURRENDER_PHASE2_SAFETY_SPIKE.md` | task 2.4 |

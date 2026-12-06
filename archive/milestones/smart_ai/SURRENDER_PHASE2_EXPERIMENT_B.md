@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../../API.md).
+
 # Surrender Phase 2 — Experiment B (isolated native defeat probe)
 
 > **RESOLVED 2026-09-26 — the recommended mechanism below is REJECTED.**

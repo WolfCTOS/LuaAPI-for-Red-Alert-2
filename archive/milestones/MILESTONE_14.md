@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../API.md).
+
 # Milestone 14 — Runtime Gameplay & Decision-Making
 
 > **Goal:** Explore and prove where Lua can provide programmable runtime gameplay logic beyond the natural abstractions of Ares and Phobos.

@@ -1,3 +1,7 @@
+> ⚠️ **HISTORICAL** — API changed in 0.3.0
+> This document describes features that were removed in version 0.3.0.
+> For current API reference, see [API.md](../../../API.md).
+
 # M1-C — Order Leases → DU-1 Research (specification only)
 
 > **Status:** RESEARCH. Nothing implemented. No runtime changes. No SmartAI
