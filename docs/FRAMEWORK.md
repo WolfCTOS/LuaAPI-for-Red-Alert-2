@@ -72,21 +72,15 @@ leaf modules directly.
 
 ## Session lifecycle
 
-The Lua VM is created ONCE per process (`std::call_once` in
-`src/lua_engine.cpp`); `ResetSession()` (VM teardown, house-cache clear)
-exists but has ZERO callers — it is dead code. There is therefore NO
-automatic per-match state reset: scripts load ONCE per process
-(`std::call_once`), so every mod owns its match lifecycle and must detect
-restarts itself (frame-backwards guard, the Command Authority pattern).
-House userdata cached in C++ can go stale on match 2+ in one process (open
-Gate 1 item 3). A mod that keeps cross-match tables without a restart guard
-will misbehave on the second match in the same process. `Framework.reset()`
-is documented below as part of the (nonexistent) entry module — until such
-a module exists, each mod resets its own tables.
-
-`Framework.reset()` is provided for explicit hygiene and is called by a mod when
-it wants to clear framework state mid-session (e.g. when a new match begins under
-its own control).
+The Lua VM is per match, not per process. `ResetSession()` is called by the
+MainLoop hook when a match ends (return to menu) or the scenario pointer
+changes (`src/lua_engine.cpp:243-255`). It clears callback references and the
+house cache, then closes the VM (`lua_close`, `src/lua_engine.cpp:1311-1366`).
+The next in-match frame recreates the VM and re-runs `init.lua`
+(`src/lua_engine.cpp:1241-1254`). `std::call_once` is no longer used for Lua
+initialization. Savegame loads inside one scenario are different: a backwards
+frame counter does not reset native state, so mods still need a frame-backwards
+guard.
 
 ```text
 Scenario start → frame loop:
@@ -392,7 +386,7 @@ hostile coordinates are resolvable, the force holds position (`Stop`) rather tha
 attacking. No unit-specific logic: the Apocalypse/Boris/Flak scenarios all flow
 through the same generic threat score → RETREAT path.
 
-In-game showcase: `scripts/mods/tactical_reassess/` (logs `[TACTICAL]` lines).
+In-game showcase: archived outside this tree (logs `[TACTICAL]` lines).
 
 ---
 
@@ -439,7 +433,7 @@ same generic logic as Gate 2, applied per group.
 This is the minimum manager. It deliberately does **not** implement platoons,
 commanders, morale, reinforcement, economy/production, or strategic-map AI.
 
-In-game showcase: `scripts/mods_archive/multi_force/` (archived; logs `[MULTIFORCE]` lines).
+In-game showcase: archived outside this tree (logs `[MULTIFORCE]` lines).
 
 ---
 
@@ -598,6 +592,8 @@ native bindings were added, removed, or renamed.
 ## Related
 
 - [`API.md`](../API.md) — native LuaAPI reference
-- [`SHOWCASE_TACTICAL_PATROL.md`](SHOWCASE_TACTICAL_PATROL.md) — the M14 showcase
+- [`EVENT_MODEL.md`](EVENT_MODEL.md) — which callbacks are called in 0.3.0
+- [`LIFECYCLE.md`](LIFECYCLE.md) — VM/session lifecycle, savegames, determinism
+- [`SHOWCASE_TACTICAL_PATROL.md`](../archive/showcases/SHOWCASE_TACTICAL_PATROL.md) — the M14 showcase
 - [`PROJECT/ROADMAP.md`](../PROJECT/ROADMAP.md) — milestone status
 - [`docs/TUTORIAL.md`](TUTORIAL.md) — beginner tutorial

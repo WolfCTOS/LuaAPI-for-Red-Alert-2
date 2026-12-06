@@ -23,7 +23,7 @@ CnCNet: compatible, tested in practice; active development paused
 
 You should have `LuaAPI.dll`, `injector.exe`, and `scripts/` next to it.
 
-Open `scripts/active_mods.txt` — it should list the mod you want (one ID per line, `#` for comments). Default: `smart_ai`.
+Open `scripts/active_mods.txt` — it should list the mod you want (one ID per line, `#` for comments). The file is the single source of truth (currently `smart_ai` + `cmin_probe`).
 
 Run `injector.exe` and press **Launch**. LuaAPI loads through the injector, not on plain game start.
 
@@ -33,11 +33,11 @@ Ares/Phobos/Syringe/CnCNet: see Compatibility below. Standard setup needs no ext
 
 ## What LuaAPI does
 
-**See:** read units, buildings, aircraft, HP, position, mission, target, owner, type, distance, veterancy, ammo, sight, speed, passengers, deployment state, waypoints, crates, AI teams, house credits/power/name/difficulty/alliance/superweapons/production counts
+**See:** read units, buildings, aircraft, HP, position, mission, target, owner, type, distance, veterancy, ammo, sight, speed, passengers, deployment state, waypoints, AI teams, cells, house credits/power/name/difficulty/alliance/production counts
 
 **Order:** MoveTo, Attack, Stop, Hunt, Scatter, Return, Unload, Deploy, HarvestAt, ChronoWarpTo, ForceHarvestAt
 
-**Decide:** SpawnUnit, SpawnInfantry, Sell, AddCredits
+**Decide:** SpawnUnit, Sell, AddCredits
 
 **Service:** Input.WasKeyPressed (edge-triggered), Update per logical frame, Engine.PrintMessage
 
@@ -118,10 +118,18 @@ Tested: singleplayer/skirmish. CnCNet works in practice, not under active develo
 ## Documentation
 
 - **[API.md](API.md)** — complete reference
+- **[docs/README.md](docs/README.md)** — documentation index
 - **[docs/TUTORIAL.md](docs/TUTORIAL.md)** — beginner guide
+- **[docs/MIGRATION_0.2_to_0.3.md](docs/MIGRATION_0.2_to_0.3.md)** — upgrade from the pre-0.3.0 API
+- **[docs/EVENT_MODEL.md](docs/EVENT_MODEL.md)** — which callbacks are called
+- **[docs/LIFECYCLE.md](docs/LIFECYCLE.md)** — VM per match, savegames, determinism
+- **[docs/STABILITY_TIERS.md](docs/STABILITY_TIERS.md)** — Stable / Experimental / Internal / Blocked
+- **[docs/SHOWCASES_INDEX.md](docs/SHOWCASES_INDEX.md)** / **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** / **[docs/FAQ.md](docs/FAQ.md)**
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** — mod and API guidelines
 - **[PROJECT/CAPABILITIES.md](PROJECT/CAPABILITIES.md)** — verified examples
 - **[PROJECT/GATES.md](PROJECT/GATES.md)** — project gates and status
 - **[BENCHMARK.md](BENCHMARK.md)** — performance measurements
+- **[archive/README.md](archive/README.md)** — historical records
 
 Use documentation matching current API version (0.3.0).
 

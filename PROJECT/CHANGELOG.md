@@ -4,6 +4,22 @@ All notable changes to LuaAPI for Red Alert 2 are documented here.
 
 The changelog follows the project's verified milestone history. Features are listed as released or implemented only when supported by project documentation and runtime validation.
 
+> **Version note:** the project used several version schemes before 0.3.0
+> (`v1.0.0`, `v1.1.0`, `v2.0.0`). Historical entries keep their original
+> labels; `0.3.0` is the current release line. See `BUILD_INFO.md`.
+
+---
+
+## [Unreleased] - Smart AI dead-branch cleanup (2026-12-06)
+
+- `smart_ai`: removed branches left dead by 0.3.0 removals — the radiation/RADEVAC
+  layer (`radiationStatus`, `radEvacState`, `radevac` presets) and the
+  `AI.IsQueued` queue-mark bookkeeping; `orderDestroy` is now an explicit no-op.
+- No behavior change: harness output is identical before and after
+  (`smartai_capture_test.lua`: 2 PASS / 1 FAIL + pre-existing harness error;
+  `smartai_officer_test.lua`: 19 PASS / 4 FAIL). The harnesses are stale
+  relative to the current mod and are tracked separately.
+
 ---
 
 ## [0.3.0] — Release cleanup: public API = see / order / decide (2026-12-05)
@@ -34,18 +50,25 @@ reading (`Get*` / `Is*`) is untouched**: `GetBaseSpeed`, `GetAmmo`,
   `bounty_hunter`, `command_authority`, `tesla_mcv`, `double_harvester_deploy`,
   `heli_repair_test`, `barrel_elevation_diag` mods. `SetModHudText` /
   `GetModHudText` also removed with the barrel working-tree change.
+- Fog of war: `World.GetFogState` / `GetFogRegion` / `IsLocationShrouded` /
+  `IsCellLit` / `SetCellShrouded` / `FlushShroudRedraw` / `NativeReshroud`
+  bindings, the `DynamicFow` namespace (`src/dynamic_fow_poc.*`) and the
+  `dynamic_fow` mod (removed from the default stack and from the code).
+  Fog is engine/Ares/Phobos territory; the LuaAPI identity is
+  observe-units / decide / order. No active mod consumed these bindings
+  (`smart_ai`/`cmin_probe` grepped clean before removal).
 
 ### Kept (unchanged)
 
 - See: all unit/map/house reading (HP, position, mission, target, owner, type,
   distance, veterancy, ammo, sight, base speed, passengers via existing reads,
   deployed states; units/buildings/aircraft/selection/radius/waypoints/crates
-  n/a — no crate binding exists; AI teams; cells; fog reading; player/money/
+  n/a — no crate binding exists; AI teams; cells; player/money/
   energy/name/difficulty/human/ally; house counters).
 - Order: `MoveTo`, `Attack`, `Stop`, `Hunt`, `Scatter`, `Return`, `Unload`,
   `Deploy`, `HarvestAt`, `Sell`.
-- Decideact: `SpawnUnit`, `Sell`, `AddCredits`. (`ChronoWarpTo` /
-  `SpawnInfantry` never existed as bindings.)
+- Decideact: `SpawnUnit`, `Sell`, `AddCredits`. (`SpawnInfantry` never existed
+  as a binding; `ChronoWarpTo` was added in 0.3.0 — see Added.)
 - Service: `Input.WasKeyPressed`, `Update`/`OnTick`, `Engine.PrintMessage`,
   `Engine.version` (= `0.3.0`).
 - Internal, not advertised: `Engine.WeaponExists`, `Engine.WarheadExists`,
@@ -82,16 +105,7 @@ Grepped all Lua (`scripts/`, incl. inside `pcall`, plus `tools/tmp/`):
 - All other removal candidates: **no Lua consumers** in `scripts/`.
 - Live consumers of KEPT bindings (unchanged): `smart_ai` (reads, orders,
   `AddCredits`, `Sell`), `framework/*` (`MoveTo`/`Attack`/`Stop`, `GetHealth`,
-  `SpawnUnit`), `dynamic_fow` (fog reads + re-shroud writes, untouched),
-  `target_reselect` (off by default; `Attack`/`GetTarget` kept).
-
-- Fog-of-war removed entirely: `World.GetFogState` / `GetFogRegion` /
-  `IsLocationShrouded` / `IsCellLit` / `SetCellShrouded` /
-  `FlushShroudRedraw` / `NativeReshroud` bindings, the `DynamicFow`
-  namespace (`src/dynamic_fow_poc.*`) and the `dynamic_fow` mod.
-  Fog is engine/Ares/Phobos territory; the LuaAPI identity is
-  observe-units / decide / order. No active mod consumed these bindings
-  (`smart_ai`/`cmin_probe` grepped clean before removal).
+  `SpawnUnit`), `target_reselect` (off by default; `Attack`/`GetTarget` kept).
 
 ### Added (ported from the 0.4.0 branch, `feature/yrpp-bindings`)
 
@@ -126,6 +140,7 @@ Grepped all Lua (`scripts/`, incl. inside `pcall`, plus `tools/tmp/`):
 
 - `src/dynamic_fow_poc.h` was missing from the tree (definitions exist in
   `dynamic_fow_poc.cpp`); restored declaration-only header, no behavior change.
+  (Superseded: the fog module was removed entirely; see Removed.)
 - `FogGapProbe::Install()` had no implementation anywhere in the tree
   (header + cpp absent); call and include removed from `lua_engine.cpp` so
   the release links. If the probe files resurface, restore the call.
@@ -139,7 +154,13 @@ this changelog and `API.md` all read `0.3.0` from it. The injector/manager
 
 ---
 
-## [Unreleased] - `World.DetonateAt` added: a radiation bullet detonation binding (2026-09-30)
+## [Historical Unreleased - Pre-0.3.0]
+
+> Everything below was written before 0.3.0. Some entries describe features
+> that were later removed (for example `SetAmmo`, `TakeDamage`, fog of war).
+> They are kept as history, not as current API.
+
+### [Historical] - `World.DetonateAt` added: a radiation bullet detonation binding (2026-09-30)
 
 ### Added - the engine can now be asked to build a radiation site
 
@@ -189,7 +210,7 @@ bullet's own coords.
 Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 **RUNTIME VERIFIED** - no match has been played against it.
 
-## [Unreleased] — Forced `HouseClass::Lose()` leaves the game loop (2026-09-26)
+### [Historical] — Forced `HouseClass::Lose()` leaves the game loop (2026-09-26)
 
 ### Changed — consumer no longer calls the internal defeat bridge
 
@@ -249,7 +270,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 
 ---
 
-## [Unreleased] — Beta M1: `house:GetAIDifficulty()` (2026-09-25)
+### [Historical] — Beta M1: `house:GetAIDifficulty()` (2026-09-25)
 
 ### Added — first Beta-namespace milestone (API only)
 
@@ -265,7 +286,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 
 ---
 
-## [Unreleased] — dynamic_fow v0.9.25 native Reshroud driver (2026-09-29)
+### [Historical] — dynamic_fow v0.9.25 native Reshroud driver (2026-09-29)
 
 ### Added — mod + binding (shipped in commit `1f38812`)
 
@@ -301,7 +322,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   The only available `LuaAPI.log` predates the final v0.9.25 edit and
   contains no `NATIVE f=` driver lines.
 
-## [Unreleased] — Project version 2.0.0 Beta (2026-09-22)
+### [Historical] — Project version 2.0.0 Beta (2026-09-22; superseded by 0.3.0 renumbering)
 
 ### Changed — version references only (no behavior change)
 
@@ -316,7 +337,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 
 ---
 
-## [Unreleased] — E1 mod Update errors surfaced (2026-09-22)
+### [Historical] — E1 mod Update errors surfaced (2026-09-22)
 
 ### Fixed — loader only (`scripts/init.lua`, no C++/API/lifecycle change)
 
@@ -333,7 +354,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   shows exactly one named `E1_RUNTIME_PROBE` error line with healthy
   mods continuing to session end. E1 CLOSED.
 
-## [Unreleased] — Beta documentation audit (2026-09-22)
+### [Historical] — Beta documentation audit (2026-09-22)
 
 ### Fixed — documentation only (no code)
 
@@ -355,7 +376,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   log-debugging workflow. One-line fix recorded in the audit;
   loader code untouched per documentation-audit scope.
 
-## [Unreleased] — M3/M4 API documentation fixes (2026-09-22)
+### [Historical] — M3/M4 API documentation fixes (2026-09-22)
 
 ### Fixed — documentation only (`API.md`, no code)
 
@@ -370,7 +391,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   signatures, param counts, return shapes, examples): no further
   mismatches found.
 
-## [Unreleased] — M2 real GetWaypoint lookup (2026-09-22)
+### [Historical] — M2 real GetWaypoint lookup (2026-09-22)
 
 ### Fixed — stub replaced with engine lookup (`src/bindings_techno.cpp`)
 
@@ -412,7 +433,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   between); no crash, no stale state. No log on disk — user-observed,
   not log-verified.
 
-## [Unreleased] — Gate 1.3 per-match session reset (2026-09-22)
+### [Historical] — Gate 1.3 per-match session reset (2026-09-22)
 
 ### Fixed — session lifecycle (`src/lua_engine.cpp`, `src/bindings_techno.cpp`)
 
@@ -446,7 +467,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   cross-match mod/callback/mark state, no stale userdata access, Lua
   functional throughout.
 
-## [Unreleased] — Bounty-overlay crash fix (2026-09-22)
+### [Historical] — Bounty-overlay crash fix (2026-09-22)
 
 ### Fixed — `src/barrel_pitch.cpp` (draw path only, no gameplay change)
 
@@ -463,7 +484,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   Live confirmation pending: one rectangle expected, no crash on the
   bounty session. Gate 1 item 4 stays OPEN until then.
 
-## [Unreleased] — Milestone 10 removal (2026-09-21)
+### [Historical] — Milestone 10 removal (2026-09-21)
 
 ### Removed — multi-turret & advanced combat stack
 
@@ -493,7 +514,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 - Verification: STATIC (code inspection) + BUILD (below). No live-match
   run for a deletion; affected Lua surface had no consumers to regress.
 
-## [Unreleased] — Full documentation synchronization pass (2026-09-20)
+### [Historical] — Full documentation synchronization pass (2026-09-20)
 
 ### Fixed — documentation now matches source; no runtime behavior changed
 
@@ -545,7 +566,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 
 ---
 
-## [Unreleased] — injector.exe launcher reskin (v1.3)
+### [Historical] — injector.exe launcher reskin (v1.3)
 
 ### Changed — `src/injector_gui.cpp` (+`CMakeLists.txt`: msimg32), launcher only
 
@@ -572,7 +593,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   screenshots reviewed (art, glyphs, avatars, chips, inspector all render;
   no crashes, process killed cleanly). No gameplay code touched.
 
-## [Unreleased] — injector.exe launcher bugfix pass (v1.3)
+### [Historical] — injector.exe launcher bugfix pass (v1.3)
 
 ### Fixed — `src/injector_gui.cpp` (launcher only, no gameplay impact)
 
@@ -617,7 +638,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   (process alive, killed cleanly). No gameplay code touched — no match
   verification required.
 
-## [Unreleased] — Command Authority Neutral/Special exclusion (Fix A)
+### [Historical] — Command Authority Neutral/Special exclusion (Fix A)
 
 ### Fixed — Command Authority no longer treats Neutral/Special as combat houses
 
@@ -652,7 +673,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   44/44 and 36/36 suites still green. Status: code verification only —
   live-game verification pending a real match.
 
-## [Unreleased] — SmartAI capture-aware valuables guard (MVP)
+### [Historical] — SmartAI capture-aware valuables guard (MVP)
 
 ### Implemented (Lua-only, `scripts/mods/smart_ai/main.lua`)
 - New guard section: high-value own units (`VALUABLE_TYPES`, default
@@ -694,7 +715,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
   (stability question moot); zero guard orders issued live (zero
   churn by construction); mod stack restored after the run.
 
-## [Unreleased] — Milestone 16: Dynamic Barrel Elevation (logic complete)
+### [Historical] — Milestone 16: Dynamic Barrel Elevation (logic complete)
 
 ### Added 2026-09-20 — automatic barrel elevation runtime (M16 logic closed)
 
@@ -730,7 +751,7 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 
 ---
 
-## [Unreleased] — Milestone 14: Lua Gameplay Framework + Runtime Research
+### [Historical] — Milestone 14: Lua Gameplay Framework + Runtime Research
 
 ### Verified 2026-09-10 — M14.1 live proof (victim-centric v2)
 
@@ -940,7 +961,9 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 
 ---
 
-## [0.3.0] — Milestone 5: House & Economy API
+## [Historical / Legacy] - Milestone 5: House & Economy API (former 0.3.0 label)
+
+<!-- Эти версии относятся к ранним прототипам, не являются актуальным релизом -->
 
 ### Added
 
@@ -981,15 +1004,19 @@ Status: **IMPLEMENTED and COMPILED** (`729EF1B8`, 13:41:14). Not yet
 
 ---
 
-## Versioning Notes
+## [Historical / Legacy] Versioning Notes
 
-- `v1.0.0` remains the current **production release baseline**.
-- `1.1.0` represents the current API/development line associated with Milestone 10 core, completed Milestone 11 tooling, and Milestone 12 development.
+<!-- Эти версии относятся к ранним прототипам, не являются актуальным релизом -->
+
+- `v1.0.0` was the historical **production release baseline**.
+- `1.1.0` was the historical API/development line associated with Milestone 10 core, completed Milestone 11 tooling, and Milestone 12 development.
 - Milestone 11 is engineering-complete, but full two-client online multiplayer validation is not claimed.
 - Milestone 12 is development work and must not be described as production-complete until separately verified.
 - `PROJECT/ROADMAP.md`, `PROJECT/CAPABILITIES.md`, and `API.md` should be updated alongside significant API or milestone changes to keep documentation synchronized.
 
 ## 2026-09-26 — read-only fog-of-war readout (LIVE VERIFIED) + `OnScenarioStart` defect confirmed
+
+> **Historical:** the fog-of-war bindings described here were removed in 0.3.0.
 
 **Added**
 - Three **read-only** fog bindings in `src/bindings_techno.cpp`, registered on

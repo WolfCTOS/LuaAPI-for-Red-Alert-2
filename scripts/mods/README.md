@@ -1,7 +1,11 @@
 # scripts/mods — каталог модов (рабочее дерево, 2026-09-21)
 
-Активный набор задаётся файлом `scripts/active_mods.txt` (сейчас, 0.3.0:
-только `smart_ai`).
+Индекс showcase-модов: [`docs/SHOWCASES_INDEX.md`](../../docs/SHOWCASES_INDEX.md).
+
+> **Активные моды:** единственный источник истины — `scripts/active_mods.txt`
+> (сейчас `smart_ai` и `cmin_probe`). Документация не должна дублировать этот
+> список; давайте ссылку на файл.
+
 Загрузчик (`scripts/init.lua`) грузит **только** перечисленные там моды.
 
 Сравнение с GitHub (`origin/main`, commit `ef0ce25`):
@@ -14,12 +18,12 @@
 `heli_repair_test`); изменены `smart_ai`, `target_reselect`.
 (`god_mode` удалён 2026-09-21: сломанный стаб, см. п.7.)
 
-## 1. target_reselect — AA Dodge (v1.1.0, NiTeMind) — ACTIVE, РАБОТАЕТ
+## 1. target_reselect — AA Dodge (NiTeMind) — INACTIVE (present in tree, not in active_mods.txt)
 
 Защита экономики жертвы: харвестер/перегонка игрока под атакой,
 рядом своё ПВО — мод отгоняет текущих ИИ-атакующих на менее
 защищённую цель штатным `unit:Attack(alt)` и читает `GetTarget()`
-обратно. v1.1.0: route-risk gate для джетов (DEEP_AA → WAIT, без приказа).
+обратно. Route-risk gate для джетов: DEEP_AA → WAIT, без приказа.
 Командует только identity-проверенными врагами игрока; жертва только
 читается. Харнес `tools/tmp/target_reselect_test.lua` 18/18, live-proof M14.1.
 

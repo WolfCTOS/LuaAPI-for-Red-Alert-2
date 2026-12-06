@@ -1,7 +1,7 @@
 # LuaAPI for Red Alert 2 — API Reference
 
 > **Version:** `0.3.0` (Beta)
-> **Milestone:** `11`  
+> **Milestone:** Beta 0.3.0 (see PROJECT/ROADMAP.md)  
 > **Target:** `gamemd.exe` — Yuri's Revenge 1.001  
 > **Last Updated:** `0.3.0 release cleanup` — public API reduced to see/order/decide; removed mechanics/effects/visuals listed in PROJECT/CHANGELOG.md [0.3.0].
 
@@ -808,6 +808,13 @@ Engine.PrintMessage("Hello, Commander!")
 
 > ⚠️ The current native implementation does **not** expose a `colorIndex` argument.
 
+### `Engine.ListOverlayTypes()` → `string` (Internal)
+
+Returns the registered overlay type names as a newline-separated string, one
+`index=Name|img=<0|1>|ai=<index>` per line (`img` = image loaded, `ai` =
+array index); empty string on failure.
+Development/diagnostic helper; not part of the stable gameplay API.
+
 ---
 
 # 🎮 Game API
@@ -892,7 +899,8 @@ Returns the player's currently selected objects (reads
 `ObjectClass::CurrentObjects`). `GetSelectedUnits` returns `UnitClass` objects;
 `GetSelectedTechnos` the general set. Consumers must re-validate per use
 (`IsAlive`) — selection contents change with player input at any moment.
-Used live by the `dynamic_objective_defense` showcase (Gate 12.2).
+Used historically by an archived showcase (Gate 12.2); that mod is not in
+the 0.3.0 tree.
 
 > These entries completed the docs-vs-source sweep for Gate 1 (2026-09-20).
 > The 2026-09-21 sweep below reopens the list: it found ~25 further
@@ -919,9 +927,21 @@ local cost = unit:GetCost()       -- rules price, number (reward math base)
 ```lua
 local ammo = unit:GetAmmo()      -- read-only since 0.3.0 (no setter)
 local speed = unit:GetBaseSpeed()
-local sight = unit:GetSight() -- INI Sight= in cells (0 on failure); == final
-                              -- See radius for ground units (SHROUD_RCA §2.4)
+local sight = unit:GetSight() -- INI Sight= in cells (0 on failure)
 ```
+
+#### `unit:GetSight()`
+
+Returns the base sight radius in cells (`TechnoTypeClass::Sight`, INI `Sight=`).
+
+```lua
+local r = unit:GetSight()  -- e.g. 7 for a Grizzly
+```
+
+For ground units this equals the final `See` radius. Aircraft see farther with
+height; Lua sees the base value. SEH-wrapped; returns `0` on validation failure.
+
+**Returns:** `number`.
 
 #### `Techno` orders beyond `MoveTo/Attack/Hunt` (no `Stop` section existed before)
 
@@ -1154,8 +1174,14 @@ The barrel-pitch draw detour, `Engine.*BarrelPitch*` bindings and turret HVA fra
 - [`README.md`](README.md) — Project overview and installation
 - [`docs/FRAMEWORK.md`](docs/FRAMEWORK.md) — Lua Gameplay Framework reference (Milestone 14)
 - [`docs/TUTORIAL.md`](docs/TUTORIAL.md) — Beginner tutorial
+- [`docs/MIGRATION_0.2_to_0.3.md`](docs/MIGRATION_0.2_to_0.3.md) — Migration from the pre-0.3.0 API
+- [`docs/EVENT_MODEL.md`](docs/EVENT_MODEL.md) — Which callbacks are called in 0.3.0
+- [`docs/STABILITY_TIERS.md`](docs/STABILITY_TIERS.md) — Stability classification of the 0.3.0 API
+- [`docs/SHOWCASES_INDEX.md`](docs/SHOWCASES_INDEX.md) — Showcase and example mod index
+- [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) — Common problems and solutions
+- [`docs/FAQ.md`](docs/FAQ.md) — Frequently asked questions
 - [`PROJECT/CAPABILITIES.md`](PROJECT/CAPABILITIES.md) — Verified capabilities and case studies
-- [`PROJECT/ENGINEERING_LESSONS.md`](PROJECT/ENGINEERING_LESSONS.md) — Engineering lessons and debugging history
+- [`docs/ENGINEERING_LESSONS.md`](docs/ENGINEERING_LESSONS.md) — Engineering lessons and debugging history
 - [`PROJECT/ROADMAP.md`](PROJECT/ROADMAP.md) — Architecture roadmap
 - [`PROJECT/CHANGELOG.md`](PROJECT/CHANGELOG.md) — Project history
 
@@ -1168,20 +1194,6 @@ The barrel-pitch draw detour, `Engine.*BarrelPitch*` bindings and turret HVA fra
 namespace and the `dynamic_fow` mod were removed: fog of war is engine /
 Ares/Phobos territory and does not belong to the LuaAPI identity
 (observe units -> decide -> order). See `PROJECT/CHANGELOG.md` [0.3.0].
-
----
-
-## `unit:GetSight()` → `number`
-
-Base sight radius in cells (`TechnoTypeClass::Sight`, INI `Sight=`). For
-ground units this equals the final `See` radius
-(`radius = Sight * (0.01 * height + 1.0)` — `SHROUD_RCA.md` §2.4, second-source
-confirmed via OpenTS `TechnoClass::Look`, §9.1 row 7). Aircraft see farther
-with height; Lua sees the base value. SEH-wrapped; `0` on validation failure.
-
-```lua
-local r = unit:GetSight()  -- e.g. 7 for a Grizzly
-```
 
 ---
 

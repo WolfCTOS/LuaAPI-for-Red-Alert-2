@@ -128,8 +128,9 @@ frame and produce phantom "death" events.
   spawning one bootstrap thread. File I/O under the loader lock is how you get
   startup deadlocks.
 - The Lua state must live on the **main game thread** (game internals are not
-  thread-safe). We initialize lazily inside the first hook tick via
-  `std::call_once` — no races, no menu-time interference.
+  thread-safe). Lazy init on the first in-match frame; re-init after
+  `ResetSession` (match end or scenario change) — no races, no menu-time
+  interference.
 - Guard all tick dispatch behind an in-match check
   (`ScenarioClass::Instance && HouseClass::CurrentPlayer &&
   CurrentFrame > 0`). This is a lifecycle guard; keep the exact condition

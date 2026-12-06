@@ -5,6 +5,7 @@ LuaAPI: a native x86 Lua 5.4 runtime injected into Yuri's Revenge 1.001 (`gamemd
 Before touching hooks, engine integration, or combat systems, read:
 - `docs/AGENTS.md`
 - `docs/ENGINEERING_LESSONS.md`
+- `docs/LIFECYCLE.md`
 - `API.md`
 
 ---
@@ -51,7 +52,7 @@ A Milestone or Gate may only be considered complete when its stated acceptance c
 
 LuaAPI project milestones describe ONLY the LuaAPI/API framework.
 
-Current namespace (see `PROJECT/MILESTONE_NAMESPACE.md`):
+Current namespace (see the Milestone Architecture section below):
 
 - Historical Alpha: Alpha M1–M16 (frozen; M15 reserved but never defined).
 - Current Beta: Beta M1+ (independent counter; API/framework work only).
@@ -213,11 +214,15 @@ Do not commit generated binaries/DLL/injector.
 
 ## Run / iterate
 
-Lua changes do not require a rebuild, but they take effect only in a FRESH
-game process: scripts load ONCE per process (`std::call_once` in
-`src/lua_engine.cpp`) — there is no per-match script reload, and
-`ResetSession()` has no callers. Restart the game to pick up Lua edits;
-expect cross-match staleness in one process (Gate 1 item 3).
+The Lua VM is per match, not per process. `ResetSession()` is called by the
+MainLoop hook when a match ends (return to menu) or the scenario pointer
+changes (`src/lua_engine.cpp:243-255`). It clears callback references and the
+house cache, then closes the VM (`lua_close`, `src/lua_engine.cpp:1311-1366`).
+The next in-match frame recreates the VM and re-runs `init.lua`
+(`src/lua_engine.cpp:1241-1254`). `std::call_once` is no longer used for Lua
+initialization. Savegame loads inside one scenario are different: a backwards
+frame counter does not reset native state, so mods still need a frame-backwards
+guard.
 
 C++ changes require:
 - rebuild;
@@ -420,8 +425,8 @@ For engine behavior (how `gamemd.exe` works internally):
   render path are there (`code/cell.cpp`, `code/display.cpp`,
   `code/map.cpp`, `code/tactical.cpp`, `code/techno.cpp`). Proven 2026-09-28:
   a full day of manual RE re-derived `Cell_Shadow`, `Encroach_Shadow` and the
-  sight formula that were all present in OpenTS (`docs/research/SHROUD_RCA.md`
-  §9). Manual disassembly is only for the YR-fork delta (what RA2 changed:
+  sight formula that were all present in OpenTS. Manual disassembly is only
+  for the YR-fork delta (what RA2 changed:
   counters replacing per-house sets, `arg8`, dead regions like `0x577C88`),
   never for re-deriving shared engine behavior from zero. YRpp headers remain
   an address cross-check for YR-specific bindings, not a behavior authority.

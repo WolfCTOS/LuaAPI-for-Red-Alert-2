@@ -211,7 +211,7 @@ Notes: only teleport-locomotor types can warp — check with `type(unit.ChronoWa
 
 ## Responding to Events
 
-Lifecycle callbacks are methods on the mod table returned from `main.lua`. `OnDebugCommand` is different: it is a global Lua callback.
+`Update(frame)` is a method on the mod table returned from `main.lua`. Engine event callbacks (`OnScenarioStart`, `OnDebugCommand`) are global functions.
 
 ### `Update(frame)`
 
@@ -536,6 +536,7 @@ end
 ## 🚀 Next Steps
 
 - **[API Reference](../API.md)** — authoritative interface and callback contract.
+- **[Event Model](EVENT_MODEL.md)** — which callbacks are called in 0.3.0.
 - **[Capabilities & Cookbook](../PROJECT/CAPABILITIES.md)** — verified mechanics and practical recipes.
 - **Sample mods in `scripts/mods/`** — working examples.
 - **[Architecture Roadmap](../PROJECT/ROADMAP.md)** — development status and milestones.

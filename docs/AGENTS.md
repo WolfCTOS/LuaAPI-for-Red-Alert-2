@@ -41,19 +41,17 @@
 
 ### Current: Gate 1 PARTIAL — feature freeze (2026-09-20 closure audit)
 
-- Gate 1: items 1, 2, 4, 5, 6 CLOSED (docs/config/decision); item 3 (stale
-  house-userdata cache, dead `ResetSession`) OPEN and runtime-gated.
+- Gate 1: items 1, 2, 4, 5, 6 CLOSED (docs/config/decision); item 3
+  (stale house-userdata cache): per-match session reset implemented
+  (Gate 1.3), runtime verification still pending.
   Authoritative state: `PROJECT/GATES.md`.
 - Gate 2 PARTIAL (core loop live-verified; lease/production/damage-event gaps open).
 - Gate 3 NOT PASSED (flagship ready; release checklist + media + blockers open).
 - Feature freeze per `PROJECT/DECISIONS.md`; next research: DU-1 audit
   (`FSM/DYNAMIC_UNIT_BEHAVIOR.md`). No new implementation before DU-1 exit.
-- Actual `scripts/active_mods.txt` on disk (2026-09-21): `target_reselect`,
-  `bounty_hunter`, `smart_ai`. (`barrel_elevation_diag` / `command_authority`
-  are present but INACTIVE.) `bounty_hunter` is the rewritten v2 (ID-diff +
-  `MarkBounty`, no `OnPreDamage`) — the old "inert" label in Gate-1 records
-  is stale, see `PROJECT/GATES.md` addendum 2026-09-21. `smart_ai` = rally +
-  capture guard, no squads.
+- Active mods: see `scripts/active_mods.txt` (`smart_ai`, `cmin_probe` at
+  0.3.0). Historical note: the 2026-09-21 stack was `target_reselect`,
+  `bounty_hunter`, `smart_ai`; it is kept only as history.
 - `OnPreDamage`/`OnUnitDestroyed`: contracts without invocation (see `API.md`).
   Death detection = ID-diff polling. No native event architecture implemented.
 
