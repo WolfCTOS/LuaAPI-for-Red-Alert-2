@@ -2146,6 +2146,14 @@ public partial class MainWindow : Window
             L10n.T("Для захвата сооружения нужны три инженера вместо одного.")));
         SettingsPanel.Children.Add(SettingCheck(L10n.T("Разрушаемые мосты"), o.BridgeDestroy, v => { o.BridgeDestroy = v; SaveSkirmishState(); },
             L10n.T("Низкие мосты можно разрушить выстрелом.")));
+        SettingsPanel.Children.Add(SettingCheck(L10n.T("Строительство у союзников"), o.BuildOffAlly, v => { o.BuildOffAlly = v; SaveSkirmishState(); },
+            L10n.T("Разрешить строить рядом с базами союзников.")));
+        SettingsPanel.Children.Add(SettingCheck(L10n.T("MCV-паки"), o.MCVRedeploy, v => { o.MCVRedeploy = v; SaveSkirmishState(); },
+            L10n.T("Командный центр можно переместить после развёртывания.")));
+        SettingsPanel.Children.Add(SettingCheck(L10n.T("Союзы в игре"), o.AlliesAllowed, v => { o.AlliesAllowed = v; SaveSkirmishState(); },
+            L10n.T("Игроки могут создавать и разрывать союзы.")));
+        SettingsPanel.Children.Add(SettingCheck(L10n.T("Ящики с бонусами"), o.Crates, v => { o.Crates = v; SaveSkirmishState(); },
+            L10n.T("На карте появляются ящики с бонусами.")));
 
 
     }
