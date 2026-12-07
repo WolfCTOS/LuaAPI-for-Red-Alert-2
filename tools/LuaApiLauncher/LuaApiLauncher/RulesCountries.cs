@@ -128,7 +128,9 @@ public static class RulesCountries
         string[] lines;
         try
         {
-            lines = File.Exists(path) ? File.ReadAllLines(path) : Array.Empty<string>();
+            // IniFile decoding (BOM/UTF-8 detection, CP1251 fallback) instead of
+            // File.ReadAllLines' UTF-8 default, which mangles CP1251 faction keys.
+            lines = File.Exists(path) ? IniFile.ReadAllLines(path) : Array.Empty<string>();
         }
         catch (Exception ex)
         {
@@ -231,7 +233,11 @@ public static class RulesCountries
             var list = new List<int>();
             foreach (var house in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                 if (byHouse.TryGetValue(house, out var index)) list.Add(index);
-            if (list.Count == 0) continue;
+            if (list.Count == 0)
+            {
+                LauncherLog.Warn($"faction '{name}' lists no house from [Countries] ({raw}), skipped");
+                continue;
+            }
 
             if (groupOf.TryGetValue(name, out var group))
             {

@@ -86,6 +86,7 @@ public partial class MainWindow : Window
         RootLayout.MouseMove += (_, e) => OnBackgroundMouseMove(e);
         RootLayout.MouseLeave += (_, _) => OnBackgroundMouseLeave();
         Loaded += (_, _) => Init();
+        Activated += MainWindow_Activated;
     }
 
     /// <summary>Plays the UI click sound when a row of a list is clicked.</summary>
@@ -943,6 +944,16 @@ public partial class MainWindow : Window
 
         AddStatCard(L10n.T("КАРТЫ"), new (string,string)[] {
             (L10n.T("найдено"), _maps.Count.ToString()),
+        });
+
+        var rulesCountries = RulesCountries.Load();
+        var rulesFactions = RulesCountries.Factions();
+        var artIni = IniFile.Load(Path.Combine(LauncherCore.Root, "artmd.ini"));
+        AddStatCard(L10n.T("ПРАВИЛА И ART"), new (string,string)[] {
+            (L10n.T("страны"), rulesCountries.Count.ToString()),
+            (L10n.T("фракции"), rulesFactions.Count(f => !f.IsHeader).ToString()),
+            (L10n.T("супероружия"), SuperWeaponModes.Types().Count.ToString()),
+            (L10n.T("секции artmd.ini"), artIni.Sections().Count().ToString()),
         });
 
         AddStatCard("CNCNET", new (string,string)[] {
@@ -2034,6 +2045,44 @@ public partial class MainWindow : Window
         cb.SelectedIndex = Math.Clamp(selected, 0, Math.Max(0, cb.Items.Count - 1));
         cb.SelectionChanged += (_, _) => onChange(Math.Max(0, cb.SelectedIndex));
         return cb;
+    }
+
+    // Last seen rulesmd.ini/artmd.ini stamps (mtime+size). The skirmish UI is
+    // built from the rules (factions, superweapon types), so editing those
+    // files while the launcher stays open must refresh it on return.
+    private (long Ticks, long Size) _rulesStamp = (-1, -1);
+    private (long Ticks, long Size) _artStamp = (-1, -1);
+
+    private static (long Ticks, long Size) FileStamp(string path)
+    {
+        try
+        {
+            var fi = new FileInfo(path);
+            return fi.Exists ? (fi.LastWriteTimeUtc.Ticks, fi.Length) : (-1, -1);
+        }
+        catch { return (-1, -1); }
+    }
+
+    private void MainWindow_Activated(object? sender, EventArgs e)
+    {
+        var rules = FileStamp(RulesCountries.RulesPath);
+        var art = FileStamp(Path.Combine(LauncherCore.Root, "artmd.ini"));
+        if (_rulesStamp.Ticks < 0)
+        {
+            _rulesStamp = rules;
+            _artStamp = art;
+            return;
+        }
+        if (rules == _rulesStamp && art == _artStamp) return;
+
+        _rulesStamp = rules;
+        _artStamp = art;
+        LauncherLog.Step("rules", "rulesmd.ini/artmd.ini changed on disk, rebuilding skirmish UI");
+        if (SkirmishView?.Visibility == Visibility.Visible)
+        {
+            BuildSettingsPanel();
+            BuildPlayerTable();
+        }
     }
 
     /// <summary>Builds the "Настройки" tab from the saved skirmish options.</summary>

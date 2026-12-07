@@ -242,6 +242,11 @@ public static class L10n
         ["Командный центр можно переместить после развёртывания."] = "Players can move their command center after it is deployed.",
         ["Игроки могут создавать и разрывать союзы."] = "Players can form and break alliances in game.",
         ["На карте появляются ящики с бонусами."] = "Random power-up crates appear on the map.",
+        ["ПРАВИЛА И ART"] = "RULES AND ART",
+        ["страны"] = "countries",
+        ["фракции"] = "factions",
+        ["супероружия"] = "superweapons",
+        ["секции artmd.ini"] = "artmd.ini sections",
         ["Опции применяются при запуске игры через спавнер (кампания). Скорость игры действует сразу."] =
             "The options apply when the game is started through the spawner (campaign). Game speed applies right away.",
         ["По фильтру «{0}» ничего не найдено."] = "Nothing found for the filter \"{0}\".",

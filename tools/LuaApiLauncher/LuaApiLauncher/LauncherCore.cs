@@ -165,6 +165,17 @@ public sealed class IniFile
         return new(SplitLines(text), encoding, bom);
     }
 
+    /// <summary>Reads a text file splitting it into lines with the encoding detection above.</summary>
+    public static string[] ReadAllLines(string path)
+    {
+        if (!File.Exists(path)) return Array.Empty<string>();
+        var bytes = File.ReadAllBytes(path);
+        var (encoding, bom) = DetectEncoding(bytes);
+        var text = encoding.GetString(bytes);
+        if (bom && text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
+        return SplitLines(text).ToArray();
+    }
+
     /// <summary>
     /// The encoding of the file: UTF-8 with a BOM when it has one, UTF-8 when
     /// the bytes are valid UTF-8, otherwise the ANSI code page.
