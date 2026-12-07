@@ -2138,22 +2138,41 @@ public partial class MainWindow : Window
             Margin = new Thickness(0, 4, 0, 4)
         });
 
-        SettingsPanel.Children.Add(SettingCheck(L10n.T("Короткая игра"), o.ShortGame, v => { o.ShortGame = v; SaveSkirmishState(); },
-            L10n.T("Победа, когда все вражеские постройки уничтожены.")));
-        SettingsPanel.Children.Add(SettingCheck(L10n.T("Автопочинка"), o.AutoRepair, v => { o.AutoRepair = v; SaveSkirmishState(); },
-            L10n.T("Здания чинят себя сами.")));
-        SettingsPanel.Children.Add(SettingCheck(L10n.T("Мульти-инженер"), o.MultiEngineer, v => { o.MultiEngineer = v; SaveSkirmishState(); },
-            L10n.T("Для захвата сооружения нужны три инженера вместо одного.")));
-        SettingsPanel.Children.Add(SettingCheck(L10n.T("Разрушаемые мосты"), o.BridgeDestroy, v => { o.BridgeDestroy = v; SaveSkirmishState(); },
-            L10n.T("Низкие мосты можно разрушить выстрелом.")));
-        SettingsPanel.Children.Add(SettingCheck(L10n.T("Строительство у союзников"), o.BuildOffAlly, v => { o.BuildOffAlly = v; SaveSkirmishState(); },
-            L10n.T("Разрешить строить рядом с базами союзников.")));
-        SettingsPanel.Children.Add(SettingCheck(L10n.T("MCV-паки"), o.MCVRedeploy, v => { o.MCVRedeploy = v; SaveSkirmishState(); },
-            L10n.T("Командный центр можно переместить после развёртывания.")));
-        SettingsPanel.Children.Add(SettingCheck(L10n.T("Союзы в игре"), o.AlliesAllowed, v => { o.AlliesAllowed = v; SaveSkirmishState(); },
-            L10n.T("Игроки могут создавать и разрывать союзы.")));
-        SettingsPanel.Children.Add(SettingCheck(L10n.T("Ящики с бонусами"), o.Crates, v => { o.Crates = v; SaveSkirmishState(); },
-            L10n.T("На карте появляются ящики с бонусами.")));
+        var rules = new List<CheckBox>
+        {
+            SettingCheck(L10n.T("Короткая игра"), o.ShortGame, v => { o.ShortGame = v; SaveSkirmishState(); },
+                L10n.T("Победа, когда все вражеские постройки уничтожены.")),
+            SettingCheck(L10n.T("Автопочинка"), o.AutoRepair, v => { o.AutoRepair = v; SaveSkirmishState(); },
+                L10n.T("Здания чинят себя сами.")),
+            SettingCheck(L10n.T("Мульти-инженер"), o.MultiEngineer, v => { o.MultiEngineer = v; SaveSkirmishState(); },
+                L10n.T("Для захвата сооружения нужны три инженера вместо одного.")),
+            SettingCheck(L10n.T("Разрушаемые мосты"), o.BridgeDestroy, v => { o.BridgeDestroy = v; SaveSkirmishState(); },
+                L10n.T("Низкие мосты можно разрушить выстрелом.")),
+            SettingCheck(L10n.T("Строительство у союзников"), o.BuildOffAlly, v => { o.BuildOffAlly = v; SaveSkirmishState(); },
+                L10n.T("Разрешить строить рядом с базами союзников.")),
+            SettingCheck(L10n.T("MCV-паки"), o.MCVRedeploy, v => { o.MCVRedeploy = v; SaveSkirmishState(); },
+                L10n.T("Командный центр можно переместить после развёртывания.")),
+            SettingCheck(L10n.T("Союзы в игре"), o.AlliesAllowed, v => { o.AlliesAllowed = v; SaveSkirmishState(); },
+                L10n.T("Игроки могут создавать и разрывать союзы.")),
+            SettingCheck(L10n.T("Ящики с бонусами"), o.Crates, v => { o.Crates = v; SaveSkirmishState(); },
+                L10n.T("На карте появляются ящики с бонусами.")),
+        };
+
+        // Two-column rules grid (four pairs), like the CnCNet client's lobby.
+        var rulesGrid = new Grid();
+        rulesGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        rulesGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        for (var r = 0; r < (rules.Count + 1) / 2; r++)
+            rulesGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        for (var i = 0; i < rules.Count; i++)
+        {
+            var check = rules[i];
+            check.Margin = new Thickness(i % 2 == 1 ? 8 : 0, 0, 0, 2);
+            Grid.SetRow(check, i / 2);
+            Grid.SetColumn(check, i % 2);
+            rulesGrid.Children.Add(check);
+        }
+        SettingsPanel.Children.Add(rulesGrid);
 
 
     }
