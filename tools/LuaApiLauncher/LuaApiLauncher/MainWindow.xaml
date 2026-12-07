@@ -416,7 +416,7 @@
 
                         <StackPanel Grid.Row="1" Margin="0,14,0,0">
                             <local:MenuActionButton x:Name="BtnSkirmish" Text="Скирмиш" Margin="0,0,0,4" Click="BtnSkirmish_Click"/>
-                            <local:MenuActionButton x:Name="BtnCncNet" Text="CnCNet" Margin="0,0,0,4" Click="BtnCncNet_Click"/>
+                            <local:MenuActionButton x:Name="BtnCncNet" Text="CnCNet" Margin="0,0,0,4" Click="BtnCncNet_Click" IsActionEnabled="False" DisabledReason="Multiplayer not in plans yet"/>
                             <local:MenuActionButton x:Name="BtnCampaign" Text="Кампания" Margin="0,0,0,4" Click="BtnCampaign_Click"/>
                             <local:MenuActionButton x:Name="BtnLoadSave" Text="Загрузить сохранение" Margin="0,0,0,4" Click="BtnLoadSave_Click"/>
                             <local:MenuActionButton x:Name="BtnOptions" Text="Опции" Margin="0,0,0,4" Click="BtnOptions_Click"/>

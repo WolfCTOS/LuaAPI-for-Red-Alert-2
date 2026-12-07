@@ -82,6 +82,9 @@ public partial class MainWindow : Window
         // while the tree is still loading and touch not-yet-created controls.
         TabSavedGames.Checked += SaveTab_Checked;
         TabReplays.Checked += SaveTab_Checked;
+        // The CnCNet button is deactivated, so its Click never fires; a mouse-up
+        // on it still shows the native hint instead of doing nothing.
+        BtnCncNet.MouseLeftButtonUp += (_, _) => ShowToast("Multiplayer not in plans yet");
         // The background picture drifts with the pointer.
         RootLayout.MouseMove += (_, e) => OnBackgroundMouseMove(e);
         RootLayout.MouseLeave += (_, _) => OnBackgroundMouseLeave();
@@ -986,7 +989,10 @@ public partial class MainWindow : Window
         BtnMapEditor.DisabledReason = L10n.T("Редактор карт не найден");
 
         BtnCampaign.ToolTip = L10n.T("Выберите миссию кампании; сложность берётся из опций.");
-        BtnCncNet.ToolTip = L10n.T("Открывает клиент CnCNet (онлайн и LAN).");
+        // CnCNet (multiplayer) is not planned: the button stays deactivated and
+        // explains itself with a hint instead of launching the CnCNet client.
+        BtnCncNet.IsActionEnabled = false;
+        BtnCncNet.DisabledReason = "Multiplayer not in plans yet";
 
         var ready = L10n.T("ГОТОВ");
         var missing = L10n.T("НЕТ");
@@ -1004,12 +1010,9 @@ public partial class MainWindow : Window
 
     private void BtnCncNet_Click(object sender, EventArgs e)
     {
-        System.Windows.MessageBox.Show(
-            this,
-            "Yuri's Echo и LuaAPI пока-что не поддерживает cncnet",
-            "CncNet",
-            System.Windows.MessageBoxButton.OK,
-            System.Windows.MessageBoxImage.Warning);
+        // Unreachable while the button is deactivated (see constructor), kept
+        // in sync so re-enabling it later shows the same native hint.
+        ShowToast("Multiplayer not in plans yet");
     }
 
     private void LaunchCncNetClient()
