@@ -22,10 +22,15 @@ public partial class MenuActionButton : UserControl
         new PropertyMetadata(true, (d, _) => ((MenuActionButton)d).ApplyState(true)));
     public static readonly DependencyProperty DisabledReasonProperty = DependencyProperty.Register(
         nameof(DisabledReason), typeof(string), typeof(MenuActionButton), new PropertyMetadata(""));
+    public static readonly DependencyProperty CenterLabelProperty = DependencyProperty.Register(
+        nameof(CenterLabel), typeof(bool), typeof(MenuActionButton),
+        new PropertyMetadata(false, (d, _) => ((MenuActionButton)d).ApplyLabelAlignment()));
 
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
     public bool IsActionEnabled { get => (bool)GetValue(IsActionEnabledProperty); set => SetValue(IsActionEnabledProperty, value); }
     public string DisabledReason { get => (string)GetValue(DisabledReasonProperty); set => SetValue(DisabledReasonProperty, value); }
+    /// <summary>Centers the label in the space left of the right diamond instead of left-aligning it.</summary>
+    public bool CenterLabel { get => (bool)GetValue(CenterLabelProperty); set => SetValue(CenterLabelProperty, value); }
     public event EventHandler? Click;
 
     private bool _hover, _pressed, _focused;
@@ -40,7 +45,16 @@ public partial class MenuActionButton : UserControl
         Bg.Fill = _fill; Bg.Stroke = _stroke;
         KeyDown += Root_KeyDown;
         KeyUp += Root_KeyUp;
+        ApplyLabelAlignment();
         ApplyState(true);
+    }
+
+    private void ApplyLabelAlignment()
+    {
+        if (Label == null || LabelMeasure == null) return;
+        var alignment = CenterLabel ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        Label.HorizontalAlignment = alignment;
+        LabelMeasure.HorizontalAlignment = alignment;
     }
 
     private void ApplyState(bool immediate = false)
