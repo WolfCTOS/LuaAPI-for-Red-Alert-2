@@ -225,6 +225,125 @@ int AI_GetConstructionProgress(lua_State* L)
     return 1;
 }
 
+// AI.GetSuperWeaponState(house) -> array of records
+// { type, present, ready, suspended, readyFrame, recharge }
+// Read-only snapshot of the house's SuperClass entries (step 2 of the
+// SmartAI superweapon program: observe readiness; firing needs a
+// separate binding and is not exposed here).
+int AI_GetSuperWeaponState(lua_State* L)
+{
+    HouseClass* pHouse = CheckHouse(L, 1);
+
+    struct SuperSnap {
+        bool present;
+        bool ready;
+        bool suspended;
+        int readyFrame;
+        int recharge;
+        char typeId[40];
+    };
+
+    SuperSnap snaps[16];
+    int count = 0;
+
+    __try {
+        for (auto* pSuper : pHouse->Supers) {
+            if (!pSuper || count >= 16) continue;
+            SuperSnap& s = snaps[count];
+            s.present = pSuper->IsPresent;
+            s.ready = pSuper->IsReady;
+            s.suspended = pSuper->IsSuspended;
+            s.readyFrame = pSuper->ReadyFrame;
+            s.recharge = pSuper->GetRechargeTime();
+            s.typeId[0] = '\0';
+            if (pSuper->Type) {
+                const char* pid = pSuper->Type->get_ID();
+                if (pid) {
+                    int k = 0;
+                    for (; k < 39 && pid[k]; ++k) s.typeId[k] = pid[k];
+                    s.typeId[k] = '\0';
+                }
+            }
+            ++count;
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        count = 0;
+    }
+
+    lua_newtable(L);
+    for (int i = 0; i < count; ++i) {
+        lua_newtable(L);
+        lua_pushstring(L, snaps[i].typeId);
+        lua_setfield(L, -2, "type");
+        lua_pushboolean(L, snaps[i].present ? 1 : 0);
+        lua_setfield(L, -2, "present");
+        lua_pushboolean(L, snaps[i].ready ? 1 : 0);
+        lua_setfield(L, -2, "ready");
+        lua_pushboolean(L, snaps[i].suspended ? 1 : 0);
+        lua_setfield(L, -2, "suspended");
+        lua_pushinteger(L, snaps[i].readyFrame);
+        lua_setfield(L, -2, "readyFrame");
+        lua_pushinteger(L, snaps[i].recharge);
+        lua_setfield(L, -2, "recharge");
+        lua_rawseti(L, -2, i + 1);
+    }
+
+    return 1;
+}
+
+// AI.FireSuperWeapon(house, typeId, x, y) -> boolean
+// Fires a ready superweapon at a map cell through the engine's own
+// HouseClass::Place_Special_Blast (YRpp Fire_SW @ 0x4FAE50) - the same
+// entry vanilla AI_TryFireSW and team missions use. Requires the super
+// to be present, ready and not suspended; readiness/power policy is the
+// caller's (vanilla team missions also require full power for the
+// Iron Curtain / Chronosphere pair).
+int AI_FireSuperWeapon(lua_State* L)
+{
+    HouseClass* pHouse = CheckHouse(L, 1);
+    const char* typeName = luaL_checkstring(L, 2);
+    const int cx = static_cast<int>(luaL_checkinteger(L, 3));
+    const int cy = static_cast<int>(luaL_checkinteger(L, 4));
+
+    bool fired = false;
+
+    __try {
+        int idx = -1;
+        for (int i = 0; i < pHouse->Supers.Count; ++i) {
+            SuperClass* pSuper = pHouse->Supers.GetItem(i);
+            if (!pSuper || !pSuper->Type) continue;
+            const char* pid = pSuper->Type->get_ID();
+            if (pid && _stricmp(pid, typeName) == 0) { idx = i; break; }
+        }
+
+        if (idx >= 0) {
+            SuperClass* pSuper = pHouse->Supers.GetItem(idx);
+            // ChronoWarpSpecial is PostClick: the engine's own Discharged
+            // bypasses the present/ready gate for PostClick supers, and
+            // vanilla team missions fire it right after the sphere with
+            // no readiness check of its own. Its slot never reads
+            // present/ready in polls, so requiring them here would reject
+            // every warp (live log: sphere fired, warp always rejected).
+            const bool isWarp = _stricmp(typeName, "ChronoWarpSpecial") == 0;
+            if (isWarp || (pSuper->IsPresent && pSuper->IsReady && !pSuper->IsSuspended)) {
+                CellStruct cell;
+                cell.X = static_cast<short>(cx);
+                cell.Y = static_cast<short>(cy);
+                fired = pHouse->Fire_SW(idx, cell);
+            }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        fired = false;
+    }
+
+    LUA_LOG_INFO(
+        "[ConstructionControl] FireSuperWeapon house={} type={} at={} result={}",
+        pHouse->ArrayIndex, typeName, cx, fired ? "fired" : "rejected");
+
+    lua_pushboolean(L, fired ? 1 : 0);
+    return 1;
+}
+
 // BuildingTypes index -> BuildingTypeClass*.
 // Exact path: Fetch_Techno_Type(RTTI_BUILDINGTYPE, id) -> BuildingTypes[id]
 // (gamemd 0x48DCD0, decompiled signature: free function, __cdecl).
@@ -592,6 +711,8 @@ const luaL_Reg kProductionFunctions[] = {
     { "GetUnitConstructionProgress", AI_GetUnitConstructionProgress },
     { "GetInfantryConstructionProgress", AI_GetInfantryConstructionProgress },
     { "GetAircraftConstructionProgress", AI_GetAircraftConstructionProgress },
+    { "GetSuperWeaponState", AI_GetSuperWeaponState },
+    { "FireSuperWeapon", AI_FireSuperWeapon },
     { nullptr, nullptr }
 };
 

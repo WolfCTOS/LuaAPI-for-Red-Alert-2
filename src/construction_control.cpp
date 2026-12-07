@@ -12,6 +12,8 @@ using byte = unsigned char;
 #include <windows.h>
 
 #include <array>
+#include <cstdio>
+#include <cstring>
 
 namespace LuaAPI {
 namespace ConstructionControl {
@@ -29,6 +31,7 @@ constexpr unsigned int kControlTtlFrames = 300;
 constexpr int kMaxHouses = 32;
 
 std::array<bool, kMaxHouses> g_controlled{};
+std::array<bool, kMaxHouses> g_levelLogged{};
 std::array<unsigned int, kMaxHouses> g_refreshFrame{};
 
 using AIBaseUpdateFn = int(__fastcall*)(HouseClass*, void*);
@@ -44,6 +47,15 @@ using AIUnitFn = int(__fastcall*)(HouseClass*, void*);
 AIUnitFn g_originalAIUnit = nullptr;
 AIUnitFn g_originalAIInfantry = nullptr;
 AIUnitFn g_originalAIAAircraft = nullptr;
+
+// HouseClass::AI_TryFireSW - vanilla superweapon auto-fire decisions.
+// Skipped while SmartAI controls the house; step 4 fires manually via a
+// dedicated binding instead. (AISupers grant/charge logic stays enabled:
+// it is what makes supers charge at all.)
+constexpr uintptr_t kAITryFireSWAddr = 0x5098F0;
+
+using AITryFireSWFn = void(__fastcall*)(HouseClass*, void*);
+AITryFireSWFn g_originalTryFireSW = nullptr;
 
 int SafeHouseIndex(HouseClass* pHouse) {
     int idx = -1;
@@ -62,6 +74,16 @@ bool IsControlActive(int idx, unsigned int frame) {
     return (frame - start) <= kControlTtlFrames;
 }
 
+// TeamTypeClass::Suggested_New_Team gates new vanilla trigger teams on
+// HouseClass::AITriggersActive. Off while controlled, restored on the
+// fail-open path when control expires (see Hooked_AIBaseConstructionUpdate).
+void SafeSetTriggersActive(HouseClass* pHouse, bool on) {
+    __try {
+        pHouse->AITriggersActive = on;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+}
+
 int __fastcall Hooked_AIBaseConstructionUpdate(HouseClass* pThis, void* edx) {
     const int idx = SafeHouseIndex(pThis);
     unsigned int frame = 0;
@@ -72,9 +94,11 @@ int __fastcall Hooked_AIBaseConstructionUpdate(HouseClass* pThis, void* edx) {
     }
 
     if (IsControlActive(idx, frame)) {
+        SafeSetTriggersActive(pThis, false);
         return 0; // SmartAI owns construction for this house this tick
     }
 
+    SafeSetTriggersActive(pThis, true);
     return g_original ? g_original(pThis, edx) : 0;
 }
 
@@ -115,6 +139,19 @@ int __fastcall Hooked_AIAAircraft(HouseClass* pThis, void* edx) {
     return g_originalAIAAircraft ? g_originalAIAAircraft(pThis, edx) : 0;
 }
 
+// Skip vanilla superweapon auto-fire while SmartAI owns the house.
+void __fastcall Hooked_AI_TryFireSW(HouseClass* pThis, void* edx) {
+    const int idx = SafeHouseIndex(pThis);
+    unsigned int frame = 0;
+    __try {
+        frame = Unsorted::CurrentFrame;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        frame = 0;
+    }
+    if (IsControlActive(idx, frame)) return;
+    if (g_originalTryFireSW) g_originalTryFireSW(pThis, edx);
+}
+
 bool AddressInMainModule(uintptr_t addr) {
     HMODULE mod = GetModuleHandleA(nullptr);
     if (!mod) return false;
@@ -137,6 +174,64 @@ bool ByteReadable(uintptr_t addr, unsigned char& out) {
         ok = false;
     }
     return ok;
+}
+
+// Match intent for superweapons from spawn.ini [Settings] Superweapons=...
+// The engine session flag (Unsorted::SWAllowed) arrives 0 through the
+// rules/packet path even when the launcher asked for superweapons, but
+// an explicit OFF in the setup must stay OFF - the director aligns the
+// engine flag to the spawn intent instead of forcing it on.
+// Returns 1 (on), 0 (off), -1 (unknown: no spawn.ini / no key found).
+// Cached per process; reset by ClearAll between matches.
+int g_spawnSWIntent = -2;
+
+int ReadSpawnSWIntent() {
+    if (g_spawnSWIntent != -2) return g_spawnSWIntent;
+    g_spawnSWIntent = -1;
+
+    char path[MAX_PATH] = {};
+    const DWORD n = GetModuleFileNameA(nullptr, path, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH) return g_spawnSWIntent;
+    char* slash = std::strrchr(path, '\\');
+    if (!slash) return g_spawnSWIntent;
+    *slash = '\0';
+    const std::size_t len = std::strlen(path);
+    const char* suffix = "\\spawn.ini";
+    const std::size_t suffixLen = std::strlen(suffix);
+    if (len + suffixLen + 1 >= MAX_PATH) return g_spawnSWIntent;
+    std::memcpy(path + len, suffix, suffixLen + 1);
+
+    FILE* f = nullptr;
+    if (fopen_s(&f, path, "r") != 0 || !f) return g_spawnSWIntent;
+
+    char line[256];
+    bool inSettings = false;
+    while (std::fgets(line, sizeof(line), f)) {
+        char* p = line;
+        while (*p == ' ' || *p == '\t') ++p;
+        if (*p == '[') {
+            inSettings = (_strnicmp(p + 1, "Settings]", 9) == 0);
+            continue;
+        }
+        if (!inSettings) continue;
+        if (_strnicmp(p, "Superweapons", 12) != 0) continue;
+        char* eq = std::strchr(p, '=');
+        if (!eq) continue;
+        ++eq;
+        while (*eq == ' ' || *eq == '\t') ++eq;
+        char* e = eq + std::strlen(eq);
+        while (e > eq && (e[-1] == '\n' || e[-1] == '\r' || e[-1] == ' ' || e[-1] == '\t')) *--e = '\0';
+        if (_stricmp(eq, "yes") == 0 || _stricmp(eq, "true") == 0
+            || _stricmp(eq, "1") == 0 || _stricmp(eq, "on") == 0) {
+            g_spawnSWIntent = 1;
+        } else if (_stricmp(eq, "no") == 0 || _stricmp(eq, "false") == 0
+            || _stricmp(eq, "0") == 0 || _stricmp(eq, "off") == 0) {
+            g_spawnSWIntent = 0;
+        }
+        break;
+    }
+    std::fclose(f);
+    return g_spawnSWIntent;
 }
 
 } // namespace
@@ -182,7 +277,7 @@ bool Install() {
     LUA_LOG_INFO("[ConstructionControl] AI_BaseConstructionUpdate hook installed (SmartAI construction control available)");
 
     // ---- Hook unit-production decisions ------------------------------------
-    for (auto addr : {kAIUnitAddr, kAIInfantryAddr, kAIAAircraftAddr}) {
+    for (auto addr : {kAIUnitAddr, kAIInfantryAddr, kAIAAircraftAddr, kAITryFireSWAddr}) {
         if (!AddressInMainModule(addr)) {
             LUA_LOG_WARN(
                 "[ConstructionControl] unit-production address 0x{:X} not in main module; hook NOT installed",
@@ -228,6 +323,16 @@ bool Install() {
     if (st == MH_OK) st = MH_EnableHook(reinterpret_cast<LPVOID>(kAIAAircraftAddr));
     if (st != MH_OK) LUA_LOG_WARN("[ConstructionControl] AI_Aircraft hook NOT installed");
 
+    st = MH_CreateHook(
+        reinterpret_cast<LPVOID>(kAITryFireSWAddr),
+        reinterpret_cast<LPVOID>(&Hooked_AI_TryFireSW),
+        reinterpret_cast<LPVOID*>(&g_originalTryFireSW));
+    LUA_LOG_INFO(
+        "[ConstructionControl] MH_CreateHook(AI_TryFireSW @ 0x{:X}) -> {} ({})",
+        kAITryFireSWAddr, MH_StatusToString(st), static_cast<int>(st));
+    if (st == MH_OK) st = MH_EnableHook(reinterpret_cast<LPVOID>(kAITryFireSWAddr));
+    if (st != MH_OK) LUA_LOG_WARN("[ConstructionControl] AI_TryFireSW hook NOT installed");
+
     return true;
 }
 
@@ -238,6 +343,55 @@ bool SetControl(HouseClass* pHouse, bool enabled) {
     const bool previous = IsControlActive(idx, Unsorted::CurrentFrame);
     g_controlled[idx] = enabled;
     if (enabled) {
+        // HouseClass::CanBuild rejects types whose TechLevel exceeds the
+        // house level before any AI shortcut - and in this launch path
+        // that level sits below 10 (live log: TL8 Battle Lab buildable,
+        // every TL10 superweapon building b=false). A house under
+        // director control owns its tech decisions, so raise to max (10).
+        int oldLevel = -1;
+        __try {
+            oldLevel = pHouse->TechLevel;
+            if (oldLevel < 10) pHouse->TechLevel = 10;
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            oldLevel = -1;
+        }
+        if (oldLevel >= 0 && oldLevel < 10) {
+            LUA_LOG_INFO(
+                "[ConstructionControl] TechLevel raised {} -> 10 for house={} (superweapon-tier types need 10)",
+                oldLevel, pHouse->ArrayIndex);
+        }
+        if (!g_levelLogged[idx]) {
+            g_levelLogged[idx] = true;
+            int sw = -1;
+            __try {
+                sw = static_cast<int>(Unsorted::SWAllowed);
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+                sw = -1;
+            }
+            const int swIntent = ReadSpawnSWIntent();
+            LUA_LOG_INFO(
+                "[ConstructionControl] house={} TechLevel={} SWAllowed={} SpawnIntent={} (one-time diagnostic)",
+                pHouse->ArrayIndex, oldLevel, sw, swIntent);
+            // Align the engine session flag with the match intent from
+            // spawn.ini: it arrives 0 through the rules/packet path even
+            // when the launcher asked for superweapons (live-matched), and
+            // CanBuild rejects every SuperWeapon building while it is 0.
+            // An explicit OFF in the setup stays OFF - never force on
+            // against the player's match setting.
+            if (swIntent >= 0 && sw != swIntent) {
+                __try {
+                    Unsorted::SWAllowed = static_cast<byte>(swIntent);
+                } __except (EXCEPTION_EXECUTE_HANDLER) {
+                }
+                LUA_LOG_INFO(
+                    "[ConstructionControl] SWAllowed aligned {} -> {} from spawn.ini intent for house={}",
+                    sw, swIntent, pHouse->ArrayIndex);
+            }
+        }
+        // Vanilla aimd trigger teams off while controlled: Suggested_New_Team
+        // gates on AITriggersActive. Re-asserted every refresh because the
+        // engine flips it true at house start / MCV deploy moments.
+        SafeSetTriggersActive(pHouse, false);
         g_refreshFrame[idx] = Unsorted::CurrentFrame;
     }
     return previous;
@@ -364,6 +518,8 @@ Progress GetProgress(HouseClass* pHouse) {
 void ClearAll() {
     g_controlled.fill(false);
     g_refreshFrame.fill(0);
+    g_levelLogged.fill(false);
+    g_spawnSWIntent = -2;
 }
 
 // ---- Unit production -------------------------------------------------------
