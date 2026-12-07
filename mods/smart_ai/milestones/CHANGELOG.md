@@ -4,6 +4,45 @@
 > (`AGENTS.md` Milestone Architecture). LuaAPI milestones stay API-only;
 > this file is SmartAI's own history.
 
+## [Unreleased] — CONSTRUCTION DIRECTOR v1 (SmartAI owns AI base construction)
+
+- **Why.** Vanilla AI decided what to build; SmartAI could only command units
+  that already existed. This moves the construction decision itself to
+  SmartAI while the engine still performs production and placement.
+- **C++ (LuaAPI).** `src/construction_control.*`: MinHook detour on
+  `HouseClass::AI_BaseConstructionUpdate` @ `0x4FE3E0`. A controlled house is
+  skipped while control is refreshed (300f TTL, so a dead/unloaded mod
+  automatically returns the house to vanilla). Factory progress and
+  `Exit_Object` placement stay engine-owned. New `AI.*` bindings:
+  `SetConstructionControl`, `IsConstructionControlled`,
+  `GetBuildableBuildings`, `QueueBuilding`, `GetConstructionProgress`,
+  `CancelBuilding`.
+- **Lua (SmartAI).** `SmartAI.BuildDirector`: staged role plan (barracks,
+  refinery x2, war factory, power x3, radar, tech, defense x2, refinery x3)
+  plus a dynamic power-deficit override. Prerequisite planning is mod-owned:
+  `AI.GetPrerequisiteGroups` returns the engine's `Prerequisite` groups
+  (owning ANY type of a group satisfies it; POWER/FACTORY/BARRACKS/RADAR/
+  TECH/PROC resolve through the Rules build groups; `PrerequisiteOverride`
+  honored), and `buildEnsure` recursively builds missing prerequisites before
+  the target (depth-capped, cycle-guarded, fail-closed: an unsatisfiable group
+  blocks the target instead of being ignored). `AI.GetBuildableBuildings`
+  drops construction yards (MCV deployment owns them) and types the house may
+  not own - `HouseClass::CanBuild` skips the whole prerequisite loop for AI
+  houses. Positive prerequisite indices resolve through the engine's
+  `Fetch_Techno_Type` (0x48DCD0), with an array-scan fallback; the groups=0 log
+  hidden bug is closed. Fallback plan rows keep the base growing after the
+  opening plan (power x5, defense x6, refinery x4, war factory x2) instead of
+  idling at 50+ buildable types. MCV deployment is handled by us because the
+  vanilla base update no longer runs. Decision cadence 300f; control refreshed
+  every scan.
+- **Harness.** `tools/tmp/smartai_build_test.lua` **7/7** (power deficit
+  first, control refresh, busy-factory silence, plan pick, missing prerequisite
+  built before target, target built after the group is satisfied,
+  unsatisfiable prerequisite blocks the target).
+- Grade: IMPLEMENTED + BUILT + HARNESS VERIFIED. **Live verification
+  pending** (match -> `[SMARTAI][BUILD_ORDER]` lines and a base that keeps
+  growing with vanilla construction decisions off).
+
 ## [Unreleased] — VALOR progress (GetVeterancyProgress, no RE)
 
 - **Ответ на вопрос:** RE не понадобился — `VeterancyStruct.Veterancy`

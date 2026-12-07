@@ -101,7 +101,7 @@ local World = {
 
 _G.Engine, _G.House, _G.World = Engine, House, World
 
-local SAI = dofile("D:/Games/Red Alert 2 LuaAPI/scripts/mods/smart_ai/main.lua")
+local SAI = dofile("D:/Games/Red Alert 2 LuaAPI/mods/smart_ai/main.lua")
 
 local passed, failed = 0, 0
 local function T(cond, name)

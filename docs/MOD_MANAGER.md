@@ -82,7 +82,7 @@ mod, say so in its `description`.
 
 ## 3. Persisted order vs. filesystem order
 
-On startup, `ScanMods()` re-scans `scripts/mods/` from disk. Filesystem
+On startup, `ScanMods()` re-scans `mods/` from disk. Filesystem
 enumeration order is not something the user controls and isn't guaranteed
 to be alphabetical on every system.
 

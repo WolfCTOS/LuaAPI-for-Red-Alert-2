@@ -98,7 +98,7 @@ local World = {
 
 _G.Engine, _G.House, _G.World = Engine, House, World
 
-local Mod = dofile("D:/Games/Red Alert 2 LuaAPI/scripts/mods/target_reselect/main.lua")
+local Mod = dofile("D:/Games/Red Alert 2 LuaAPI/mods/target_reselect/main.lua")
 
 local passed, failed = 0, 0
 local function T(cond, name)

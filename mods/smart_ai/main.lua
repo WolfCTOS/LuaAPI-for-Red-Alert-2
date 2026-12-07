@@ -1,3 +1,4 @@
+-- Version- Alpha 0.3.0
 local util = require("framework.util")
 local ForceGroup = require("framework.force_group")
 local Tactical = require("framework.tactical")
@@ -1595,13 +1596,436 @@ local function c4diagLine(frame, aiName, d)
         table.concat(agr, ","), tostring(a.ran), actNote)
 end
 
+-- === CONSTRUCTION DIRECTOR ================================================
+-- SmartAI owns base construction for AI houses: the LuaAPI C++ hook skips
+-- HouseClass::AI_BaseConstructionUpdate while control is refreshed (300f
+-- TTL), and the engine still progresses the building factory and places the
+-- finished structure. This block decides WHAT to build next. Prerequisites
+-- are the engine's own: AI.GetBuildableBuildings returns exactly the types
+-- HouseClass::CanBuild accepts right now (tech tree, power, build limits).
+SmartAI.BuildDirector = (function()
+local bdState = {} -- house -> { last, idleLogged } construction decisions
+local BUILD_ENABLED = true
+local BUILD_DECIDE_EVERY = 300  -- one construction decision per house/10s
+local BUILD_POWER_MARGIN = 50   -- build power when output-drain below this
+local BUILD_IDLE_LOG_EVERY = 1800
+
+local BUILD_POWER_TYPES = { "NAPOWR", "GAPOWR", "YAPOWR" }
+
+-- Role plan, top to bottom. "want" counts all candidate types together
+-- (a house with 2 refineries satisfies the refinery row). The same role
+-- may appear twice with a bigger want: rows are a staged plan, not a set.
+local BUILD_PLAN = {
+    { role = "barracks", want = 1, types = { "NAHAND", "GAPILE", "YABRCK" } },
+    { role = "refinery", want = 2, types = { "NAREFN", "GAREFN", "YAREFN" } },
+    { role = "war",      want = 1, types = { "NAWEAP", "GAWEAP", "YAWEAP" } },
+    { role = "power",    want = 3, types = BUILD_POWER_TYPES },
+    { role = "radar",    want = 1, types = { "NARADR", "GAAIRC", "YAGRND" } },
+    { role = "tech",     want = 1, types = { "NATECH", "GATECH", "YATECH" } },
+    { role = "defense",  want = 2, types = { "NALASR", "GAPILL", "YAGGUN" } },
+    { role = "refinery", want = 3, types = { "NAREFN", "GAREFN", "YAREFN" } },
+    -- Fallback cycle: once the opening plan is satisfied the house used to
+    -- idle (log: ~20k frames at 56 buildable types). Same rows, higher wants.
+    { role = "power",    want = 5, types = BUILD_POWER_TYPES },
+    { role = "defense",  want = 6, types = { "NALASR", "GAPILL", "YAGGUN" } },
+    { role = "refinery", want = 4, types = { "NAREFN", "GAREFN", "YAREFN" } },
+    { role = "war",      want = 2, types = { "NAWEAP", "GAWEAP", "YAWEAP" } },
+}
+
+local function buildRoleCount(list, counts)
+    local n = 0
+    for _, t in ipairs(list) do n = n + (counts[t] or 0) end
+    return n
+end
+
+local BUILD_MAX_DEPTH = 6
+
+local function buildGroupSatisfied(counts, group)
+    for _, t in ipairs(group) do
+        if (counts[t] or 0) > 0 then return true end
+    end
+    return false
+end
+
+-- Returns the type to build next on the way to `target`, or nil.
+-- Prerequisite groups come from the engine (AI.GetPrerequisiteGroups);
+-- a group is satisfied by ANY of its types. Depth-capped + cycle-guarded.
+-- Fail-closed: an unsatisfiable group blocks the target instead of being
+-- silently ignored (groups=0 in the log hid exactly that).
+local function buildEnsure(h, target, counts, buildable, depth, seen)
+    if depth > BUILD_MAX_DEPTH then return nil end
+    seen = seen or {}
+    if seen[target] then return nil end
+    seen[target] = true
+
+    local blocked = false
+
+    if type(AI) == "table" and type(AI.GetPrerequisiteGroups) == "function" then
+        local okG, groups = pcall(AI.GetPrerequisiteGroups, h, target)
+        if okG and type(groups) == "table" then
+            for _, group in ipairs(groups) do
+                if type(group) == "table" and #group > 0
+                    and not buildGroupSatisfied(counts, group) then
+                    local pick = nil
+                    for _, t in ipairs(group) do
+                        if buildable[t] then pick = t; break end
+                    end
+                    if pick then
+                        -- Its own prerequisites come first.
+                        local deeper = buildEnsure(h, pick, counts, buildable, depth + 1, seen)
+                        if deeper then return deeper end
+                    end
+                    for _, t in ipairs(group) do
+                        local deeper = buildEnsure(h, t, counts, buildable, depth + 1, seen)
+                        if deeper then return deeper end
+                    end
+                    blocked = true
+                end
+            end
+        end
+    end
+
+    if blocked then return nil end
+    if buildable[target] then return target end
+    return nil
+end
+
+local function buildPick(h, counts, buildable)
+    local okP, out = pcall(h.GetPowerOutput, h)
+    local okD, drain = pcall(h.GetPowerDrain, h)
+    if okP and okD and type(out) == "number" and type(drain) == "number"
+        and out - drain < BUILD_POWER_MARGIN then
+        for _, t in ipairs(BUILD_POWER_TYPES) do
+            local nextT = buildEnsure(h, t, counts, buildable, 0)
+            if nextT then return nextT, "power_deficit" end
+        end
+    end
+    for _, item in ipairs(BUILD_PLAN) do
+        if buildRoleCount(item.types, counts) < item.want then
+            for _, t in ipairs(item.types) do
+                local nextT = buildEnsure(h, t, counts, buildable, 0)
+                if nextT then return nextT, item.role end
+            end
+        end
+    end
+    return nil
+end
+
+local function buildDirectorTick(frame, aiHouses, units, buildings)
+    if not BUILD_ENABLED then return end
+    if type(AI) ~= "table" or type(AI.SetConstructionControl) ~= "function" then return end
+
+    for _, h in ipairs(aiHouses) do
+        if not surrendered[h] then
+            local st = bdState[h]
+            if not st then
+                st = { last = frame - BUILD_DECIDE_EVERY,
+                    idleLogged = frame - BUILD_IDLE_LOG_EVERY }
+                bdState[h] = st
+            end
+
+            -- Refresh every scan: cheap flag, keeps the C++ TTL alive.
+            pcall(AI.SetConstructionControl, h, true)
+
+            -- We replaced the vanilla base update: MCV deployment is ours now.
+            local hasCY = false
+            for _, e in ipairs(buildings) do
+                if e.oh == h and typeIn(ANCHOR_MCV, e.t) then hasCY = true; break end
+            end
+            if not hasCY then
+                for _, e in ipairs(units) do
+                    if e.oh == h and e.k == "unit" and typeIn(ANCHOR_MCV, e.t) then
+                        local okC, can = pcall(e.u.CanDeployNow, e.u)
+                        if okC and can == true then pcall(e.u.Deploy, e.u) end
+                        break
+                    end
+                end
+            end
+
+            if frame - st.last >= BUILD_DECIDE_EVERY then
+                local prog
+                pcall(function() prog = AI.GetConstructionProgress(h) end)
+                local busy = prog and prog.busy == true
+                if not busy then
+                    local counts = {}
+                    for _, e in ipairs(buildings) do
+                        if e.oh == h then
+                            -- Modded maps may prefix IDs (RAZER-NAPOWR):
+                            -- count under the canonical suffix, same rule
+                            -- as typeIn().
+                            local key = e.t:match("%-(.+)$") or e.t
+                            counts[key] = (counts[key] or 0) + 1
+                        end
+                    end
+
+                    local buildable, nBuildable = {}, 0
+                    local okB, list = pcall(AI.GetBuildableBuildings, h)
+                    if okB and type(list) == "table" then
+                        for _, id in ipairs(list) do
+                            buildable[id] = true
+                            nBuildable = nBuildable + 1
+                        end
+                    end
+
+                    local pick, role = buildPick(h, counts, buildable)
+                    if pick then
+                        -- Retry on the next decision window even on failure:
+                        -- no per-scan retry storm.
+                        st.last = frame
+                        local groups = {}
+                        local okG, g = pcall(AI.GetPrerequisiteGroups, h, pick)
+                        if okG and type(g) == "table" then groups = g end
+                        local missing = {}
+                        for _, group in ipairs(groups) do
+                            if type(group) == "table" and #group > 0
+                                and not buildGroupSatisfied(counts, group) then
+                                missing[#missing + 1] = table.concat(group, "|")
+                            end
+                        end
+                        local okQ, queued = pcall(AI.QueueBuilding, h, pick)
+                        if okQ and queued == true then
+                            dlog("BUILD_ORDER", frame, string.format(
+                                "house=%s role=%s type=%s prereq_ok=%s groups=%d missing=%s",
+                                tostring(h:GetName()), role, pick,
+                                (#missing == 0) and "true" or "false",
+                                #groups,
+                                (#missing > 0) and table.concat(missing, ",") or "-"))
+                        end
+                    elseif frame - st.idleLogged >= BUILD_IDLE_LOG_EVERY then
+                        st.idleLogged = frame
+                        dlog("BUILD_IDLE", frame, string.format(
+                            "house=%s buildable=%d reason=no_plan_item",
+                            tostring(h:GetName()), nBuildable))
+                    end
+                end
+            end
+        end
+    end
+end
+
+return { tick = buildDirectorTick, reset = function() bdState = {} end }
+end)()
+
+-- === PRODUCTION DIRECTOR ====================================================
+-- SmartAI decides WHAT units to build; the engine's factories build and
+-- exit them. Vanilla AI_Unit/AI_Infantry/AI_Aircraft are skipped while
+-- production control is active, so the only orders come from here.
+SmartAI.ProductionDirector = (function()
+local pdState = {}   -- house -> { last, lastType, unitCounts }
+local PD_ENABLED = true
+local PD_DECIDE_EVERY = 300   -- one production decision per house/10s
+local PD_MAX_PER_TYPE = 12    -- don't spam more than N of any one unit type
+
+-- Role plan. "want" counts all candidate types together. IDs are rulesmd
+-- IDs (IFV is "FV", Rhino is "HTNK"). "want" sits above the lobby starting
+-- army (8 MTNK) or the role has nothing to queue in the first live match.
+local UNIT_PLAN = {
+    { role = "harvester", want = 3, types = { "HARV", "CMIN" } },
+    { role = "aa",        want = 2, types = { "HTK", "FV" } },
+    { role = "tank",      want = 10, types = { "MTNK", "HTNK" } },
+    { role = "harasser",  want = 4, types = { "FV" } },
+}
+
+-- Infantry/aircraft plans (rulesmd IDs verified): the vanilla decisions
+-- are hooked off, so without these the AI would field no infantry/aircraft.
+local INF_PLAN = {
+    { role = "rifle",    want = 16, types = { "E1", "E2", "INIT" } },
+    { role = "engineer", want = 1,  types = { "ENGINEER" } },
+    { role = "dog",      want = 1,  types = { "ADOG" } },
+}
+
+local AIR_PLAN = {
+    { role = "air", want = 1, types = { "ORCA", "ZEP" } },
+}
+
+local function pdUnitCount(counts, list)
+    local n = 0
+    for _, t in ipairs(list) do n = n + (counts[t] or 0) end
+    return n
+end
+
+local function pdPick(plan, counts, buildable, maxPerType)
+    local pick, role = nil, nil
+
+    for _, item in ipairs(plan) do
+        local n = pdUnitCount(counts, item.types)
+        if n >= item.want then goto continue end
+
+        for _, t in ipairs(item.types) do
+            if not buildable[t] then goto next_type end
+            if maxPerType and (counts[t] or 0) >= maxPerType then goto next_type end
+
+            pick = t
+            role = item.role
+            goto chosen
+            ::next_type::
+        end
+        ::continue::
+    end
+
+    ::chosen::
+    return pick, role
+end
+
+local function productionDirectorTick(frame, aiHouses, units, buildings)
+    if not PD_ENABLED then return end
+    if type(AI) ~= "table"
+        or type(AI.BeginUnitProduction) ~= "function"
+        or type(AI.GetBuildableUnits) ~= "function"
+        or type(AI.GetUnitConstructionProgress) ~= "function" then
+        return
+    end
+
+    for _, h in ipairs(aiHouses) do
+        if surrendered[h] then goto next_house end
+
+        local st = pdState[h]
+        if not st then
+            st = { last = frame - PD_DECIDE_EVERY, lastType = nil, unitCounts = {},
+                idleLogged = frame - 1800, pendingInf = {},
+                lastInf = frame - PD_DECIDE_EVERY, lastAir = frame - PD_DECIDE_EVERY }
+            pdState[h] = st
+        end
+
+        pcall(AI.SetConstructionControl, h, true)
+
+        if frame - st.last >= PD_DECIDE_EVERY then
+            local prog
+            pcall(function() prog = AI.GetUnitConstructionProgress(h) end)
+            local busy = prog and prog.busy == true
+            if not busy then
+                local counts = {}
+                for _, e in ipairs(units) do
+                    if e.oh == h then
+                        local key = e.t:match("%-(.+)$") or e.t
+                        counts[key] = (counts[key] or 0) + 1
+                    end
+                end
+
+                local buildable = {}
+                local okB, list = pcall(AI.GetBuildableUnits, h)
+                if okB and type(list) == "table" then
+                    for _, id in ipairs(list) do buildable[id] = true end
+                end
+
+                local pick, role = pdPick(UNIT_PLAN, counts, buildable, PD_MAX_PER_TYPE)
+                if pick then
+                    local okQ, queued = pcall(AI.BeginUnitProduction, h, pick)
+                    if okQ and queued == true then
+                        st.last = frame
+                        st.lastType = pick
+                        st.unitCounts[pick] = (st.unitCounts[pick] or 0) + 1
+                        dlog("BUILD_UNIT", frame, string.format(
+                            "house=%s role=%s type=%s", tostring(h:GetName()), role, pick))
+                    end
+                elseif frame - (st.idleLogged or 0) >= 1800 then
+                    st.idleLogged = frame
+                    local nb = 0
+                    for _ in pairs(buildable) do nb = nb + 1 end
+                    dlog("BUILD_UNIT_IDLE", frame, string.format(
+                        "house=%s buildable=%d busy=%s counts MTNK=%d CMIN=%d FV=%d",
+                        tostring(h:GetName()), nb, tostring(prog and prog.busy or false),
+                        counts.MTNK or 0, counts.CMIN or 0, counts.FV or 0))
+                end
+            elseif frame - (st.idleLogged or 0) >= 1800 then
+                st.idleLogged = frame
+                dlog("BUILD_UNIT_IDLE", frame, string.format(
+                    "house=%s buildable=-1 busy=true type=%s",
+                    tostring(h:GetName()), tostring(prog and prog.type or "?")))
+            end
+        end
+
+        -- Infantry queue (barracks factory, independent decision window).
+        if type(AI.BeginInfantryProduction) == "function"
+            and frame - (st.lastInf or 0) >= PD_DECIDE_EVERY then
+            local progI
+            pcall(function() progI = AI.GetInfantryConstructionProgress(h) end)
+            if not (progI and progI.busy == true) then
+                local countsI = {}
+                for _, e in ipairs(units) do
+                    if e.oh == h then
+                        local key = e.t:match("%-(.+)$") or e.t
+                        countsI[key] = (countsI[key] or 0) + 1
+                    end
+                end
+                -- Pending production counts too: the snapshot cannot see a
+                -- unit still inside the factory. Per-type map (not a single
+                -- slot): intervening E1/dog queues used to overwrite the
+                -- ENGINEER pending entry and it got re-queued every window.
+                if st.pendingInf then
+                    for pType, pFrame in pairs(st.pendingInf) do
+                        if frame - pFrame < 3600 then
+                            countsI[pType] = (countsI[pType] or 0) + 1
+                        end
+                    end
+                end
+                local buildableI = {}
+                local okBI, listI = pcall(AI.GetBuildableInfantry, h)
+                if okBI and type(listI) == "table" then
+                    for _, id in ipairs(listI) do buildableI[id] = true end
+                end
+                local pickI, roleI = pdPick(INF_PLAN, countsI, buildableI)
+                if pickI then
+                    local okQI, qI = pcall(AI.BeginInfantryProduction, h, pickI)
+                    if okQI and qI == true then
+                        st.lastInf = frame
+                        if not st.pendingInf then st.pendingInf = {} end
+                        st.pendingInf[pickI] = frame
+                        dlog("BUILD_INF", frame, string.format(
+                            "house=%s role=%s type=%s", tostring(h:GetName()), roleI, pickI))
+                    end
+                end
+            end
+        end
+
+        -- Aircraft queue (airfield factory, independent decision window).
+        if type(AI.BeginAircraftProduction) == "function"
+            and frame - (st.lastAir or 0) >= PD_DECIDE_EVERY then
+            local progA
+            pcall(function() progA = AI.GetAircraftConstructionProgress(h) end)
+            if not (progA and progA.busy == true) then
+                local countsA = {}
+                for _, e in ipairs(units) do
+                    if e.oh == h then
+                        local key = e.t:match("%-(.+)$") or e.t
+                        countsA[key] = (countsA[key] or 0) + 1
+                    end
+                end
+                local buildableA = {}
+                local okBA, listA = pcall(AI.GetBuildableAircraft, h)
+                if okBA and type(listA) == "table" then
+                    for _, id in ipairs(listA) do buildableA[id] = true end
+                end
+                local pickA, roleA = pdPick(AIR_PLAN, countsA, buildableA)
+                if pickA then
+                    local okQA, qA = pcall(AI.BeginAircraftProduction, h, pickA)
+                    if okQA and qA == true then
+                        st.lastAir = frame
+                        dlog("BUILD_AIR", frame, string.format(
+                            "house=%s role=%s type=%s", tostring(h:GetName()), roleA, pickA))
+                    end
+                end
+            end
+        end
+
+        ::next_house::
+    end
+end
+
+return { tick = productionDirectorTick, reset = function() pdState = {} end }
+end)()
+
 function SmartAI.Update(frame)
     local P = params()
     -- Match restart: frame counter went backwards (same pattern as
     -- Command Authority). Resets both the legacy scan gate and the
     -- capture-guard state so a new match starts clean.
     if frame < lastScanFrame then lastScanFrame = 0 end
-    if frame < guardLastFrame then guardReset(); officerReset(); diagLast = {} end
+    if frame < guardLastFrame then
+        guardReset(); officerReset(); diagLast = {}
+        if SmartAI.BuildDirector then SmartAI.BuildDirector.reset() end
+        if SmartAI.ProductionDirector then SmartAI.ProductionDirector.reset() end
+    end
     guardLastFrame = frame
 
     if frame - lastScanFrame < tickScanEvery() then return end
@@ -1673,6 +2097,14 @@ function SmartAI.Update(frame)
         for _, h in ipairs(aiHouses) do fresh[h] = true end
         aiHousesCache = fresh
     end
+
+    -- CONSTRUCTION DIRECTOR: SmartAI owns AI base construction (see block
+    -- above). Same tick snapshot; the engine still does progress/placement.
+    SmartAI.BuildDirector.tick(frame, aiHouses, units, buildings)
+
+    -- PRODUCTION DIRECTOR: SmartAI owns AI unit production decisions. Same
+    -- tick snapshot; the engine still builds and exits finished units.
+    SmartAI.ProductionDirector.tick(frame, aiHouses, units, buildings)
 
     -- M2-C2 ARBITER (tick-claim registry): ONE authority deciding which
     -- site owns a unit THIS tick. Priority = file order below (codified
