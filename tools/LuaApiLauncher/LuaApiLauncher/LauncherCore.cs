@@ -1166,6 +1166,32 @@ public static class LauncherCore
     }
 
     /// <summary>
+    /// Mirrors the current game.fnt into cncnet.fnt before a spawn launch.
+    /// CnCNet-Spawner patches the game's font filename from GAME.FNT to
+    /// cncnet.fnt (a record in the DLL .patch section, applied by Syringe);
+    /// with no cncnet.fnt present the spawned game falls back to a Latin font
+    /// and Russian CP1251 text renders as mojibake. See
+    /// docs/spawn-font-mojibake.md.
+    /// </summary>
+    private static void EnsureCnCNetFont()
+    {
+        try
+        {
+            var source = Path.Combine(Root, "game.fnt");
+            var target = Path.Combine(Root, "cncnet.fnt");
+            if (File.Exists(source) && (!File.Exists(target) || !SameBytes(source, target)))
+            {
+                File.Copy(source, target, overwrite: true);
+                LauncherLog.Step("launch", "cncnet.fnt synced from game.fnt for spawn font loading");
+            }
+        }
+        catch (Exception ex)
+        {
+            LauncherLog.Warn("could not sync cncnet.fnt from game.fnt: " + ex.Message);
+        }
+    }
+
+    /// <summary>
     /// Launches a prepared spawn game the same way the CnCNet client does:
     /// Syringe starts the game executable and CnCNet-Spawner.dll reads the
     /// mission or skirmish from spawn.ini (see Resources\ClientDefinitions.ini
@@ -1173,6 +1199,7 @@ public static class LauncherCore
     /// </summary>
     public static DateTime LaunchSpawnedGame(LauncherConfig cfg)
     {
+        EnsureCnCNetFont();
         var gameExe = Exists("gamemd-spawn.exe") ? "gamemd-spawn.exe" : cfg.Gamemd;
         ApplyGameWindowMode(cfg, ClientSettings.Load(Path.Combine(Root, "RA2MD.INI")));
 

@@ -6,6 +6,27 @@ The changelog follows the project's verified milestone history. Features are lis
 
 ---
 
+## [Unreleased] — Spawn-mode Russian mojibake fixed via `cncnet.fnt` sync (2026-12-08)
+
+### Fixed — Yuri's Echo launcher spawn font
+
+- Skirmish/campaign/save launches through `gamemd-spawn.exe` rendered Russian
+  text as `Îáúåêò`-style mojibake on the Russian install, while a clean
+  `gamemd.exe` launch was correct. Root cause: CnCNet-Spawner patches the
+  game's font filename `GAME.FNT` → `cncnet.fnt` (Syringe `.patch` record at
+  game address `0x00818B98`); with no `cncnet.fnt` in the game folder the
+  spawned game used a Latin fallback font. Not a CP1251→CP1252 conversion.
+- `LauncherCore.EnsureCnCNetFont()` now runs at the start of
+  `LaunchSpawnedGame` and mirrors the current `game.fnt` into `cncnet.fnt`
+  whenever it is missing or differs, so spawn launches are self-healing even
+  if the CnCNet client replaced the file. Spawn autostart with all launcher
+  parameters is preserved; no clean-launch fallback is needed.
+- Full evidence chain (patch record, font glyph audit, rejected hypotheses):
+  `docs/spawn-font-mojibake.md`. Verified in game 2026-12-08: loading screen,
+  sidebar and pause text are clean Russian in skirmish.
+
+---
+
 ## [Unreleased] — LMM no longer freezes after the game closes (2026-10-22)
 
 ### Fixed — launcher state

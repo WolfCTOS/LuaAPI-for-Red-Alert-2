@@ -32,7 +32,8 @@ the executable file is renamed.
 
 - Campaign, skirmish, mods and options screens; the skirmish screen writes the
   CnCNet-compatible `spawn.ini` / `spawnmap.ini` and starts the match with
-  `gamemd-spawn.exe -SPAWN`.
+  `gamemd-spawn.exe -SPAWN`. Before every spawn launch the launcher mirrors
+  `game.fnt` into `cncnet.fnt` (see "Spawn font" below).
 - Skirmish player slots: faction, color, team, start position and per-AI
   difficulty (`[HouseHandicaps]`).
 - Manual start positions: numbered markers are drawn on the map preview using
@@ -41,6 +42,17 @@ the executable file is renamed.
   positions are written to `[SpawnLocations]`.
 - Interface sounds are embedded (`Resources/Sfx`) and can be switched off in the
   launcher options.
+
+## Spawn font (`cncnet.fnt`)
+
+CnCNet-Spawner patches the game's font filename from `GAME.FNT` to
+`cncnet.fnt` (a record in the DLL's Syringe `.patch` section). If
+`cncnet.fnt` is missing, spawned games fall back to a Latin font and Russian
+text renders as mojibake (`Îáúåêò` for `Объект`) even though the CSF and
+`game.fnt` in the folder are correct Russian. `LaunchSpawnedGame` therefore
+calls `EnsureCnCNetFont()` first: it copies the current `game.fnt` over
+`cncnet.fnt` whenever the latter is missing or differs. Full evidence chain:
+[`docs/spawn-font-mojibake.md`](../../docs/spawn-font-mojibake.md).
 
 ## Localization
 
