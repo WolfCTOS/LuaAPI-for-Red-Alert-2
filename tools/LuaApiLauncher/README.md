@@ -42,6 +42,18 @@ the executable file is renamed.
   positions are written to `[SpawnLocations]`.
 - Interface sounds are embedded (`Resources/Sfx`) and can be switched off in the
   launcher options.
+- Packed maps (`.mmx`/`.yro`) are supported: the embedded scenario is extracted
+  (`PackedMapReader`) for the catalog waypoint count, the preview fallback and
+  the `spawnmap.ini` copy. Previews fall back to the preview packed into the
+  scenario (`MapPreviewLoader` + `Lzo`) when no side PNG exists.
+
+## CLI checks (no window)
+
+- `--factions` dumps the resolved countries/factions/colors to the console.
+- `--verify-spawn [map]` generates `spawn.ini`/`spawnmap.ini` for the
+  configured (or named) map, checks the files the spawner will read, restores
+  the previous spawn files and exits 0 only when every check passes. Use
+  `--verify-spawn amazon.mmx`-style arguments (relative path) for packed maps.
 
 ## Spawn font (`cncnet.fnt`)
 

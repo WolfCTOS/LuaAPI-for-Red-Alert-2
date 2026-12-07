@@ -1152,22 +1152,8 @@ public partial class MainWindow : Window
             CampaignData.WriteLoadSaveSpawnIni(selected);
             LauncherLog.Step("loadsave", "speed dump:\n" + LauncherCore.BuildSpeedDiagnosticsDump(_cfg));
 
-            var started = LauncherCore.LaunchSpawnedGame(_cfg);
-            var gameProcess = Path.GetFileNameWithoutExtension(
-                LauncherCore.Exists("gamemd-spawn.exe") ? "gamemd-spawn.exe" : LauncherCore.GameProcessName(_cfg));
-            _ = WatchMissionLaunchAsync(started, gameProcess, Path.GetFileNameWithoutExtension(selected));
-
-            if (LauncherCore.WantsLuaApi(_cfg))
-            {
-                var dll = Path.Combine(LauncherCore.Root, "LuaAPI.dll");
-                _ = LuaApiInjector.InjectWhenGameStartsAsync(started, dll, gameProcess)
-                    .ContinueWith(t =>
-                    {
-                        var error = t.IsCompletedSuccessfully ? t.Result : t.Exception?.GetBaseException().Message;
-                        if (string.IsNullOrEmpty(error)) return;
-                        Dispatcher.Invoke(() => ShowToast(L10n.T("LuaAPI: ") + error, 4));
-                    }, TaskScheduler.Default);
-            }
+            LaunchSpawnedAndInject(Path.GetFileNameWithoutExtension(selected),
+                error => Dispatcher.Invoke(() => ShowToast(L10n.T("LuaAPI: ") + error, 4)));
 
             ShowToast(L10n.F("Загрузка сохранения: {0}", selected));
         }
@@ -1418,29 +1404,38 @@ public partial class MainWindow : Window
             CompanyStatus.Text = L10n.F("Запуск миссии: {0} ({1}) · Скорость: {2}.", mission.DisplayName, mission.LaunchScenario, LauncherCore.GameSpeedLabel(effectiveUi));
 
             LauncherCore.SaveActiveIds(_mods, _active, _cfg);
-            var started = LauncherCore.LaunchSpawnedGame(_cfg);
-
-            // With spawn, the actual game process is gamemd-spawn.exe or gamemd.exe.
-            var gameProcess = Path.GetFileNameWithoutExtension(
-                LauncherCore.Exists("gamemd-spawn.exe") ? "gamemd-spawn.exe" : LauncherCore.GameProcessName(_cfg));
-
-            _ = WatchMissionLaunchAsync(started, gameProcess, mission.DisplayName);
-
-            if (LauncherCore.WantsLuaApi(_cfg))
-            {
-                var dll = Path.Combine(LauncherCore.Root, "LuaAPI.dll");
-                _ = LuaApiInjector.InjectWhenGameStartsAsync(started, dll, gameProcess)
-                    .ContinueWith(t =>
-                    {
-                        var error = t.IsCompletedSuccessfully ? t.Result : t.Exception?.GetBaseException().Message;
-                        if (string.IsNullOrEmpty(error)) return;
-                        Dispatcher.Invoke(() => CompanyStatus.Text = error);
-                    }, TaskScheduler.Default);
-            }
+            LaunchSpawnedAndInject(mission.DisplayName,
+                error => Dispatcher.Invoke(() => CompanyStatus.Text = error));
         }
         catch (Exception ex)
         {
             ShowError(L10n.T("Произошла ошибка."), ex);
+        }
+    }
+
+    /// <summary>
+    /// Shared spawn launch for load-save, campaign and skirmish: starts the
+    /// game through CnCNet-Spawner, watches the load, and injects LuaAPI into
+    /// the spawned process when the config wants it. The only per-screen
+    /// differences are the watch label and how an injection failure is shown.
+    /// </summary>
+    private void LaunchSpawnedAndInject(string watchLabel, Action<string> reportInjectionError)
+    {
+        var started = LauncherCore.LaunchSpawnedGame(_cfg);
+        var gameProcess = Path.GetFileNameWithoutExtension(
+            LauncherCore.Exists("gamemd-spawn.exe") ? "gamemd-spawn.exe" : LauncherCore.GameProcessName(_cfg));
+        _ = WatchMissionLaunchAsync(started, gameProcess, watchLabel);
+
+        if (LauncherCore.WantsLuaApi(_cfg))
+        {
+            var dll = Path.Combine(LauncherCore.Root, "LuaAPI.dll");
+            _ = LuaApiInjector.InjectWhenGameStartsAsync(started, dll, gameProcess)
+                .ContinueWith(t =>
+                {
+                    var error = t.IsCompletedSuccessfully ? t.Result : t.Exception?.GetBaseException().Message;
+                    if (string.IsNullOrEmpty(error)) return;
+                    reportInjectionError(error);
+                }, TaskScheduler.Default);
         }
     }
 
@@ -3069,6 +3064,20 @@ public partial class MainWindow : Window
             : LauncherCore.FindMapPreview(m);
         if (preview == null)
         {
+            // No side image: decode the preview packed into the scenario itself
+            // (packed .mmx/.yro maps included).
+            var scenarioPreview = MapPreviewLoader.LoadFromScenario(m.FilePath);
+            if (scenarioPreview != null)
+            {
+                MapPreview.Source = scenarioPreview;
+                MapPreview.Visibility = Visibility.Visible;
+                MapPreviewEmpty.Visibility = Visibility.Collapsed;
+                UpdateStartMarkers();
+                return;
+            }
+        }
+        if (preview == null)
+        {
             MapPreview.Source = null;
             MapPreview.Visibility = Visibility.Collapsed;
             MapPreviewEmpty.Text = L10n.T("Превью нет: рядом с картой не найден .png");
@@ -3203,23 +3212,11 @@ public partial class MainWindow : Window
             if (aiSummary.Length == 0) aiSummary = "-";
             SkirmishStatus.Text = L10n.F("Карта: {0} · ИИ: {1} · Скорость: {2}.", mapName, aiSummary, LauncherCore.GameSpeedLabel(effectiveUi));
 
-            var started = LauncherCore.LaunchSpawnedGame(_cfg);
-            var gameProcess = Path.GetFileNameWithoutExtension(
-                LauncherCore.Exists("gamemd-spawn.exe") ? "gamemd-spawn.exe" : LauncherCore.GameProcessName(_cfg));
-            _ = WatchMissionLaunchAsync(started, gameProcess, mapName);
-
-            if (LauncherCore.WantsLuaApi(_cfg))
+            LaunchSpawnedAndInject(mapName, error =>
             {
-                var dll = Path.Combine(LauncherCore.Root, "LuaAPI.dll");
-                _ = LuaApiInjector.InjectWhenGameStartsAsync(started, dll, gameProcess)
-                    .ContinueWith(t =>
-                    {
-                        var error = t.IsCompletedSuccessfully ? t.Result : t.Exception?.GetBaseException().Message;
-                        if (string.IsNullOrEmpty(error)) return;
-                        LauncherLog.Error("LuaAPI injection failed: " + error);
-                        Dispatcher.Invoke(() => SkirmishStatus.Text = error);
-                    }, TaskScheduler.Default);
-            }
+                LauncherLog.Error("LuaAPI injection failed: " + error);
+                Dispatcher.Invoke(() => SkirmishStatus.Text = error);
+            });
         }
         catch (Exception ex)
         {

@@ -16,12 +16,15 @@ public static class SkirmishSpawn
 
     /// <summary>
     /// The spawner needs an INI map it can read from disk. Packed maps
-    /// (.mmx/.yro) are MIX archives, so they cannot be copied to spawnmap.ini.
+    /// (.mmx/.yro) are supported by extracting the embedded scenario INI;
+    /// plain .map/.yrm files are used as they are.
     /// </summary>
     public static bool SupportsMap(MapEntry? map)
     {
         if (map == null || string.IsNullOrWhiteSpace(map.FilePath) || !File.Exists(map.FilePath))
             return false;
+        if (PackedMapReader.IsPacked(map.FilePath))
+            return PackedMapReader.CanReadMap(map.FilePath);
         var ext = Path.GetExtension(map.FilePath);
         return ext.Equals(".map", StringComparison.OrdinalIgnoreCase)
                || ext.Equals(".yrm", StringComparison.OrdinalIgnoreCase);
@@ -213,7 +216,9 @@ public static class SkirmishSpawn
             throw new UserFacingException(L10n.T(
                 "Для этой карты нет распакованного .map/.yrm файла. Выберите карту из списка, у которой есть .map."));
 
-        var ini = IniFile.Load(map.FilePath);
+        var ini = PackedMapReader.IsPacked(map.FilePath) && PackedMapReader.TryReadMap(map.FilePath, out var packedBytes)
+            ? IniFile.FromBytes(packedBytes)
+            : IniFile.Load(map.FilePath);
 
         if (options.AutoRepair)
             MergeMapCode(ini, "INI/Game Options/Auto Repair.ini");

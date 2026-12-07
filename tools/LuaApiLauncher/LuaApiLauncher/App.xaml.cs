@@ -56,6 +56,23 @@ public partial class App : Application
             return;
         }
 
+        // "--factions" dumps the resolved skirmish countries/factions/colors.
+        if (e.Args.Any(a => string.Equals(a, "--factions", StringComparison.OrdinalIgnoreCase)))
+        {
+            RunFactionDump();
+            Shutdown(0);
+            return;
+        }
+
+        // "--verify-spawn [map]" generates spawn.ini/spawnmap.ini for a map and
+        // checks the files the spawner will read, then restores the previous
+        // spawn files. Exit code 0 = all checks passed.
+        if (e.Args.Any(a => string.Equals(a, "--verify-spawn", StringComparison.OrdinalIgnoreCase)))
+        {
+            Shutdown(RunVerifySpawn(e.Args));
+            return;
+        }
+
         // Single instance: prevent concurrent config writes and double launches.
         var mutexName = @"Local\YurisEcho_Launcher_SingleInstance";
         _singleInstanceMutex = new Mutex(true, mutexName, out var createdNew);
@@ -170,6 +187,116 @@ public partial class App : Application
         {
             LauncherLog.Error("Save name dump failed", ex);
         }
+    }
+
+    /// <summary>Writes the skirmish countries, factions and colors to the console.</summary>
+    private static void RunFactionDump()
+    {
+        try { AttachConsole(ATTACH_PARENT_PROCESS); } catch { }
+        try
+        {
+            var countries = RulesCountries.Load();
+            var playable = RulesCountries.Playable();
+            var factions = LauncherCore.SkirmishFactions();
+            Console.WriteLine($"FACTIONS source={(countries.Count > 0 ? "rules" : "fallback")} countries={countries.Count} playable={playable.Count} factions={factions.Count}");
+            foreach (var c in countries)
+                Console.WriteLine($"  [{c.Index}] {c.House} name='{c.Name}' side='{c.Side}' multiplay={c.Multiplay}");
+            foreach (var f in factions)
+                Console.WriteLine("  FACTION '" + f.Name + "' -> " + (f.IsHeader ? "HEADER (group, not selectable)" : string.Join(",", f.Countries)));
+            var colors = LauncherCore.SkirmishColors();
+            Console.WriteLine($"COLORS ({colors.Count}): " + string.Join(", ", colors.Select(c => c.Name + "=" + c.Rgb)));
+        }
+        catch (Exception ex)
+        {
+            LauncherLog.Error("Faction dump failed", ex);
+            Console.WriteLine("FACTIONS FAILED " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Generates spawn.ini/spawnmap.ini for the configured (or named) skirmish
+    /// map, checks the files the spawner will read, and restores any
+    /// pre-existing spawn files. Returns 0 when every check passes.
+    /// Usage: --verify-spawn [mapRelativePath|mapNameSubstring]
+    /// </summary>
+    private static int RunVerifySpawn(string[] args)
+    {
+        var failures = new List<string>();
+        void Check(bool ok, string label)
+        {
+            Console.WriteLine($"  [{(ok ? "PASS" : "FAIL")}] {label}");
+            if (!ok) failures.Add(label);
+        }
+
+        var backups = new Dictionary<string, byte[]?>
+        {
+            [SkirmishSpawn.SpawnIniPath] = File.Exists(SkirmishSpawn.SpawnIniPath) ? File.ReadAllBytes(SkirmishSpawn.SpawnIniPath) : null,
+            [SkirmishSpawn.SpawnMapPath] = File.Exists(SkirmishSpawn.SpawnMapPath) ? File.ReadAllBytes(SkirmishSpawn.SpawnMapPath) : null,
+        };
+
+        try { AttachConsole(ATTACH_PARENT_PROCESS); } catch { }
+        try
+        {
+            var cfg = LauncherCore.LoadConfig();
+            var catalog = MapCatalog.Load();
+            var wanted = args.SkipWhile(a => !string.Equals(a, "--verify-spawn", StringComparison.OrdinalIgnoreCase)).Skip(1).FirstOrDefault();
+            MapEntry? map = null;
+            if (!string.IsNullOrWhiteSpace(wanted))
+            {
+                // Exact relative path/name wins over a substring match, so that
+                // e.g. "amazon.mmx" does not resolve to "xamazon01.map".
+                map = catalog.AllMaps.FirstOrDefault(m => string.Equals(m.Relative, wanted, StringComparison.OrdinalIgnoreCase))
+                    ?? catalog.AllMaps.FirstOrDefault(m => string.Equals(m.Name, wanted, StringComparison.OrdinalIgnoreCase))
+                    ?? catalog.AllMaps.FirstOrDefault(m => m.Name.IndexOf(wanted, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+            map ??= catalog.AllMaps.FirstOrDefault(m => string.Equals(m.Relative, cfg.Skirmish.SelectedMap, StringComparison.OrdinalIgnoreCase))
+                    ?? catalog.AllMaps.FirstOrDefault(m => SkirmishSpawn.SupportsMap(m));
+            if (map == null)
+            {
+                Console.WriteLine("VERIFY-SPAWN FAIL no map found");
+                return 1;
+            }
+
+            Console.WriteLine($"VERIFY-SPAWN map={map.Relative} packed={PackedMapReader.IsPacked(map.FilePath)}");
+            Check(SkirmishSpawn.SupportsMap(map), "map supported by spawner writer");
+
+            SkirmishSpawn.Write(cfg.Skirmish, map);
+
+            Check(File.Exists(SkirmishSpawn.SpawnIniPath), "spawn.ini written");
+            var ini = IniFile.Load(SkirmishSpawn.SpawnIniPath);
+            Check(string.Equals(ini.Get("Settings", "Scenario"), "spawnmap.ini", StringComparison.OrdinalIgnoreCase), "spawn.ini Scenario=spawnmap.ini");
+            Check(int.TryParse(ini.Get("Settings", "GameMode"), out _), "spawn.ini GameMode numeric");
+            Check(int.TryParse(ini.Get("Settings", "Side"), out _), "spawn.ini Side numeric");
+            Check(ini.Get("HouseCountries", "Multi1") != null, "spawn.ini HouseCountries Multi1 present");
+            Check(ini.Get("HouseHandicaps", "Multi1") != null, "spawn.ini HouseHandicaps Multi1 present");
+            Check(File.Exists(SkirmishSpawn.SpawnMapPath), "spawnmap.ini written");
+            if (File.Exists(SkirmishSpawn.SpawnMapPath))
+            {
+                var text = Encoding.Latin1.GetString(File.ReadAllBytes(SkirmishSpawn.SpawnMapPath));
+                Check(text.IndexOf("[Map]", StringComparison.OrdinalIgnoreCase) >= 0, "spawnmap.ini contains [Map]");
+            }
+        }
+        catch (Exception ex)
+        {
+            LauncherLog.Error("Verify-spawn failed", ex);
+            Console.WriteLine("VERIFY-SPAWN FAILED " + ex.Message);
+            failures.Add("exception");
+        }
+        finally
+        {
+            foreach (var (path, bytes) in backups)
+            {
+                try
+                {
+                    if (bytes == null) { if (File.Exists(path)) File.Delete(path); }
+                    else File.WriteAllBytes(path, bytes);
+                }
+                catch { }
+            }
+        }
+
+        Console.WriteLine(failures.Count == 0 ? "VERIFY-SPAWN PASS" : $"VERIFY-SPAWN FAIL ({failures.Count})");
+        return failures.Count == 0 ? 0 : 1;
     }
 
     protected override void OnExit(ExitEventArgs e)

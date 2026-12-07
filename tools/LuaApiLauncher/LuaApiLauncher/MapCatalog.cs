@@ -423,9 +423,16 @@ public sealed class MapCatalog
         if (string.IsNullOrWhiteSpace(mapPath) || !File.Exists(mapPath)) return null;
         try
         {
+            // Packed maps (.mmx/.yro) are not plain text on disk: extract the
+            // scenario first, the waypoint keys are ASCII either way.
+            IEnumerable<string> lines =
+                PackedMapReader.IsPacked(mapPath) && PackedMapReader.TryReadMap(mapPath, out var packedBytes)
+                    ? Encoding.Latin1.GetString(packedBytes).Split('\n')
+                    : File.ReadLines(mapPath);
+
             var inWaypoints = false;
             var starts = new HashSet<int>();
-            foreach (var raw in File.ReadLines(mapPath))
+            foreach (var raw in lines)
             {
                 var line = raw.Trim();
                 if (line.Length == 0 || line.StartsWith(';')) continue;

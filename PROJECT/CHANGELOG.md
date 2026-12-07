@@ -27,6 +27,33 @@ The changelog follows the project's verified milestone history. Features are lis
 
 ---
 
+## [Unreleased] — Launcher source consolidated into the repo (2026-12-08)
+
+### Changed — Yuri's Echo launcher structure (behavior-preserving except packed maps)
+
+- The shipped build had diverged from this repository: packed-map support
+  (`.mmx`/`.yro` extraction), scenario-embedded previews and the `--factions`
+  dump existed only in a decompiled copy kept in the game folder. They are now
+  ported into `tools/LuaApiLauncher` (`PackedMapReader`, `Lzo`,
+  `MapPreviewLoader`, `IniFile.FromBytes`, packed-aware catalog/spawn/preview
+  paths), so the repository is the single build source again; the decompiled
+  copy is archived locally and no longer built.
+- `PackedMapReader.FindSections` had an inverted condition in the decompiled
+  source (normal `[Section]` headers followed by a newline were skipped), so
+  packed extraction never matched plain-text scenarios. Fixed during the port;
+  packed `.mmx`/`.yro` maps now pass spawn generation (covered by the new
+  check below).
+- The duplicated spawn-launch blocks in load-save, campaign and skirmish
+  handlers are extracted into one `LaunchSpawnedAndInject` helper (watch +
+  LuaAPI injection; only the watch label and the injection-error reporting
+  differ per screen).
+- New CLI check `--verify-spawn [map]`: generates `spawn.ini`/`spawnmap.ini`
+  for the configured or named map, verifies the files the spawner will read,
+  restores the previous spawn files, exits non-zero on any failed check.
+  `--factions` was ported alongside it.
+
+---
+
 ## [Unreleased] — LMM no longer freezes after the game closes (2026-10-22)
 
 ### Fixed — launcher state

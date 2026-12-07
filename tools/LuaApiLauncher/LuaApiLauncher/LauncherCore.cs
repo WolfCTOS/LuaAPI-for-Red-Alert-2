@@ -147,18 +147,22 @@ public sealed class IniFile
         try
         {
             if (!File.Exists(path)) return new(new List<string>(), Ansi, false);
-
-            var bytes = File.ReadAllBytes(path);
-            var (encoding, bom) = DetectEncoding(bytes);
-            var text = encoding.GetString(bytes);
-            if (bom && text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
-            return new(SplitLines(text), encoding, bom);
+            return FromBytes(File.ReadAllBytes(path));
         }
         catch (Exception ex)
         {
             LauncherLog.Error("Failed to read INI file: " + path, ex);
             return new(new List<string>(), Ansi, false);
         }
+    }
+
+    /// <summary>Parses an INI document from memory (e.g. an extracted packed map).</summary>
+    public static IniFile FromBytes(byte[] bytes)
+    {
+        var (encoding, bom) = DetectEncoding(bytes);
+        var text = encoding.GetString(bytes);
+        if (bom && text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
+        return new(SplitLines(text), encoding, bom);
     }
 
     /// <summary>
