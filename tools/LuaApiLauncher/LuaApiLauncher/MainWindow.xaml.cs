@@ -82,9 +82,6 @@ public partial class MainWindow : Window
         // while the tree is still loading and touch not-yet-created controls.
         TabSavedGames.Checked += SaveTab_Checked;
         TabReplays.Checked += SaveTab_Checked;
-        // The CnCNet button is deactivated, so its Click never fires; a mouse-up
-        // on it still shows the native hint instead of doing nothing.
-        BtnCncNet.MouseLeftButtonUp += (_, _) => ShowToast("Multiplayer not in plans yet");
         // The background picture drifts with the pointer.
         RootLayout.MouseMove += (_, e) => OnBackgroundMouseMove(e);
         RootLayout.MouseLeave += (_, _) => OnBackgroundMouseLeave();
@@ -990,9 +987,8 @@ public partial class MainWindow : Window
 
         BtnCampaign.ToolTip = L10n.T("Выберите миссию кампании; сложность берётся из опций.");
         // CnCNet (multiplayer) is not planned: the button stays deactivated and
-        // explains itself with a hint instead of launching the CnCNet client.
+        // says so in its own label instead of launching the CnCNet client.
         BtnCncNet.IsActionEnabled = false;
-        BtnCncNet.DisabledReason = "Multiplayer not in plans yet";
 
         var ready = L10n.T("ГОТОВ");
         var missing = L10n.T("НЕТ");
@@ -1007,13 +1003,6 @@ public partial class MainWindow : Window
     private void BtnOptions_Click(object sender, EventArgs e) => ShowOptions();
     private void BtnStats_Click(object sender, EventArgs e) => ShowStats();
     private void BtnExit_Click(object sender, EventArgs e) => Close();
-
-    private void BtnCncNet_Click(object sender, EventArgs e)
-    {
-        // Unreachable while the button is deactivated (see constructor), kept
-        // in sync so re-enabling it later shows the same native hint.
-        ShowToast("Multiplayer not in plans yet");
-    }
 
     private void LaunchCncNetClient()
     {
