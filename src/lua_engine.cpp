@@ -10,6 +10,7 @@
 
 #include "hook_profiler.h"
 #include "harvester_return.h"
+#include "construction_control.h"
 
 extern "C" {
 #include <lua.h>
@@ -597,6 +598,8 @@ void RunInitScript(lua_State* L) {
 
     std::string pkgExpr =
         "package.path = '" +
+        Narrow(g_moduleDir) +
+        "/?.lua;" +
         Narrow(scriptsDir) +
         "/?.lua;' .. package.path";
 
@@ -1044,6 +1047,11 @@ void InstallGameHook() {
     // Harvester forced-return enforcement (best-effort): keeps a harvester on a
     // commanded ore field when the engine retargets Mission_Harvest.
     LuaAPI::HarvesterReturn::Install();
+
+    // SmartAI construction control: lets a mod skip the vanilla AI's
+    // base-construction decision for a house while the engine still builds
+    // and places the queued structure. Inert until a mod enables it.
+    LuaAPI::ConstructionControl::Install();
 }
 
 // True only while an actual match is running. Prevents OnTick, HUD messages
@@ -1343,6 +1351,10 @@ void ResetSession() {
 
     // Clear forced harvester return targets (per-session).
     LuaAPI::HarvesterReturn::ClearAll();
+
+    // Construction control is per-session: a new match starts with vanilla
+    // construction everywhere until the mod enables control again.
+    LuaAPI::ConstructionControl::ClearAll();
 
     LuaAPI::ClearKeyPrevState();
 

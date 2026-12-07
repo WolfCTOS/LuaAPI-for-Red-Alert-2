@@ -971,6 +971,27 @@ AI.QueueUnit(house, "APOC") -- -> boolean (accepted, not produced live)
 AI.CountUnit(house, "APOC") -- -> integer (factory queue counts)
 ```
 
+#### `AI` construction control (SmartAI v1, dev/experimental)
+
+Gives a mod ownership of a house's **base-construction decisions**. While
+control is refreshed (300-frame TTL), `HouseClass::AI_BaseConstructionUpdate`
+is skipped for that house; the engine still progresses the building factory
+and places the finished structure itself. Inert until a mod enables it.
+
+```lua
+AI.SetConstructionControl(house, true)   -- -> previous boolean; refresh each scan
+AI.IsConstructionControlled(house)       -- -> boolean
+AI.GetBuildableBuildings(house)          -- -> array of type IDs passing HouseClass::CanBuild
+AI.GetPrerequisiteGroups(house, "GATECH") -- -> array of groups (each: array of type IDs)
+AI.QueueBuilding(house, "GAPOWR")        -- -> boolean (queue through primary building factory)
+AI.GetConstructionProgress(house)        -- -> { ok, busy, done, suspended, progress, buildTime, type }
+AI.CancelBuilding(house)                 -- -> boolean
+```
+
+Smart AI's `CONSTRUCTION DIRECTOR` uses these to build by prerequisites:
+the engine's own `CanBuild` decides what is legal, the mod's role plan
+decides priority, and vanilla no longer picks buildings for the house.
+
 #### `Engine` extras beyond §Engine API
 
 ```lua
