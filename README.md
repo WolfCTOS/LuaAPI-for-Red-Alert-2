@@ -181,13 +181,11 @@ Yuri's Revenge/
     ├── radiation/
     ├── bounty_hunter/
     ├── double_harvester_deploy/
-    └── dynamic_fow/
 ```
 
 > The default active stack is `bounty_hunter`, `smart_ai`, `radiation`
-> (see `mods/active_mods.txt`). `double_harvester_deploy` and
-> `dynamic_fow` ship in `mods/` but are off by default — add their IDs
-> to `active_mods.txt` to try them.
+> (see `mods/active_mods.txt`). `double_harvester_deploy` ships in
+> `mods/` but is off by default — add its ID to `active_mods.txt` to try it.
 >
 > Older installations keep their mods in `scripts/mods/`. Both layouts
 > work: the loader and LMM scan `mods/` first, then `scripts/mods/`, and

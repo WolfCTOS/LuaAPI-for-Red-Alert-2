@@ -10,8 +10,6 @@
 #include "hook_profiler.h"
 #include "weapon_override.h"
 #include "barrel_pitch.h"
-#include "dynamic_fow_poc.h"
-#include "fog_gap_probe.h"
 
 extern "C" {
 #include <lua.h>
@@ -628,11 +626,6 @@ lua_State* CreateEngine() {
 
     BarrelPitch::RegisterBindings(L);
 
-    // TEMPORARY diagnostic PoC bridge: lets a Lua mod steer the existing
-    // pixel-source override via DynamicFow.SetCell(x, y, true). Never writes
-    // engine shroud state. Remove with dynamic_fow_poc.cpp.
-    DynamicFowPoc::RegisterDynamicFowBindings(L);
-
     return L;
 }
 
@@ -1119,15 +1112,6 @@ void InstallGameHook() {
     // UnitClass::DrawAsVXL (M16 path B: barrel pitch probe, draw-only)
     LuaAPI::BarrelPitch::Install();
 
-    // TEMPORARY diagnostic PoC: DrawFog cell capture + frame-index substitution
-    // at the shape-frame resolver. Opt-in since 2026-09-29 (crash bisection):
-    // Install() attaches hooks only with LUAAPI_DFOW_HOOKS=1, otherwise it
-    // logs a skip and returns false. Remove together with dynamic_fow_poc.cpp.
-    LuaAPI::DynamicFowPoc::Install();
-
-    // RUNTIME DIAGNOSTIC PROBE (read-only): Gap create/destroy entry hooks plus
-    // a polling cell inspector. Creates no hooks unless LUAAPI_FOG_GAP_PROBE=1.
-    LuaAPI::FogGapProbe::Install();
 }
 
 // True only while an actual match is running. Prevents OnTick, HUD messages
@@ -1428,10 +1412,6 @@ void ResetSession() {
 
     // Clear per-unit barrel pitch overrides (M16 path B).
     LuaAPI::BarrelPitch::ClearAll();
-
-    // TEMPORARY diagnostic PoC: a new match starts with vanilla frames and no
-    // captured cell, so nothing carries over from the previous session.
-    LuaAPI::DynamicFowPoc::Disable();
 
     // Gate 1.3: drop timed-disable entries (raw TechnoClass* + stale expiry
     // frames from the previous match) and key edge-detect state. Neither
