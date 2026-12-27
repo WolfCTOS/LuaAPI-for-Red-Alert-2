@@ -1,3 +1,4 @@
+-- Version- Alpha 0.3.0
 local util = require("framework.util")
 local ForceGroup = require("framework.force_group")
 local Tactical = require("framework.tactical")
@@ -910,6 +911,10 @@ end
 -- assignment memory blocks the very rally the stand-down released the
 -- guards for, for one scan.
 local function isOfficerAssigned(id)
+    -- ATTACK DIRECTOR wave ownership (registry lives on the SmartAI
+    -- table: the main chunk already exhausts its 200-local budget).
+    local ah = SmartAI._attackHeld
+    if ah and ah[id] then return true end
     local gs = guardState[id]
     if gs and gs.threatened then return true end
     if defenseState[id] then return true end
@@ -1595,13 +1600,1197 @@ local function c4diagLine(frame, aiName, d)
         table.concat(agr, ","), tostring(a.ran), actNote)
 end
 
+-- === CONSTRUCTION DIRECTOR ================================================
+-- SmartAI owns base construction for AI houses: the LuaAPI C++ hook skips
+-- HouseClass::AI_BaseConstructionUpdate while control is refreshed (300f
+-- TTL), and the engine still progresses the building factory and places the
+-- finished structure. This block decides WHAT to build next. Prerequisites
+-- are the engine's own: AI.GetBuildableBuildings returns exactly the types
+-- HouseClass::CanBuild accepts right now (tech tree, power, build limits).
+SmartAI.BuildDirector = (function()
+local bdState = {} -- house -> { last, idleLogged } construction decisions
+local BUILD_ENABLED = true
+local BUILD_DECIDE_EVERY = 300  -- one construction decision per house/10s
+local BUILD_POWER_MARGIN = 50   -- build power when output-drain below this
+local BUILD_IDLE_LOG_EVERY = 1800
+
+local BUILD_POWER_TYPES = { "NAPOWR", "GAPOWR", "YAPOWR" }
+
+-- Role plan, top to bottom. "want" counts all candidate types together
+-- (a house with 2 refineries satisfies the refinery row). The same role
+-- may appear twice with a bigger want: rows are a staged plan, not a set.
+-- Superweapon buildings (rulesmd IDs verified): Allied Chronosphere/
+-- Lightning Storm, Soviet Iron Curtain/Nuke launcher, Yuri Genetic
+-- Converter/Psychic Dominator. Prerequisites resolve through the engine
+-- groups in buildEnsure (battle lab + CY); BuildLimit=1 per type in rules.
+-- Order mirrors vanilla AI priorities: Chronosphere / Iron Curtain
+-- (support SWs) first, then offensive Lightning Storm / Nuke / Dominator.
+local BUILD_SW_TYPES = { "GACSPH", "NAIRON", "GAWEAT", "NAMISL", "YAPPET", "YAGNTC" }
+
+-- SuperClass type -> building that provides it (for squad assembly,
+-- step 3). Force Shield is granted by every battle lab and needs no
+-- separate guard post, so it is intentionally not mapped here.
+local SW_BUILDING_FOR = {
+    LightningStormSpecial = { GAWEAT = true },
+    ChronoSphereSpecial = { GACSPH = true },
+    IronCurtainSpecial = { NAIRON = true },
+    NukeSpecial = { NAMISL = true },
+    GeneticConverterSpecial = { YAGNTC = true },
+    PsychicDominatorSpecial = { YAPPET = true },
+}
+local SW_SQUAD_N = 4          -- units held near the SW building
+local SW_SQUAD_SOON = 1800    -- frames before ready: start assembling
+
+local BUILD_PLAN = {
+    { role = "barracks", want = 1, types = { "NAHAND", "GAPILE", "YABRCK" } },
+    { role = "refinery", want = 2, types = { "NAREFN", "GAREFN", "YAREFN" } },
+    { role = "war",      want = 1, types = { "NAWEAP", "GAWEAP", "YAWEAP" } },
+    { role = "power",    want = 3, types = BUILD_POWER_TYPES },
+    { role = "radar",    want = 1, types = { "NARADR", "GAAIRC", "YAGRND" } },
+    { role = "tech",     want = 1, types = { "NATECH", "GATECH", "YATECH" } },
+    { role = "superweapon", want = 1, types = BUILD_SW_TYPES },
+    { role = "superweapon", want = 2, types = BUILD_SW_TYPES },
+    { role = "defense",  want = 2, types = { "NALASR", "GAPILL", "YAGGUN" } },
+    { role = "refinery", want = 3, types = { "NAREFN", "GAREFN", "YAREFN" } },
+    -- Fallback cycle: once the opening plan is satisfied the house used to
+    -- idle (log: ~20k frames at 56 buildable types). Same rows, higher wants.
+    { role = "power",    want = 5, types = BUILD_POWER_TYPES },
+    { role = "defense",  want = 6, types = { "NALASR", "GAPILL", "YAGGUN" } },
+    { role = "refinery", want = 4, types = { "NAREFN", "GAREFN", "YAREFN" } },
+    { role = "war",      want = 2, types = { "NAWEAP", "GAWEAP", "YAWEAP" } },
+}
+
+local function buildRoleCount(list, counts)
+    local n = 0
+    for _, t in ipairs(list) do n = n + (counts[t] or 0) end
+    return n
+end
+
+local BUILD_MAX_DEPTH = 6
+
+local function buildGroupSatisfied(counts, group)
+    for _, t in ipairs(group) do
+        if (counts[t] or 0) > 0 then return true end
+    end
+    return false
+end
+
+-- Returns the type to build next on the way to `target`, or nil.
+-- Prerequisite groups come from the engine (AI.GetPrerequisiteGroups);
+-- a group is satisfied by ANY of its types. Depth-capped + cycle-guarded.
+-- Fail-closed: an unsatisfiable group blocks the target instead of being
+-- silently ignored (groups=0 in the log hid exactly that).
+local function buildEnsure(h, target, counts, buildable, depth, seen)
+    if depth > BUILD_MAX_DEPTH then return nil end
+    seen = seen or {}
+    if seen[target] then return nil end
+    seen[target] = true
+
+    local blocked = false
+
+    if type(AI) == "table" and type(AI.GetPrerequisiteGroups) == "function" then
+        local okG, groups = pcall(AI.GetPrerequisiteGroups, h, target)
+        if okG and type(groups) == "table" then
+            for _, group in ipairs(groups) do
+                if type(group) == "table" and #group > 0
+                    and not buildGroupSatisfied(counts, group) then
+                    local pick = nil
+                    for _, t in ipairs(group) do
+                        if buildable[t] then pick = t; break end
+                    end
+                    if pick then
+                        -- Its own prerequisites come first.
+                        local deeper = buildEnsure(h, pick, counts, buildable, depth + 1, seen)
+                        if deeper then return deeper end
+                    end
+                    for _, t in ipairs(group) do
+                        local deeper = buildEnsure(h, t, counts, buildable, depth + 1, seen)
+                        if deeper then return deeper end
+                    end
+                    blocked = true
+                end
+            end
+        end
+    end
+
+    if blocked then return nil end
+    if buildable[target] then return target end
+    return nil
+end
+
+local function buildPick(h, counts, buildable)
+    local okP, out = pcall(h.GetPowerOutput, h)
+    local okD, drain = pcall(h.GetPowerDrain, h)
+    if okP and okD and type(out) == "number" and type(drain) == "number"
+        and out - drain < BUILD_POWER_MARGIN then
+        for _, t in ipairs(BUILD_POWER_TYPES) do
+            local nextT = buildEnsure(h, t, counts, buildable, 0)
+            if nextT then return nextT, "power_deficit" end
+        end
+    end
+    for _, item in ipairs(BUILD_PLAN) do
+        if buildRoleCount(item.types, counts) < item.want then
+            for _, t in ipairs(item.types) do
+                local nextT = buildEnsure(h, t, counts, buildable, 0)
+                if nextT then return nextT, item.role end
+            end
+        end
+    end
+    return nil
+end
+
+local function buildDirectorTick(frame, aiHouses, units, buildings)
+    if not BUILD_ENABLED then return end
+    if type(AI) ~= "table" or type(AI.SetConstructionControl) ~= "function" then return end
+
+    for _, h in ipairs(aiHouses) do
+        if not surrendered[h] then
+            local st = bdState[h]
+            if not st then
+                st = { last = frame - BUILD_DECIDE_EVERY,
+                    idleLogged = frame - BUILD_IDLE_LOG_EVERY,
+                    attempts = {} }
+                bdState[h] = st
+            end
+
+            -- Refresh every scan: cheap flag, keeps the C++ TTL alive.
+            pcall(AI.SetConstructionControl, h, true)
+
+            -- We replaced the vanilla base update: MCV deployment is ours now.
+            local hasCY = false
+            for _, e in ipairs(buildings) do
+                if e.oh == h and typeIn(ANCHOR_MCV, e.t) then hasCY = true; break end
+            end
+            if not hasCY then
+                for _, e in ipairs(units) do
+                    if e.oh == h and e.k == "unit" and typeIn(ANCHOR_MCV, e.t) then
+                        local okC, can = pcall(e.u.CanDeployNow, e.u)
+                        if okC and can == true then pcall(e.u.Deploy, e.u) end
+                        break
+                    end
+                end
+            end
+
+            if frame - st.last >= BUILD_DECIDE_EVERY then
+                local prog
+                pcall(function() prog = AI.GetConstructionProgress(h) end)
+                local busy = prog and prog.busy == true
+                if not busy then
+                    local counts = {}
+                    for _, e in ipairs(buildings) do
+                        if e.oh == h then
+                            -- Modded maps may prefix IDs (RAZER-NAPOWR):
+                            -- count under the canonical suffix, same rule
+                            -- as typeIn().
+                            local key = e.t:match("%-(.+)$") or e.t
+                            counts[key] = (counts[key] or 0) + 1
+                        end
+                    end
+
+                    local buildable, nBuildable = {}, 0
+                    local okB, list = pcall(AI.GetBuildableBuildings, h)
+                    if okB and type(list) == "table" then
+                        for _, id in ipairs(list) do
+                            buildable[id] = true
+                            nBuildable = nBuildable + 1
+                        end
+                    end
+
+                    -- Placement-failure memory: a type ordered repeatedly
+                    -- (factory frees -> director re-queues) without ever
+                    -- standing in the snapshot failed placement every
+                    -- cycle (live: NAIRON x20 starved the whole plan for
+                    -- 40k frames while the base fell behind). After 4 such
+                    -- attempts with zero standing, drop it from this
+                    -- house's buildable set so the plan falls through to
+                    -- the next type/row. The exclusion is temporary
+                    -- (18000f cooldown, attempts carry their last frame):
+                    -- base layout changes after losses, and a type that
+                    -- could not fit may fit later - permanent exclusion
+                    -- left a Soviet house with no superweapon at all once
+                    -- both NAIRON and NAMISL placement-failed. Standing
+                    -- resets the counter, so legitimate rebuilds still work.
+                    if st.attempts then
+                        for t, att in pairs(st.attempts) do
+                            if type(att) == "table" then
+                                if (counts[t] or 0) > 0 then
+                                    st.attempts[t] = nil
+                                elseif frame - (att.frame or 0) > 18000 then
+                                    st.attempts[t] = nil
+                                elseif (att.n or 0) >= 4 and buildable[t] then
+                                    buildable[t] = nil
+                                    nBuildable = nBuildable - 1
+                                end
+                            end
+                        end
+                    end
+
+                    -- SW diagnostic (step 1 follow-up): battle lab owned but
+                    -- no SW building queued yet -> log per-type buildable
+                    -- flags + prerequisite group counts, throttled. Answers
+                    -- "why was the superweapon row skipped" from one match.
+                    local hasLab = (counts.GATECH or 0) > 0 or (counts.NATECH or 0) > 0
+                        or (counts.YATECH or 0) > 0
+                    local hasSW = false
+                    for _, t in ipairs(BUILD_SW_TYPES) do
+                        if (counts[t] or 0) > 0 then hasSW = true; break end
+                    end
+                    if hasLab and not hasSW and frame - (st.swLogged or 0) >= 1800 then
+                        st.swLogged = frame
+                        local parts = {}
+                        for _, t in ipairs(BUILD_SW_TYPES) do
+                            local g = -1
+                            local okGt, gt = pcall(AI.GetPrerequisiteGroups, h, t)
+                            if okGt and type(gt) == "table" then g = #gt end
+                            parts[#parts + 1] = string.format("%s:b=%s,g=%d",
+                                t, tostring(buildable[t] == true), g)
+                        end
+                        dlog("BUILD_SW_DEBUG", frame, string.format(
+                            "house=%s lab=true sw=false %s",
+                            tostring(h:GetName()), table.concat(parts, " ")))
+                    end
+
+                    local pick, role = buildPick(h, counts, buildable)
+                    if pick then
+                        -- Retry on the next decision window even on failure:
+                        -- no per-scan retry storm.
+                        st.last = frame
+                        local groups = {}
+                        local okG, g = pcall(AI.GetPrerequisiteGroups, h, pick)
+                        if okG and type(g) == "table" then groups = g end
+                        local missing = {}
+                        for _, group in ipairs(groups) do
+                            if type(group) == "table" and #group > 0
+                                and not buildGroupSatisfied(counts, group) then
+                                missing[#missing + 1] = table.concat(group, "|")
+                            end
+                        end
+                        local okQ, queued = pcall(AI.QueueBuilding, h, pick)
+                        if okQ and queued == true then
+                            if not st.attempts then st.attempts = {} end
+                            local att = st.attempts[pick]
+                            if type(att) ~= "table" then att = { n = 0, frame = frame } end
+                            att.n = att.n + 1
+                            att.frame = frame
+                            st.attempts[pick] = att
+                            dlog("BUILD_ORDER", frame, string.format(
+                                "house=%s role=%s type=%s prereq_ok=%s groups=%d missing=%s",
+                                tostring(h:GetName()), role, pick,
+                                (#missing == 0) and "true" or "false",
+                                #groups,
+                                (#missing > 0) and table.concat(missing, ",") or "-"))
+                        end
+                    elseif frame - st.idleLogged >= BUILD_IDLE_LOG_EVERY then
+                        st.idleLogged = frame
+                        dlog("BUILD_IDLE", frame, string.format(
+                            "house=%s buildable=%d reason=no_plan_item",
+                            tostring(h:GetName()), nBuildable))
+                    end
+                end
+            end
+
+            -- SW readiness watch (step 2, log-only): log present/ready
+            -- transitions so charge cadence is measured before step 3
+            -- (squad assembly) relies on it. Poll cadence = decide window.
+            if type(AI.GetSuperWeaponState) == "function"
+                and frame - (st.swPoll or 0) >= BUILD_DECIDE_EVERY then
+                st.swPoll = frame
+                local okS, supers = pcall(AI.GetSuperWeaponState, h)
+                if okS and type(supers) == "table" then
+                    st.swState = supers
+                    if not st.swReady then st.swReady = {} end
+                    if not st.swPresent then st.swPresent = {} end
+                    if not st.swPresentFrame then st.swPresentFrame = {} end
+                    for _, s in ipairs(supers) do
+                        if type(s) == "table" and type(s.type) == "string" then
+                            -- Charge-start estimate for ready-soon math:
+                            -- present rising edge timestamped this poll.
+                            if s.present == true and not st.swPresent[s.type] then
+                                st.swPresentFrame[s.type] = frame
+                            end
+                            st.swPresent[s.type] = (s.present == true)
+                            local key = s.type .. ":" .. (s.ready and "1" or "0")
+                                .. ":" .. (s.present and "1" or "0")
+                            if st.swReady[s.type] ~= key then
+                                st.swReady[s.type] = key
+                                dlog("BUILD_SW_STATE", frame, string.format(
+                                    "house=%s type=%s present=%s ready=%s readyFrame=%s recharge=%s",
+                                    tostring(h:GetName()), s.type,
+                                    tostring(s.present == true), tostring(s.ready == true),
+                                    tostring(s.readyFrame), tostring(s.recharge)))
+                            end
+                        end
+                    end
+                end
+            end
+
+            -- SW squad assembly (step 3): when a superweapon is present
+            -- and ready-soon (charge estimate from the present rising
+            -- edge) or ready, gather a small squad at a hold point near
+            -- its building. Firing stays vanilla for now (step 4 needs a
+            -- Fire_SW binding): Chronosphere in particular is never
+            -- fired by vanilla AI, so its squad simply waits at the post.
+            if frame - (st.swSquadLast or 0) >= BUILD_DECIDE_EVERY then
+                st.swSquadLast = frame
+                if not st.swSquad then st.swSquad = {} end
+                local alive = {}
+                for _, e in ipairs(units) do alive[e.id] = true end
+                for id in pairs(st.swSquad) do
+                    if not alive[id] then st.swSquad[id] = nil end
+                end
+
+                local targetB, targetSW = nil, nil
+                if st.swState then
+                    for _, s in ipairs(st.swState) do
+                        if type(s) == "table" and s.present == true
+                            and SW_BUILDING_FOR[s.type] then
+                            local rem = nil
+                            if s.ready == true then
+                                rem = 0
+                            elseif st.swPresentFrame and st.swPresentFrame[s.type]
+                                and type(s.recharge) == "number" then
+                                rem = s.recharge - (frame - st.swPresentFrame[s.type])
+                            end
+                            if rem ~= nil and rem <= SW_SQUAD_SOON then
+                                for _, b in ipairs(buildings) do
+                                    if b.oh == h and b.hasPos
+                                        and typeIn(SW_BUILDING_FOR[s.type], b.t) then
+                                        targetB, targetSW = b, s.type
+                                        break
+                                    end
+                                end
+                                if targetB then break end
+                            end
+                        end
+                    end
+                end
+
+                if targetB then
+                    -- Hold point: from the SW building toward own base
+                    -- centroid, up to 6 cells out (clear of the footprint,
+                    -- still at the post when the weapon comes ready).
+                    local cx, cy, cn = 0, 0, 0
+                    for _, b in ipairs(buildings) do
+                        if b.oh == h and b.hasPos then
+                            cx, cy, cn = cx + b.x, cy + b.y, cn + 1
+                        end
+                    end
+                    local tx, ty = targetB.x + 6, targetB.y
+                    if cn > 0 then
+                        cx, cy = cx / cn, cy / cn
+                        local dx, dy = cx - targetB.x, cy - targetB.y
+                        local d2 = dx * dx + dy * dy
+                        if d2 > 36 then
+                            local d = math.sqrt(d2)
+                            tx = math.floor(targetB.x + dx * 6 / d + 0.5)
+                            ty = math.floor(targetB.y + dy * 6 / d + 0.5)
+                        elseif d2 > 0 then
+                            tx, ty = math.floor(cx + 0.5), math.floor(cy + 0.5)
+                        end
+                    end
+
+                    local cands = {}
+                    for _, e in ipairs(units) do
+                        if e.oh == h and e.hasPos
+                            and (e.k == "unit" or e.k == "infantry")
+                            and not HARVESTER_TYPES[e.t] and not MCV_TYPES[e.t]
+                            and (e.idle or e.attacking == false) then
+                            cands[#cands + 1] = e
+                        end
+                    end
+                    table.sort(cands, function(a, b)
+                        local da = dist2(a.x, a.y, tx, ty)
+                        local db = dist2(b.x, b.y, tx, ty)
+                        if da ~= db then return da < db end
+                        return a.id < b.id
+                    end)
+
+                    local ordered = 0
+                    for i = 1, math.min(SW_SQUAD_N, #cands) do
+                        local e = cands[i]
+                        local mem = st.swSquad[e.id]
+                        if not (mem and dist2(e.x, e.y, mem.x, mem.y) <= 4) then
+                            if orderMoveTracked(e, tx, ty, "SW_SQUAD", frame) then
+                                st.swSquad[e.id] = { x = tx, y = ty, frame = frame }
+                                ordered = ordered + 1
+                            end
+                        end
+                    end
+                    if ordered > 0 then
+                        dlog("SW_SQUAD", frame, string.format(
+                            "house=%s sw=%s building=%s at=%d,%d ordered=%d",
+                            tostring(h:GetName()), targetSW, targetB.t, tx, ty, ordered))
+                    end
+                elseif next(st.swSquad) ~= nil then
+                    st.swSquad = {}
+                end
+            end
+
+            -- SW fire control (step 4): vanilla auto-fire is hooked off,
+            -- so launches are ours. Offensive supers fire at the densest
+            -- enemy cluster over a value threshold; Iron Curtain covers
+            -- the densest own cluster under nearby enemy pressure;
+            -- Chronosphere follows the vanilla two-step (sphere at the
+            -- squad post cell, warp at the target).
+            if type(AI.FireSuperWeapon) == "function" and st.swState
+                and frame - (st.swFireLast or 0) >= BUILD_DECIDE_EVERY then
+                st.swFireLast = frame
+
+                local function isEnemy(e)
+                    if not e.oh or e.oh == h or not e.hasPos then return false end
+                    if util.is_neutral_house(e.oh) then return false end
+                    local okA, al = pcall(e.oh.IsAlliedWith, e.oh, h)
+                    return not (okA and al == true)
+                end
+
+                -- Densest cluster center + summed cost within radius 10.
+                local function bestCluster(pool)
+                    local bestV, bestX, bestY = 0, nil, nil
+                    for _, c in ipairs(pool) do
+                        local v = 0
+                        for _, e in ipairs(pool) do
+                            if dist2(e.x, e.y, c.x, c.y) <= 100 then
+                                v = v + (e.cost or 0)
+                            end
+                        end
+                        if v > bestV then bestV, bestX, bestY = v, c.x, c.y end
+                    end
+                    return bestV, bestX, bestY
+                end
+
+                local function swReady(t)
+                    for _, s in ipairs(st.swState) do
+                        if s.type == t and s.present == true and s.ready == true
+                            and s.suspended ~= true then
+                            return true
+                        end
+                    end
+                    return false
+                end
+
+                local function fullPower()
+                    local okO, out = pcall(h.GetPowerOutput, h)
+                    local okD, dr = pcall(h.GetPowerDrain, h)
+                    return okO and okD and type(out) == "number"
+                        and type(dr) == "number" and out >= dr
+                end
+
+                local firedType = nil
+                local function tryFire(t, x, y)
+                    local okF, res = pcall(AI.FireSuperWeapon, h, t, x, y)
+                    if okF and res == true then
+                        firedType = t
+                        dlog("SW_FIRE", frame, string.format(
+                            "house=%s type=%s at=%d,%d",
+                            tostring(h:GetName()), t, x, y))
+                        return true
+                    end
+                    return false
+                end
+
+                local enemyPool = {}
+                for _, e in ipairs(units) do
+                    if isEnemy(e) and not util.CIVIL_TYPES[e.t] then
+                        enemyPool[#enemyPool + 1] = e
+                    end
+                end
+                for _, b in ipairs(buildings) do
+                    if isEnemy(b) then enemyPool[#enemyPool + 1] = b end
+                end
+
+                -- Chronosphere pair: sphere at the squad post cell, warp
+                -- at the target (vanilla TMission_CHRONO_ATTACK order).
+                -- Warp readiness is NOT prechecked: the warp super is not
+                -- present on its own (live log: never present), vanilla
+                -- fires sphere first and warp right after in the same tick.
+                -- One sphere shot per readiness cycle: if the warp is
+                -- rejected the sphere must not re-fire every window.
+                local sphereRec = nil
+                for _, s in ipairs(st.swState) do
+                    if s.type == "ChronoSphereSpecial" then sphereRec = s; break end
+                end
+                if sphereRec and sphereRec.ready == true
+                    and st.swChronoFiredFrame ~= sphereRec.readyFrame
+                    and fullPower() and st.swSquad and next(st.swSquad) ~= nil then
+                    local eV, eX, eY = bestCluster(enemyPool)
+                    if eX and eV >= 4000 then
+                        local mem = nil
+                        for _, m in pairs(st.swSquad) do mem = m; break end
+                        if mem and tryFire("ChronoSphereSpecial", mem.x, mem.y) then
+                            st.swChronoFiredFrame = sphereRec.readyFrame
+                            tryFire("ChronoWarpSpecial", eX, eY)
+                        end
+                    end
+                end
+
+                -- Iron Curtain: cover densest own combat cluster when
+                -- enemies mass near it.
+                if not firedType and swReady("IronCurtainSpecial") and fullPower() then
+                    local ownPool = {}
+                    for _, e in ipairs(units) do
+                        if e.oh == h and e.hasPos
+                            and (e.k == "unit" or e.k == "infantry")
+                            and not HARVESTER_TYPES[e.t] and not MCV_TYPES[e.t] then
+                            ownPool[#ownPool + 1] = e
+                        end
+                    end
+                    local oV, oX, oY = bestCluster(ownPool)
+                    if oX and oV >= 3000 then
+                        local foeNear = 0
+                        for _, e in ipairs(enemyPool) do
+                            if dist2(e.x, e.y, oX, oY) <= 625 then
+                                foeNear = foeNear + 1
+                            end
+                        end
+                        if foeNear >= 3 then
+                            tryFire("IronCurtainSpecial", oX, oY)
+                        end
+                    end
+                end
+
+                -- Offensive supers on the densest enemy cluster. Target
+                -- pools differ per weapon: Genetic Converter only hurts
+                -- infantry (firing it at a base wastes the charge - live
+                -- log), Psychic Dominator only affects mobile units,
+                -- Lightning Storm / Nuke hit everything.
+                if not firedType and swReady("LightningStormSpecial") then
+                    local eV, eX, eY = bestCluster(enemyPool)
+                    if eX and eV >= 4000 then
+                        tryFire("LightningStormSpecial", eX, eY)
+                    end
+                end
+                if not firedType and swReady("NukeSpecial") then
+                    local eV, eX, eY = bestCluster(enemyPool)
+                    if eX and eV >= 8000 then
+                        tryFire("NukeSpecial", eX, eY)
+                    end
+                end
+                if not firedType and swReady("GeneticConverterSpecial") then
+                    local infPool = {}
+                    for _, e in ipairs(enemyPool) do
+                        if e.k == "infantry" then infPool[#infPool + 1] = e end
+                    end
+                    local eV, eX, eY = bestCluster(infPool)
+                    if eX and eV >= 1200 then
+                        tryFire("GeneticConverterSpecial", eX, eY)
+                    end
+                end
+                if not firedType and swReady("PsychicDominatorSpecial") then
+                    local mobPool = {}
+                    for _, e in ipairs(enemyPool) do
+                        if e.k == "unit" or e.k == "infantry" then
+                            mobPool[#mobPool + 1] = e
+                        end
+                    end
+                    local eV, eX, eY = bestCluster(mobPool)
+                    if eX and eV >= 3000 then
+                        tryFire("PsychicDominatorSpecial", eX, eY)
+                    end
+                end
+            end
+        end
+    end
+end
+
+return { tick = buildDirectorTick, reset = function() bdState = {} end }
+end)()
+
+-- === PRODUCTION DIRECTOR ====================================================
+-- SmartAI decides WHAT units to build; the engine's factories build and
+-- exit them. Vanilla AI_Unit/AI_Infantry/AI_Aircraft are skipped while
+-- production control is active, so the only orders come from here.
+SmartAI.ProductionDirector = (function()
+local pdState = {}   -- house -> { last, lastType, unitCounts }
+local PD_ENABLED = true
+local PD_DECIDE_EVERY = 300   -- one production decision per house/10s
+local PD_MAX_PER_TYPE = 12    -- don't spam more than N of any one unit type
+
+-- Role plan. "want" counts all candidate types together. IDs are rulesmd
+-- IDs (IFV is "FV", Rhino is "HTNK"). "want" sits above the lobby starting
+-- army (8 MTNK) or the role has nothing to queue in the first live match.
+local UNIT_PLAN = {
+    { role = "harvester", want = 3, types = { "HARV", "CMIN" } },
+    { role = "aa",        want = 2, types = { "HTK", "FV", "YTNK" } },
+    { role = "tank",      want = 10, types = { "MTNK", "HTNK", "YTNK", "LTNK" } },
+    { role = "harasser",  want = 4, types = { "FV" } },
+}
+
+-- Infantry/aircraft plans (rulesmd IDs verified): the vanilla decisions
+-- are hooked off, so without these the AI would field no infantry/aircraft.
+local INF_PLAN = {
+    { role = "rifle",    want = 16, types = { "E1", "E2", "INIT" } },
+    { role = "engineer", want = 1,  types = { "ENGINEER" } },
+    { role = "dog",      want = 1,  types = { "ADOG" } },
+}
+
+local AIR_PLAN = {
+    { role = "air", want = 1, types = { "ORCA", "ZEP" } },
+}
+
+local function pdUnitCount(counts, list)
+    local n = 0
+    for _, t in ipairs(list) do n = n + (counts[t] or 0) end
+    return n
+end
+
+local function pdPick(plan, counts, buildable, maxPerType)
+    local pick, role = nil, nil
+
+    for _, item in ipairs(plan) do
+        local n = pdUnitCount(counts, item.types)
+        if n >= item.want then goto continue end
+
+        for _, t in ipairs(item.types) do
+            if not buildable[t] then goto next_type end
+            if maxPerType and (counts[t] or 0) >= maxPerType then goto next_type end
+
+            pick = t
+            role = item.role
+            goto chosen
+            ::next_type::
+        end
+        ::continue::
+    end
+
+    ::chosen::
+    return pick, role
+end
+
+local function productionDirectorTick(frame, aiHouses, units, buildings)
+    if not PD_ENABLED then return end
+    if type(AI) ~= "table"
+        or type(AI.BeginUnitProduction) ~= "function"
+        or type(AI.GetBuildableUnits) ~= "function"
+        or type(AI.GetUnitConstructionProgress) ~= "function" then
+        return
+    end
+
+    for _, h in ipairs(aiHouses) do
+        if surrendered[h] then goto next_house end
+
+        local st = pdState[h]
+        if not st then
+            st = { last = frame - PD_DECIDE_EVERY, lastType = nil, unitCounts = {},
+                idleLogged = frame - 1800, pendingInf = {},
+                lastInf = frame - PD_DECIDE_EVERY, lastAir = frame - PD_DECIDE_EVERY }
+            pdState[h] = st
+        end
+
+        pcall(AI.SetConstructionControl, h, true)
+
+        if frame - st.last >= PD_DECIDE_EVERY then
+            local prog
+            pcall(function() prog = AI.GetUnitConstructionProgress(h) end)
+            local busy = prog and prog.busy == true
+            if not busy then
+                local counts = {}
+                for _, e in ipairs(units) do
+                    if e.oh == h then
+                        local key = e.t:match("%-(.+)$") or e.t
+                        counts[key] = (counts[key] or 0) + 1
+                    end
+                end
+
+                local buildable = {}
+                local okB, list = pcall(AI.GetBuildableUnits, h)
+                if okB and type(list) == "table" then
+                    for _, id in ipairs(list) do buildable[id] = true end
+                end
+
+                local pick, role = pdPick(UNIT_PLAN, counts, buildable, PD_MAX_PER_TYPE)
+                if pick then
+                    local okQ, queued = pcall(AI.BeginUnitProduction, h, pick)
+                    if okQ and queued == true then
+                        st.last = frame
+                        st.lastType = pick
+                        st.unitCounts[pick] = (st.unitCounts[pick] or 0) + 1
+                        dlog("BUILD_UNIT", frame, string.format(
+                            "house=%s role=%s type=%s", tostring(h:GetName()), role, pick))
+                    end
+                elseif frame - (st.idleLogged or 0) >= 1800 then
+                    st.idleLogged = frame
+                    local nb = 0
+                    for _ in pairs(buildable) do nb = nb + 1 end
+                    dlog("BUILD_UNIT_IDLE", frame, string.format(
+                        "house=%s buildable=%d busy=%s counts MTNK=%d CMIN=%d FV=%d",
+                        tostring(h:GetName()), nb, tostring(prog and prog.busy or false),
+                        counts.MTNK or 0, counts.CMIN or 0, counts.FV or 0))
+                end
+            elseif frame - (st.idleLogged or 0) >= 1800 then
+                st.idleLogged = frame
+                dlog("BUILD_UNIT_IDLE", frame, string.format(
+                    "house=%s buildable=-1 busy=true type=%s",
+                    tostring(h:GetName()), tostring(prog and prog.type or "?")))
+            end
+        end
+
+        -- Infantry queue (barracks factory, independent decision window).
+        if type(AI.BeginInfantryProduction) == "function"
+            and frame - (st.lastInf or 0) >= PD_DECIDE_EVERY then
+            local progI
+            pcall(function() progI = AI.GetInfantryConstructionProgress(h) end)
+            if not (progI and progI.busy == true) then
+                local countsI = {}
+                for _, e in ipairs(units) do
+                    if e.oh == h then
+                        local key = e.t:match("%-(.+)$") or e.t
+                        countsI[key] = (countsI[key] or 0) + 1
+                    end
+                end
+                -- Pending production counts too: the snapshot cannot see a
+                -- unit still inside the factory. Per-type map (not a single
+                -- slot): intervening E1/dog queues used to overwrite the
+                -- ENGINEER pending entry and it got re-queued every window.
+                if st.pendingInf then
+                    for pType, pFrame in pairs(st.pendingInf) do
+                        if frame - pFrame < 3600 then
+                            countsI[pType] = (countsI[pType] or 0) + 1
+                        end
+                    end
+                end
+                local buildableI = {}
+                local okBI, listI = pcall(AI.GetBuildableInfantry, h)
+                if okBI and type(listI) == "table" then
+                    for _, id in ipairs(listI) do buildableI[id] = true end
+                end
+                local pickI, roleI = pdPick(INF_PLAN, countsI, buildableI)
+                if pickI then
+                    local okQI, qI = pcall(AI.BeginInfantryProduction, h, pickI)
+                    if okQI and qI == true then
+                        st.lastInf = frame
+                        if not st.pendingInf then st.pendingInf = {} end
+                        st.pendingInf[pickI] = frame
+                        dlog("BUILD_INF", frame, string.format(
+                            "house=%s role=%s type=%s", tostring(h:GetName()), roleI, pickI))
+                    end
+                end
+            end
+        end
+
+        -- Aircraft queue (airfield factory, independent decision window).
+        if type(AI.BeginAircraftProduction) == "function"
+            and frame - (st.lastAir or 0) >= PD_DECIDE_EVERY then
+            local progA
+            pcall(function() progA = AI.GetAircraftConstructionProgress(h) end)
+            if not (progA and progA.busy == true) then
+                local countsA = {}
+                for _, e in ipairs(units) do
+                    if e.oh == h then
+                        local key = e.t:match("%-(.+)$") or e.t
+                        countsA[key] = (countsA[key] or 0) + 1
+                    end
+                end
+                local buildableA = {}
+                local okBA, listA = pcall(AI.GetBuildableAircraft, h)
+                if okBA and type(listA) == "table" then
+                    for _, id in ipairs(listA) do buildableA[id] = true end
+                end
+                local pickA, roleA = pdPick(AIR_PLAN, countsA, buildableA)
+                if pickA then
+                    local okQA, qA = pcall(AI.BeginAircraftProduction, h, pickA)
+                    if okQA and qA == true then
+                        st.lastAir = frame
+                        dlog("BUILD_AIR", frame, string.format(
+                            "house=%s role=%s type=%s", tostring(h:GetName()), roleA, pickA))
+                    end
+                end
+            end
+        end
+
+        ::next_house::
+    end
+end
+
+return { tick = productionDirectorTick, reset = function() pdState = {} end }
+end)()
+
+-- === ATTACK DIRECTOR ======================================================
+-- Adaptive attack waves: periodically scores the enemy base (combat
+-- units + defense buildings near its centroid, with a dominant-class
+-- profile) against the free own army. When own value clears the defense
+-- estimate by ATK_RATIO with a minimum army value, it drafts a
+-- counter-composition squad (per-class priority lists), gathers it at a
+-- staging point a quarter of the way to the enemy, then attacks the
+-- frontmost enemy building from staging. Vanilla trigger teams stay
+-- off; this replaces them.
+SmartAI.AttackDirector = (function()
+local atkState = {} -- house -> { lastEval, lastTick, op }
+SmartAI._attackHeld = SmartAI._attackHeld or {}
+local attackHeld = SmartAI._attackHeld -- shared with isOfficerAssigned
+local ATK_EVERY = 1800        -- launch evaluation cadence (frames)
+local ATK_TICK = 300          -- op progression cadence
+local ATK_RATIO = 1.15        -- own/defense value ratio required to launch
+local ATK_MIN_VALUE = 6000    -- minimum draftable army value
+local ATK_DESPERATE_QUIET = 15000 -- frames without a wave -> launch anyway
+local ATK_DESPERATE_MIN = 5000    -- minimum pool value for a desperate wave
+local ATK_MAX_UNITS = 14
+local ATK_DEF_R2 = 900        -- 30 cells around enemy centroid
+local ATK_GATHER_R2 = 144     -- 12 cells around staging point
+local ATK_GATHER_TIMEOUT = 2400
+local ATK_OP_TIMEOUT = 5400
+
+-- Counter-composition priorities per dominant enemy class (lower wins;
+-- unlisted types rank last, then by cost). FRACTION of enemy value in
+-- the defense estimate decides the profile, not a fixed script.
+local ATK_PRIORITY = {
+    armor = { APOC = 1, HTNK = 2, YTNK = 3, MTNK = 4, LTNK = 5 },
+    infantry = { YTNK = 1, FV = 2, HTK = 3, MTNK = 4, HTNK = 5, LTNK = 6, APOC = 7 },
+    air = { FV = 1, HTK = 2, YTNK = 3 },
+}
+
+local function atkIsEnemy(h, e)
+    if not e.oh or e.oh == h or not e.hasPos then return false end
+    -- Civilian tech buildings (CAOILD/CATEXS07/...) are neutral-owned
+    -- but slip past the house checks; waves shelled derricks mid-map
+    -- instead of the enemy base, and they dragged the centroid (live).
+    if e.t then
+        local key = e.t:match("%-(.+)$") or e.t
+        if key:sub(1, 2) == "CA" then return false end
+    end
+    if util.is_neutral_house(e.oh) then return false end
+    local okA, al = pcall(e.oh.IsAlliedWith, e.oh, h)
+    return not (okA and al == true)
+end
+
+local function atkRank(prio, e)
+    local key = e.t:match("%-(.+)$") or e.t
+    return prio[key] or 100
+end
+
+-- Hard holds an attack draft must never yank: hero-held units, active
+-- escorts, raid members, kicked miners, guards under actual threat.
+-- Plain defenseState/guardState standing assignments do NOT block: live
+-- log showed the whole standing army sat in defenseState, starving the
+-- pool after the first wave (only one launch per match). Idle defenders
+-- are exactly the draftable reserve; fighting units are excluded by the
+-- idle/marching condition itself.
+local function atkHardHeld(id)
+    if heroState[id] then return true end
+    if minerState[id] then return true end
+    local gs = guardState[id]
+    if gs and gs.threatened then return true end
+    for _, gst in pairs(garrisonState) do
+        if gst.ids then
+            for _, gid in ipairs(gst.ids) do
+                if gid == id then return true end
+            end
+        end
+    end
+    for _, st in pairs(escortState) do
+        if not st.standDown then
+            for _, gid in ipairs(st.guards) do
+                if gid == id then return true end
+            end
+        end
+    end
+    for _, rst in pairs(raidState) do
+        if rst.members then
+            for _, mid in ipairs(rst.members) do
+                if mid == id then return true end
+            end
+        end
+    end
+    return false
+end
+
+-- Wave ownership registry: held members are invisible to guard/defense
+-- layers via isOfficerAssigned. Without it, drafted defenders got
+-- re-tasked to Area Guard within a scan or two (live MOVE_DIVERGENCE)
+-- and never reached the staging point. Holding alone was not enough:
+-- the GUARD layer refreshes its EXISTING guardState entries every tick
+-- without consulting isOfficerAssigned (census showed drafted units
+-- never left the base cells). So drafting also clears the member's
+-- guard/defense assignments; attackHeld then blocks re-drafting.
+local function atkHold(op)
+    for _, id in ipairs(op.members) do
+        attackHeld[id] = true
+        guardState[id] = nil
+        defenseState[id] = nil
+    end
+end
+
+local function atkRelease(op)
+    for _, id in ipairs(op.members) do attackHeld[id] = nil end
+end
+
+-- Staging point must be a cell units can actually path to: nudge off
+-- building footprints (a stage cell under a structure gathers nobody).
+local function atkFreeCell(buildings, x, y)
+    for r = 0, 6 do
+        for dy = -r, r do
+            for dx = -r, r do
+                if math.max(math.abs(dx), math.abs(dy)) == r then
+                    local cx, cy = x + dx, y + dy
+                    local blocked = false
+                    for _, b in ipairs(buildings) do
+                        if b.hasPos and math.abs(b.x - cx) <= 1
+                            and math.abs(b.y - cy) <= 1 then
+                            blocked = true
+                            break
+                        end
+                    end
+                    if not blocked then return cx, cy end
+                end
+            end
+        end
+    end
+    return x, y
+end
+
+local function attackDirectorTick(frame, aiHouses, units, buildings)
+    for _, h in ipairs(aiHouses) do
+        if not surrendered[h] then
+            local st = atkState[h]
+            if not st then
+                st = { lastEval = frame - ATK_EVERY, lastTick = frame - ATK_TICK, op = nil }
+                atkState[h] = st
+            end
+            if frame - st.lastTick < ATK_TICK then goto next_atk end
+            st.lastTick = frame
+
+            local byId = {}
+            for _, e in ipairs(units) do byId[e.id] = e end
+            for _, e in ipairs(buildings) do byId[e.id] = e end
+
+            if st.op then
+                local op = st.op
+                local aliveMembers = {}
+                for _, id in ipairs(op.members) do
+                    if byId[id] then
+                        aliveMembers[#aliveMembers + 1] = id
+                    else
+                        attackHeld[id] = nil -- died under wave ownership
+                    end
+                end
+                op.members = aliveMembers
+
+                if op.phase == "gather" then
+                    local gathered = 0
+                    for _, id in ipairs(op.members) do
+                        local e = byId[id]
+                        if e and dist2(e.x, e.y, op.sx, op.sy) <= ATK_GATHER_R2 then
+                            gathered = gathered + 1
+                        end
+                    end
+                    local readyToGo = gathered >= math.max(1, math.floor(#op.members * 0.67))
+                        or frame - op.frame >= ATK_GATHER_TIMEOUT
+                    if not readyToGo then
+                        -- Re-issue every tick: any layer that overrode a
+                        -- march order last tick loses it again.
+                        for _, id in ipairs(op.members) do
+                            local e = byId[id]
+                            if e and e.hasPos
+                                and dist2(e.x, e.y, op.sx, op.sy) > ATK_GATHER_R2 then
+                                orderMoveTracked(e, op.sx, op.sy, "ATK_GATHER", frame)
+                            end
+                        end
+                    end
+                    if readyToGo and #op.members > 0 then
+                        -- Target: frontmost enemy building from the
+                        -- staging point (cost tiebreak). Targeting the
+                        -- priciest building sent waves across the whole
+                        -- enemy base to a far superweapon (live log).
+                        local tgt, tgtD2 = nil, nil
+                        for _, b in ipairs(buildings) do
+                            if atkIsEnemy(h, b) then
+                                local d = dist2(op.sx, op.sy, b.x, b.y)
+                                if not tgt or d < tgtD2
+                                    or (d == tgtD2 and (b.cost or 0) > (tgt.cost or 0)) then
+                                    tgt, tgtD2 = b, d
+                                end
+                            end
+                        end
+                        if tgt then
+                            local sent = 0
+                            for _, id in ipairs(op.members) do
+                                local e = byId[id]
+                                if e and orderAttack(e, tgt.u) then sent = sent + 1 end
+                            end
+                            op.phase = "attack"
+                            dlog("ATK_LAUNCH", frame, string.format(
+                                "house=%s target=%s at=%d,%d sent=%d/%d gathered=%d/%d",
+                                tostring(h:GetName()), tgt.t, tgt.x, tgt.y,
+                                sent, #op.members, gathered, #op.members))
+                        end
+                    end
+                end
+                if st.op and st.op.phase == "attack"
+                    and (#op.members < 2 or frame - op.frame >= ATK_OP_TIMEOUT) then
+                    atkRelease(op)
+                    st.op = nil
+                end
+                if st.op and st.op.phase == "gather" and #op.members == 0 then
+                    atkRelease(op)
+                    st.op = nil
+                end
+            elseif frame - st.lastEval >= ATK_EVERY then
+                st.lastEval = frame
+
+                -- Enemy base centroid (cost-weighted) and defense estimate.
+                local ex, ey, ew = 0, 0, 0
+                local enemyBldgs = {}
+                for _, b in ipairs(buildings) do
+                    if atkIsEnemy(h, b) then
+                        enemyBldgs[#enemyBldgs + 1] = b
+                        local w = (b.cost or 0) + 1
+                        ex, ey, ew = ex + b.x * w, ey + b.y * w, ew + w
+                    end
+                end
+
+                if ew > 0 then
+                    ex, ey = ex / ew, ey / ew
+
+                    local defValue, armorV, infV, airV = 0, 0, 0, 0
+                    for _, e in ipairs(units) do
+                        if atkIsEnemy(h, e)
+                            and dist2(e.x, e.y, ex, ey) <= ATK_DEF_R2 then
+                            local c = e.cost or 0
+                            defValue = defValue + c
+                            if e.k == "unit" then armorV = armorV + c
+                            elseif e.k == "infantry" then infV = infV + c
+                            elseif e.k == "aircraft" then airV = airV + c end
+                        end
+                    end
+                    for _, b in ipairs(enemyBldgs) do
+                        if typeIn(DEFENSE_TYPES, b.t)
+                            and dist2(b.x, b.y, ex, ey) <= ATK_DEF_R2 then
+                            defValue = defValue + (b.cost or 0)
+                        end
+                    end
+
+                    -- Draftable own pool: idle first, marching backfill;
+                    -- fighting/unknown, hard-held (hero/escort/raid) and
+                    -- SW-squad marches never yanked. Standing defenders
+                    -- (defenseState/guardState) ARE draftable when idle.
+                    local pool = {}
+                    local poolValue = 0
+                    -- Units standing on an own building's cell are inside
+                    -- a structure (garrisoned/stacked): MoveTo orders do
+                    -- not extract them for the gather march (live log:
+                    -- gathered=0/14 with the wave stacked on base cells).
+                    local ownCell = {}
+                    for _, b in ipairs(buildings) do
+                        if b.oh == h and b.hasPos then
+                            ownCell[b.x .. "," .. b.y] = true
+                        end
+                    end
+                    for _, e in ipairs(units) do
+                        local swMarch = moveTrack[e.id]
+                            and moveTrack[e.id].site == "SW_SQUAD"
+                        if e.oh == h and e.hasPos
+                            and (e.k == "unit" or e.k == "infantry")
+                            and not HARVESTER_TYPES[e.t] and not MCV_TYPES[e.t]
+                            and not atkHardHeld(e.id) and not swMarch
+                            and not ownCell[e.x .. "," .. e.y]
+                            and (e.idle or e.attacking == false) then
+                            pool[#pool + 1] = e
+                            poolValue = poolValue + (e.cost or 0)
+                        end
+                    end
+
+                    -- Launch pressure: the longer no wave has gone out,
+                    -- the lower the ratio bar (floor 0.85). After
+                    -- ATK_DESPERATE_QUIET frames a wave goes out with the
+                    -- best available pool regardless of ratio - live logs
+                    -- showed ratio-only launches stall forever when the
+                    -- enemy out-produces (own pool capped ~9000 value vs
+                    -- defense 15000+). Composition stays adaptive;
+                    -- desperation only removes the veto.
+                    local quiet = frame - (st.lastLaunch or 0)
+                    local ratio = ATK_RATIO
+                    if quiet > 6000 then
+                        ratio = math.max(0.85, ATK_RATIO - (quiet - 6000) / 45000)
+                    end
+                    local desperate = quiet >= ATK_DESPERATE_QUIET
+                        and poolValue >= ATK_DESPERATE_MIN
+                    dlog("ATK_EVAL", frame, string.format(
+                        "house=%s def=%d armor=%d inf=%d air=%d pool=%d poolVal=%d ratio=%.2f quiet=%d desperate=%s",
+                        tostring(h:GetName()), defValue, armorV, infV, airV,
+                        #pool, poolValue, ratio, quiet, tostring(desperate)))
+
+                    if desperate or (poolValue >= ATK_MIN_VALUE
+                        and poolValue >= defValue * ratio) then
+                        local dominant = "armor"
+                        if infV > armorV and infV >= airV then dominant = "infantry"
+                        elseif airV > armorV and airV > infV then dominant = "air" end
+                        local prio = ATK_PRIORITY[dominant]
+                        table.sort(pool, function(a, b)
+                            local ra, rb = atkRank(prio, a), atkRank(prio, b)
+                            if ra ~= rb then return ra < rb end
+                            if (a.cost or 0) ~= (b.cost or 0) then
+                                return (a.cost or 0) > (b.cost or 0)
+                            end
+                            return a.id < b.id
+                        end)
+
+                        local members, sentValue = {}, 0
+                        local need = defValue * 1.25
+                        for _, e in ipairs(pool) do
+                            if #members >= ATK_MAX_UNITS or sentValue >= need then break end
+                            members[#members + 1] = e.id
+                            sentValue = sentValue + (e.cost or 0)
+                        end
+
+                        if #members > 0 then
+                            -- Staging point: own centroid pulled 25% of the
+                            -- way toward the enemy centroid.
+                            local ox, oy, on = 0, 0, 0
+                            for _, b in ipairs(buildings) do
+                                if b.oh == h and b.hasPos then
+                                    ox, oy, on = ox + b.x, oy + b.y, on + 1
+                                end
+                            end
+                            local sx, sy
+                            if on > 0 then
+                                ox, oy = ox / on, oy / on
+                                sx = math.floor(ox + (ex - ox) * 0.25 + 0.5)
+                                sy = math.floor(oy + (ey - oy) * 0.25 + 0.5)
+                            else
+                                sx, sy = math.floor(ex + 0.5), math.floor(ey + 0.5)
+                            end
+                            sx, sy = atkFreeCell(buildings, sx, sy)
+                            local sent = 0
+                            for _, id in ipairs(members) do
+                                local e = byId[id]
+                                if e and orderMoveTracked(e, sx, sy, "ATK_GATHER", frame) then
+                                    sent = sent + 1
+                                end
+                            end
+                            st.op = { phase = "gather", frame = frame,
+                                members = members, sx = sx, sy = sy }
+                            atkHold(st.op)
+                            st.lastLaunch = frame
+                            dlog("ATK_GATHER", frame, string.format(
+                                "house=%s dominant=%s def=%d own=%d sent=%d/%d stage=%d,%d",
+                                tostring(h:GetName()), dominant, defValue,
+                                poolValue, sent, #members, sx, sy))
+                        end
+                    end
+                end
+            end
+            ::next_atk::
+        end
+    end
+end
+
+return { tick = attackDirectorTick, reset = function()
+    atkState = {}
+    for id in pairs(attackHeld) do attackHeld[id] = nil end
+end }
+end)()
+
 function SmartAI.Update(frame)
     local P = params()
     -- Match restart: frame counter went backwards (same pattern as
     -- Command Authority). Resets both the legacy scan gate and the
     -- capture-guard state so a new match starts clean.
     if frame < lastScanFrame then lastScanFrame = 0 end
-    if frame < guardLastFrame then guardReset(); officerReset(); diagLast = {} end
+    if frame < guardLastFrame then
+        guardReset(); officerReset(); diagLast = {}
+        if SmartAI.BuildDirector then SmartAI.BuildDirector.reset() end
+        if SmartAI.ProductionDirector then SmartAI.ProductionDirector.reset() end
+        if SmartAI.AttackDirector then SmartAI.AttackDirector.reset() end
+    end
     guardLastFrame = frame
 
     if frame - lastScanFrame < tickScanEvery() then return end
@@ -1673,6 +2862,18 @@ function SmartAI.Update(frame)
         for _, h in ipairs(aiHouses) do fresh[h] = true end
         aiHousesCache = fresh
     end
+
+    -- CONSTRUCTION DIRECTOR: SmartAI owns AI base construction (see block
+    -- above). Same tick snapshot; the engine still does progress/placement.
+    SmartAI.BuildDirector.tick(frame, aiHouses, units, buildings)
+
+    -- PRODUCTION DIRECTOR: SmartAI owns AI unit production decisions. Same
+    -- tick snapshot; the engine still builds and exits finished units.
+    SmartAI.ProductionDirector.tick(frame, aiHouses, units, buildings)
+
+    -- ATTACK DIRECTOR: adaptive waves scored against the enemy base
+    -- defense estimate; same tick snapshot.
+    SmartAI.AttackDirector.tick(frame, aiHouses, units, buildings)
 
     -- M2-C2 ARBITER (tick-claim registry): ONE authority deciding which
     -- site owns a unit THIS tick. Priority = file order below (codified
@@ -2304,6 +3505,14 @@ function SmartAI.Update(frame)
     -- unknown attack state means skip. Defender bookkeeping feeds
     -- isOfficerAssigned, so escort and rally below stand off defenders.
     if P.defense then
+    -- Superweapon buildings get a wider detection radius and a severity
+    -- bonus (step 1 of the SW program: build + guard; readiness/squad/
+    -- launch are later steps). Losing a SW building also loses the house's
+    -- strategic strike, so threats near one escalate faster.
+    local SW_TYPES = {
+        GAWEAT = true, GACSPH = true, NAMISL = true, NAIRON = true,
+        YAGNTC = true, YAPPET = true,
+    }
     for _, aiHouse in ipairs(aiHouses) do
         local P = paramsFor(aiHouse) -- per-house preset (Beta M1)
         if not P.intruderR then goto next_defense end -- easy preset: layer off
@@ -2332,7 +3541,9 @@ function SmartAI.Update(frame)
                     and not util.CIVIL_TYPES[u.t]
                     and DEFENSE_KINDS[u.k] and u.hasPos then
                     for _, b in ipairs(home) do
-                        if dist2(u.x, u.y, b.x, b.y) <= P.intruderR * P.intruderR then
+                        local lim2 = P.intruderR * P.intruderR
+                        if typeIn(SW_TYPES, b.t) then lim2 = lim2 * 2.25 end
+                        if dist2(u.x, u.y, b.x, b.y) <= lim2 then
                             intruders[#intruders + 1] = u
                             break
                         end
@@ -2385,6 +3596,15 @@ function SmartAI.Update(frame)
             local sevScore = 0.0
             for _, it in ipairs(intruders) do
                 sevScore = sevScore + intruderSev(it)
+                -- SW guard priority: a threat inside the widened SW radius
+                -- escalates the whole response one notch sooner.
+                for _, b in ipairs(home) do
+                    if typeIn(SW_TYPES, b.t)
+                        and dist2(it.x, it.y, b.x, b.y) <= P.intruderR * P.intruderR * 2.25 then
+                        sevScore = sevScore + 2.5
+                        break
+                    end
+                end
             end
             local sevLevel = "NORMAL"
             if sevScore < SEV_LOW_BELOW then sevLevel = "LOW"

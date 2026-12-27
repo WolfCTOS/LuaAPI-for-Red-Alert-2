@@ -61,7 +61,7 @@ local hud = {}
 Engine = { PrintMessage = function(msg) hud[#hud + 1] = msg end }
 
 -- Load the mod itself.
-local f, err = loadfile("D:/Games/Red Alert 2 LuaAPI/scripts/mods/war_clock/main.lua")
+local f, err = loadfile("D:/Games/Red Alert 2 LuaAPI/mods/war_clock/main.lua")
 if not f then print("LOAD FAIL: " .. tostring(err)); os.exit(1) end
 local CLOCK = f()
 

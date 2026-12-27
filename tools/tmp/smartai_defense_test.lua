@@ -200,7 +200,7 @@ local function contactCount(intruderId, outcome)
     return c
 end
 
-local SAI = dofile("D:/Games/Red Alert 2 LuaAPI/scripts/mods/smart_ai/main.lua")
+local SAI = dofile("D:/Games/Red Alert 2 LuaAPI/mods/smart_ai/main.lua")
 
 local passed, failed = 0, 0
 local function T(cond, name)

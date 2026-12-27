@@ -196,7 +196,7 @@ std::wstring Str_Problems(int n) {
         : std::to_wstring(n) + L" problem" + (n == 1 ? L"" : L"s");
 }
 const wchar_t* Str_NoMods()     { return L10N(L"\u041C\u043E\u0434\u044B \u043D\u0435 \u0443\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u044B", L"No mods installed"); }
-const wchar_t* Str_NoModsHint() { return L10N(L"\u041F\u043E\u043C\u0435\u0441\u0442\u0438\u0442\u0435 \u043F\u0430\u043F\u043A\u0438 \u0432 scripts/mods/ \u0438 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435", L"Place folders in scripts/mods/ and restart"); }
+const wchar_t* Str_NoModsHint() { return L10N(L"\u041F\u043E\u043C\u0435\u0441\u0442\u0438\u0442\u0435 \u043F\u0430\u043F\u043A\u0438 \u0432 mods/ \u0438 \u043F\u0435\u0440\u0435\u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u0435", L"Place folders in mods/ and restart"); }
 const wchar_t* Str_NoResults()  { return L10N(L"\u041D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u043D\u0430\u0439\u0434\u0435\u043D\u043E", L"No mods match your search"); }
 const wchar_t* Str_SearchPh()   { return L10N(L"\u041F\u043E\u0438\u0441\u043A \u043C\u043E\u0434\u043E\u0432\u2026", L"Search mods\u2026"); }
 const wchar_t* Str_SelectHint() { return L10N(L"\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043C\u043E\u0434\u2026", L"Select a mod to see its details"); }
@@ -1291,7 +1291,7 @@ void ScanMods() {
     std::wstring exeDir = GetExeDirectory();
     auto activeIds = LoadActiveModIds(exeDir);
     WIN32_FIND_DATAW fd{};
-    HANDLE find = FindFirstFileW((exeDir + L"\\scripts\\mods\\*").c_str(), &fd);
+    HANDLE find = FindFirstFileW((exeDir + L"\\mods\\*").c_str(), &fd);
     if (find == INVALID_HANDLE_VALUE) { RebuildVisible(); return; }
     do {
         if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) continue;
@@ -1299,7 +1299,7 @@ void ScanMods() {
         ModEntry entry{};
         entry.dir = fd.cFileName;
         entry.id = fd.cFileName;
-        std::wstring manifest = exeDir + L"\\scripts\\mods\\" + entry.dir + L"\\mod.json";
+        std::wstring manifest = exeDir + L"\\mods\\" + entry.dir + L"\\mod.json";
         if (FileExists(manifest)) {
             std::ifstream f(manifest);
             std::stringstream ss; ss << f.rdbuf();
@@ -1318,7 +1318,7 @@ void ScanMods() {
                 if (entry.id.empty()) entry.id = entry.dir;
                 if (entry.name.empty()) entry.name = entry.id;
             }
-        } else if (!FileExists(exeDir + L"\\scripts\\mods\\" + entry.dir + L"\\main.lua")) {
+        } else if (!FileExists(exeDir + L"\\mods\\" + entry.dir + L"\\main.lua")) {
             continue;
         }
         if (entry.name.empty()) entry.name = entry.id;
@@ -1359,7 +1359,7 @@ void SaveMods() {
 int EnabledModCount() { int n = 0; for (const auto& m : g_mods) if (m.enabled) ++n; return n; }
 
 bool ModHealthValid(const ModEntry& m) {
-    return FileExists(GetExeDirectory() + L"\\scripts\\mods\\" + m.dir + L"\\main.lua");
+    return FileExists(GetExeDirectory() + L"\\mods\\" + m.dir + L"\\main.lua");
 }
 
 bool MatchesFilter(const ModEntry& m, const std::wstring& q) {
@@ -1578,7 +1578,7 @@ std::wstring ModDirFor(int visIdx) {
     if (visIdx < 0 || visIdx >= static_cast<int>(g_visible.size())) return L"";
     int gi = g_visible[visIdx];
     if (gi < 0 || gi >= static_cast<int>(g_mods.size())) return L"";
-    return GetExeDirectory() + L"\\scripts\\mods\\" + g_mods[gi].dir;
+    return GetExeDirectory() + L"\\mods\\" + g_mods[gi].dir;
 }
 const ModEntry* ModFor(int visIdx) {
     if (visIdx < 0 || visIdx >= static_cast<int>(g_visible.size())) return nullptr;
@@ -1607,7 +1607,7 @@ void EnsureVisible(int visIdx) {
 void OpenPath(const std::wstring& path, const wchar_t* verb = L"open") {
     ShellExecuteW(g_hwnd, verb, path.c_str(), nullptr, nullptr, SW_SHOW);
 }
-void OpenModsDir() { OpenPath(GetExeDirectory() + L"\\scripts\\mods", L"explore"); }
+void OpenModsDir() { OpenPath(GetExeDirectory() + L"\\mods", L"explore"); }
 void OpenLogs() {
     std::wstring p = GetExeDirectory() + L"\\injector_log.txt";
     if (FileExists(p)) OpenPath(p); else OpenPath(GetExeDirectory(), L"explore");
