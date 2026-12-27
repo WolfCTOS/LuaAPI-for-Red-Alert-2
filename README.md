@@ -4,17 +4,27 @@ Lua scripting API for Command & Conquer: Red Alert 2 — Yuri's Revenge 1.001.
 
 Write gameplay logic in Lua on top of the engine: read world state, make decisions, issue unit orders in real time. Does not duplicate Ares/Phobos mechanics.
 
-**Project stage:** Beta (0.3.0)
+**Project stage:** Beta — **0.3.0 released** (see Releases / ModDB below)
 
 **Target:** Yuri's Revenge 1.001
 
-CnCNet: compatible, tested in practice; active development paused
+**Status:** Active development is currently paused/frozen, pending community
+feedback and real-world mods/showcases built on 0.3.0. Planned direction
+through 0.5.0 exists on the project side; 0.3.x bugfix patch releases are
+possible (see `PROJECT/DECISIONS.md`, SemVer decision of 2026-12-28).
+
+CnCNet: compatible, tested in practice
 
 **Download:** https://www.moddb.com/mods/luaapi-for-red-alert-2-yuris-revenge
 
 **Releases:** https://github.com/WolfCTOS/LuaAPI-for-Red-Alert-2/releases
 
 **Source:** https://github.com/WolfCTOS/LuaAPI-for-Red-Alert-2
+
+> The 0.3.0 release archive above is the supported download. `main` may
+> contain unreleased post-0.3.0 development (for example production/
+> superweapon control used by Smart AI). That work is **not** part of the
+> 0.3.0 release — do not rely on it as released 0.3.0 API.
 
 ## For players
 

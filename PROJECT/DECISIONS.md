@@ -172,3 +172,154 @@ Consequences:
   produce live evidence before claiming behavior.
 - The extras section carries a "record, don't rely silently" note for future
   undocumented bindings.
+
+### 2026-12-28 - SemVer with patch releases; milestone and mod versions are independent
+
+Status: ACCEPTED (owner decision; extracted and updated from the
+2026-11-10 draft in PR #23, whose then-canonical `2.0.0` line was
+superseded by the December 0.3.0 reset)
+
+Context:
+The project/API version has a single source of truth:
+`project(LuaAPI VERSION 0.3.0)` in `CMakeLists.txt` generates
+`LuaAPI/version.hpp`; `Engine.version`, the GUI watermark, README,
+`PROJECT/CHANGELOG.md` and `API.md` all read the version from it. The
+injector/manager (`src/injector_gui.cpp`) carries its own UI version
+string (`v1.3` chip) - that is an internal launcher label, not a LuaAPI
+release line. Historical pre-reset numbering (Alpha milestones,
+`v0.1.0`/`1.0.0`/`2.0.0` era tags) remains as history; those tags were
+never pushed to GitHub and are not part of the current line. Beta is the
+lifecycle stage, tracked separately from the numeric version.
+
+Decision:
+1. Public LuaAPI versions follow SemVer `MAJOR.MINOR.PATCH`:
+   MAJOR for incompatible public API changes, MINOR for
+   backward-compatible public API additions, PATCH (`x.y.1`, e.g.
+   `0.3.1`) for backward-compatible bug fixes. Patch releases are a
+   supported, expected release vehicle - the next fix release on the
+   current line is `0.3.1`, not a MINOR bump.
+2. The current line is `0.3.x` (released `0.3.0`, December 2026).
+   A version changes only when a release is cut; day-to-day commits on
+   `main` do not bump the version, and `main` ahead of the last release
+   is unreleased development, not a released version.
+3. Milestone numbers (historical Alpha M1-M16, Beta milestones) and
+   mod/showcase versions (Smart AI, LMM, Yuri's Echo) are independent
+   counters. Completing a milestone, or releasing a mod, does not by
+   itself increment the LuaAPI version.
+4. Git tags and GitHub Releases are created only for actual releases
+   (`vX.Y.Z`), plus `archive/*` preservation tags (next decision).
+   Local-only tags from superseded numbering lines are deleted, not
+   pushed.
+
+Reason:
+Single-version truth prevents the recurring confusion between
+milestone numbers, internal UI strings, mod versions and release
+versions. Explicit PATCH releases make small bug fixes shippable
+without pretending an API milestone happened.
+
+Alternatives considered:
+- Minor-only releases (fixes batched into the next `x.y.0`; the
+  de-facto model through 0.3.0) - rejected by owner decision
+  2026-12-28: batched fixes delay known fixes behind unrelated work.
+- Renumbering historical tags into the current line - rejected:
+  history stays history.
+
+Consequences:
+- Bug-fix work on the 0.3 line targets `0.3.1` (tag + GitHub Release +
+  ModDB file update at release time, not before).
+- README/API must distinguish the released build from unreleased
+  `main` development; unreleased `main` API is never advertised as
+  part of the last release.
+
+### 2026-12-28 - GitHub branch hygiene: archive tags before deletion, one frozen topic branch
+
+Status: ACCEPTED (owner decision, GitHub tidy-up 2026-12-28)
+
+Context:
+By Dec 2026 the remote carried 11 branches: merged web-editor branches,
+the active development branch ahead of `main`, two stale November
+docs PR branches (#23 SemVer, #24 FSM migration), a pre-0.3.0 archive
+branch, an in-repo `Yuris-Echo` dev branch, the intentionally unshipped
+`feature/yrpp-bindings` surface, and the finished `lmm-0.4.1` packaging
+branch. `main` no longer reflected current development.
+
+Decision:
+1. `main` is the default, released-line branch. Development lands by
+   PR to `main`, then the topic branch is deleted.
+2. No unmerged branch is deleted before an annotated `archive/*` tag
+   pointing at its tip is pushed. Merged branches (already ancestors
+   of `main`) may be deleted directly.
+3. Exception, kept frozen: `feature/yrpp-bindings` stays as a
+   long-term topic branch (full generated YRpp surface, intentionally
+   not shipped; individual bindings are ported from it by separate
+   decisions). It is not merged wholesale.
+4. Applied 2026-12-28: PR #36 merged
+   `feat/smart-ai-production-control` (`917d9af`) to `main` as branch
+   hygiene only - no new release, no ModDB update. Archive tags were
+   pushed for `lmm-0.4.1`, `docs/0.3.0-release-prep`,
+   `docs/semver-alignment` (PR #23), `docs/fsm-principles-migration`
+   (PR #24), `Yuris-Echo` and `archive/main-pre-0.3.0`; those branches
+   and the merged `WolfCTOS-patch-1/2` and `feat/...` branches were
+   then deleted. Local never-pushed tags `v0.1.0-alpha`, `v1.0.0`,
+   `v2.0.0` were deleted locally.
+
+Reason:
+GitHub must show one obvious default line. Archive tags preserve every
+deleted tip (re-creatable as a branch in one command) without keeping
+11-way branch clutter that misstates what is current.
+
+Alternatives considered:
+- Keep stale branches as-is - rejected: `main` stopped being truthful.
+- Delete without archive tags - rejected: unmerged tips would be
+  recoverable only via PR refs/reflog, which is fragile.
+
+Consequences:
+- Branch deletion is safe and boring: check for an `archive/*` tag
+  first, always.
+- Forsaken work (e.g. the docs restructure in
+  `archive/docs-0.3.0-release-prep`) remains reachable by tag and can
+  be revived by branching from it.
+
+### 2026-12-28 - FSM/Gate docs migration (PR #24) reviewed and not adopted wholesale
+
+Status: ACCEPTED (review outcome; supersedes the PR #24 proposal)
+
+Context:
+PR #24 (2026-11-10, tip `5be2824`, preserved as
+`archive/docs-fsm-principles-migration`) proposed migrating gameplay
+engineering principles from FSM into AGENTS and removing obsolete
+Gate-based tracking (deleting `PROJECT/GATES.md` and
+`FSM/BOUNTY_HUNTER_GATE.md`, reconciling the FSM mod catalog with the
+active stack). Through the December 0.3.0 line, `main` kept
+`PROJECT/GATES.md` and the FSM/PROJECT document structure; the
+parallel docs restructure in `archive/docs-0.3.0-release-prep`
+(archive moves, new docs pages) likewise never landed on `main`.
+
+Decision:
+1. Do not merge PR #24 as-is. Close it with a pointer to its archive
+   tag; branch deleted after tagging.
+2. Current `main` documents remain operative: `PROJECT/GATES.md`,
+   `PROJECT/CURRENT_TASK.md`, `docs/AGENTS.md` and the FSM files in
+   place. No gate-tracking removal happens by the back door of a
+   tidy-up PR.
+3. Any future FSM/Gate/docs restructure is a dedicated docs change
+   revived from the archive tags, reviewed on its own merits.
+
+Reason:
+The November proposal predates the 0.3.0 release line that shipped
+with the existing structure. Adopting it silently inside a branch
+hygiene pass would rewrite project tracking without a deliberate
+docs decision.
+
+Alternatives considered:
+- Merge PR #24 after rebase - rejected: stale (13 behind `main` at
+  review), and its central deletion contradicts the structure the
+  0.3.0 release shipped with.
+- Delete without archive - rejected: see branch hygiene decision.
+
+Consequences:
+- PR #24 closed 2026-12-28; content preserved in
+  `archive/docs-fsm-principles-migration`.
+- `PROJECT/ROADMAP.md` still contains September `v2.0.0`-era status
+  lines; reconciling it with the 0.3.x line is separate documentation
+  work, not part of this tidy-up.
