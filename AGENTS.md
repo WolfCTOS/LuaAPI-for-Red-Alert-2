@@ -458,3 +458,14 @@ A binding (or module) becomes a removal candidate only when all three hold:
 3. **Existing engine alternative** — the same outcome is reachable via engine verbs, INI mechanics, or remaining bindings.
 
 Candidate ≠ deleted: removal still requires the standard pipeline (hypothesis → source audit → harness/live check for regressions → evidence → docs banners with history preserved). Precedent: Milestone 10 removal (2026-09-21).
+
+---
+
+## Gameplay / Showcase Idea Standard (Level 2)
+
+When proposing LuaAPI mod mechanics, examples, or showcases, ONLY output **Level 2** ideas:
+- **Formula:** `[Iconic RA2 unit(s)] + [Persistent Lua state/memory] + [Battlefield trigger] -> [Behavior/state shift] -> [Return/recovery condition]`.
+- **Mix 3 archetypes:** (1) high-value smart autopilot (`CMIN` ore-memory loop), (2) new per-unit rule/resource (`SREF` overheat & cooldown), (3) multi-unit coordination (`Kirov x2` shared `claimed[buildingId]` deconfliction).
+- **Value/Impact check (anti-gimmick):** Every idea must EITHER introduce a **new tactical rule impossible via player clicks** OR automate **high-stakes / tedious micro** (economy, squad sync, expensive units). Reject narrow edge cases (e.g. "idle CLEG teleports away when hit") where 1 click already solves it or losing the unit barely matters.
+- **Reject Level 1:** INI/Ares/Phobos stat tweaks, one-shot triggers without memory/return loop, or UI/RPG abstractions not readable in a 15-second gameplay clip.
+- **Engine reality check:** Ground every trigger/action in real RA2:YR engine behavior and actual `API.md` capabilities (e.g. no stealth/LoS hiding behind buildings in vanilla RA2).
